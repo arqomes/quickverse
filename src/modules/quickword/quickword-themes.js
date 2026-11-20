@@ -353,7 +353,7 @@
 
     async function deleteCurrent() {
       if (!current) return;
-      if (!window.confirm(t('qw.theme.confirmDelete', { name: themeName(current) }))) return;
+      if (!(await api.confirm(t('qw.theme.confirmDelete', { name: themeName(current) })))) return;
       clearTimeout(saveTimer);
       saveTimer = null;
       await saving;

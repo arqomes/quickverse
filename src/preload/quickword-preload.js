@@ -104,6 +104,9 @@ contextBridge.exposeInMainWorld('qw', {
   updateInstall: () => ipcRenderer.invoke('update-install'),
   onUpdateStatus: (callback) => ipcRenderer.on('update-status', (_event, status) => callback(status)),
   onContentUpdated: (callback) => ipcRenderer.on('content-updated', (_event, info) => callback(info)),
+  // Confirmação (Sim/Cancelar) num diálogo do processo principal: o confirm() do
+  // navegador deixava a página sem foco de teclado no Windows
+  confirm: (message) => ipcRenderer.invoke('confirm-dialog', { message }),
   onNavigate: (callback) => ipcRenderer.on('qw-navigate', (_event, target) => callback(target)),
   // "Adicionar a…" vindo do botão direito do QuickVerse
   onExternalAdd: (callback) => ipcRenderer.on('qw-external-add', (_event, request) => callback(request)),

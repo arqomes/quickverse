@@ -1,0 +1,352 @@
+// Dados do utilizador: configurações, histórico, favoritos, destaques,
+// sermões, estudos (temas) e documentos.
+// Sermões, estudos e documentos têm os mesmos campos do QuickWord do desktop
+// (sermon-store.js, theme-store.js, document-store.js), para o .qwshare funcionar nos dois.
+
+import * as storage from './storage';
+import { getVersion, BIBLE_VERSIONS } from './bible';
+import SermonRefs from '../../../src/shared/utils/sermon-refs';
+
+export const BLOCK_TYPES = ['intro', 'point', 'text', 'illustration', 'application', 'conclusion', 'note'];
+export const THEME_COLORS = ['orange', 'blue', 'green', 'purple', 'red', 'teal', 'yellow', 'gray'];
+export const HIGHLIGHT_COLORS = ['yellow', 'green', 'blue', 'pink', 'orange', 'purple'];
+
+const DEFAULT_SETTINGS = {
+  version: 'KJA',
+  theme: 'auto',            // auto | light | sepia | dark
+  fontSize: 19,
+  flow: false,              // texto corrido em vez de um versículo por linha
+  compare: ['KJA', 'NBV', 'ALM1911', 'BLP', 'KJV', 'BSB'],
+  last: { bookId: 'joao', chapter: 1 },
+  scrollY: 0
+};
+
+const FILES = ['settings', 'history', 'favorites', 'highlights', 'sermons', 'themes', 'documents'];
+
+export const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : ((r & 0x3) | 0x8)).toString(16);
+  }));
+
+const now = () => new Date().toISOString();
+const str = (value, max = 100000) => (typeof value === 'string' ? value : value == null ? '' : String(value)).slice(0, max);
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+export async function init() {
+  await storage.init();
+  await Promise.all([
+    storage.load('settings', {}),
+    storage.load('history', []),
+    storage.load('favorites', []),
+    storage.load('highlights', {}),
+    storage.load('sermons', []),
+    storage.load('themes', []),
+    storage.load('documents', [])
+  ]);
+  const settings = { ...DEFAULT_SETTINGS, ...storage.get('settings') };
+  if (!getVersion(settings.version)) settings.version = DEFAULT_SETTINGS.version;
+  settings.compare = (Array.isArray(settings.compare) ? settings.compare : []).filter((id) => getVersion(id));
+  storage.save('settings', settings, 0);
+}
+
+export const flush = () => storage.flush();
+
+// ---------- configurações ----------
+
+export const settings = () => storage.get('settings');
+export function setSettings(partial) {
+  storage.save('settings', { ...settings(), ...partial });
+}
+
+// ---------- histórico ----------
+
+export const history = () => storage.get('history');
+export function addHistory(entry) {
+  const list = history().filter((item) => !(item.bookId === entry.bookId && item.chapter === entry.chapter));
+  list.unshift({ ...entry, at: now() });
+  storage.save('history', list.slice(0, 150));
+}
+export function clearHistory() {
+  storage.save('history', []);
+}
+
+// ---------- favoritos ----------
+
+export const favorites = () => storage.get('favorites');
+export function findFavorite(ref) {
+  return favorites().find((item) => item.ref === ref) || null;
+}
+export function toggleFavorite(entry) {
+  const list = favorites();
+  const existing = list.findIndex((item) => item.ref === entry.ref);
+  if (existing >= 0) {
+    list.splice(existing, 1);
+    storage.save('favorites', list);
+    return false;
+  }
+  list.unshift({ id: uuid(), ...entry, at: now() });
+  storage.save('favorites', list);
+  return true;
+}
+export function removeFavorite(id) {
+  storage.save('favorites', favorites().filter((item) => item.id !== id));
+}
+
+// ---------- destaques ("livro|capítulo|versículo" -> { color, at }, como no desktop) ----------
+
+export const highlights = () => storage.get('highlights');
+export function chapterHighlights(bookId, chapter) {
+  const prefix = `${bookId}|${Number(chapter)}|`;
+  const out = {};
+  Object.entries(highlights()).forEach(([key, mark]) => {
+    if (key.startsWith(prefix)) out[Number(key.slice(prefix.length))] = mark.color;
+  });
+  return out;
+}
+export function setHighlight(bookId, chapter, verses, color) {
+  const data = highlights();
+  verses.forEach((verse) => {
+    const key = `${bookId}|${Number(chapter)}|${Number(verse)}`;
+    if (color && HIGHLIGHT_COLORS.includes(color)) data[key] = { color, at: now() };
+    else delete data[key];
+  });
+  storage.save('highlights', data);
+}
+export function highlightList() {
+  return Object.entries(highlights()).map(([key, mark]) => {
+    const [bookId, chapter, verse] = key.split('|');
+    return { bookId, chapter: Number(chapter), verse: Number(verse), color: mark.color, at: mark.at };
+  }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+
+// ---------- sermões ----------
+
+const cleanRefs = (refs) => (Array.isArray(refs) ? refs : []).map((ref) => str(ref, 200).trim()).filter(Boolean).slice(0, 100);
+
+export function sanitizeSermon(raw, existing = null) {
+  return {
+    id: existing?.id || (typeof raw?.id === 'string' && raw.id) || uuid(),
+    title: str(raw?.title, 300),
+    mainText: str(raw?.mainText, 300),
+    date: str(raw?.date, 40),
+    occasion: str(raw?.occasion, 300),
+    version: str(raw?.version, 20),
+    blocks: (Array.isArray(raw?.blocks) ? raw.blocks : []).slice(0, 200).map((block) => {
+      const refs = cleanRefs(block?.refs);
+      return {
+        id: (typeof block?.id === 'string' && block.id) || uuid(),
+        type: BLOCK_TYPES.includes(block?.type) ? block.type : 'point',
+        title: str(block?.title, 300),
+        body: str(block?.body),
+        refs,
+        // quantas referências ficam acima das anotações (como no desktop)
+        refsBefore: SermonRefs.refsBefore({ refs, refsBefore: block?.refsBefore })
+      };
+    }),
+    createdAt: existing?.createdAt || str(raw?.createdAt, 40) || now(),
+    updatedAt: now()
+  };
+}
+
+export function sanitizeTheme(raw, existing = null) {
+  return {
+    id: existing?.id || (typeof raw?.id === 'string' && raw.id) || uuid(),
+    name: str(raw?.name, 200),
+    description: str(raw?.description),
+    color: THEME_COLORS.includes(raw?.color) ? raw.color : 'orange',
+    version: str(raw?.version, 20),
+    refs: (Array.isArray(raw?.refs) ? raw.refs : []).slice(0, 2000).map((item) => ({
+      id: (typeof item?.id === 'string' && item.id) || uuid(),
+      ref: str(item?.ref, 200).trim(),
+      note: str(item?.note, 5000)
+    })).filter((item) => item.ref),
+    createdAt: existing?.createdAt || str(raw?.createdAt, 40) || now(),
+    updatedAt: now()
+  };
+}
+
+export function sanitizeDocument(raw, existing = null) {
+  return {
+    id: existing?.id || (typeof raw?.id === 'string' && raw.id) || uuid(),
+    title: str(raw?.title, 300),
+    html: str(raw?.html, 2 * 1024 * 1024),
+    language: ['pt', 'en', 'es'].includes(raw?.language) ? raw.language : (existing?.language || 'pt'),
+    sourceSermonId: str(raw?.sourceSermonId, 80),
+    sourceCommentary: str(raw?.sourceCommentary ?? existing?.sourceCommentary, 80),
+    createdAt: existing?.createdAt || str(raw?.createdAt, 40) || now(),
+    updatedAt: now()
+  };
+}
+
+function collection(name, sanitize) {
+  return {
+    all: () => storage.get(name),
+    get: (id) => storage.get(name).find((item) => item.id === id) || null,
+    save(raw) {
+      const list = storage.get(name);
+      const index = list.findIndex((item) => item.id === raw?.id);
+      const item = sanitize(raw, index >= 0 ? list[index] : null);
+      if (index >= 0) list[index] = item; else list.push(item);
+      storage.save(name, list);
+      return item;
+    },
+    remove(id) {
+      storage.save(name, storage.get(name).filter((item) => item.id !== id));
+    },
+    recent: () => [...storage.get(name)].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+  };
+}
+
+export const sermons = collection('sermons', sanitizeSermon);
+export const themes = collection('themes', sanitizeTheme);
+export const documents = collection('documents', sanitizeDocument);
+
+export const BLOCK_LABELS = {
+  intro: 'Introdução', point: 'Ponto', text: 'Texto', illustration: 'Ilustração',
+  application: 'Aplicação', conclusion: 'Conclusão', note: 'Nota'
+};
+
+export function newSermon(partial = {}) {
+  const block = (type) => ({ type, title: '', body: '', refs: [] });
+  return sermons.save({
+    title: '', mainText: '', date: today(), occasion: '', version: settings().version,
+    blocks: [block('intro'), block('point'), block('conclusion')],
+    ...partial
+  });
+}
+
+export function addRefsToTheme(id, refs) {
+  const theme = themes.get(id);
+  if (!theme) return null;
+  const existing = new Set(theme.refs.map((item) => item.ref));
+  const added = [];
+  refs.forEach((ref) => {
+    const clean = str(ref, 200).trim();
+    if (clean && !existing.has(clean)) {
+      existing.add(clean);
+      added.push({ id: uuid(), ref: clean, note: '' });
+    }
+  });
+  const saved = themes.save({ ...theme, refs: [...theme.refs, ...added] });
+  return { theme: saved, added: added.length };
+}
+
+// ---------- "Adicionar a…" (igual ao addHere do quickword-service.js) ----------
+
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function quoteHtml(ref, versionId, verses) {
+  const body = verses.map((v) => `<sup>${v.verse}</sup>${escapeHtml(v.text.replace(/[[\]]/g, ''))}`).join(' ');
+  return `<blockquote><p><b>${escapeHtml(ref)}</b> (${escapeHtml(versionId)})</p><p>${body}</p></blockquote><p><br></p>`;
+}
+
+const isBlankHtml = (html) => !String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+
+/** kind: sermon | theme | doc; id vazio = criar novo. Devolve { ok, created, already, name, id } */
+export function addTo({ kind, id, blockId, ref, version, verses }) {
+  if (kind === 'sermon') {
+    if (!id) {
+      const created = newSermon({ mainText: ref, version });
+      return { ok: true, created: true, id: created.id, name: created.mainText };
+    }
+    const sermon = sermons.get(id);
+    if (!sermon) return { ok: false };
+    const blocks = sermon.blocks.map((b) => ({ ...b, refs: [...b.refs] }));
+    // blockId: parte escolhida; 'new' = nova parte no fim; sem nada = última parte (como o desktop)
+    let target = blockId && blockId !== 'new' ? blocks.find((b) => b.id === blockId) : null;
+    if (!target && (blockId === 'new' || !blocks.length)) {
+      target = { id: uuid(), type: blocks.length ? 'point' : 'text', title: '', body: '', refs: [] };
+      const end = blocks.length && blocks[blocks.length - 1].type === 'conclusion' ? blocks.length - 1 : blocks.length;
+      blocks.splice(end, 0, target);
+    }
+    if (!target) target = blocks[blocks.length - 1];
+    const already = target.refs.includes(ref);
+    if (!already) {
+      target.refs.push(ref);
+      sermons.save({ ...sermon, blocks });
+    }
+    const part = BLOCK_LABELS[target.type] || 'Parte';
+    return { ok: true, already, id, name: `${sermon.title || sermon.mainText || 'Sermão'} · ${target.title || part}` };
+  }
+  if (kind === 'theme') {
+    const themeId = id || themes.save({ name: ref, refs: [], version }).id;
+    const result = addRefsToTheme(themeId, [ref]);
+    if (!result) return { ok: false };
+    return { ok: true, created: !id, already: !result.added, id: themeId, name: result.theme.name };
+  }
+  if (kind === 'doc') {
+    const html = quoteHtml(ref, version, verses);
+    const language = getVersion(version)?.language || 'pt';
+    if (!id) {
+      const doc = documents.save({ title: ref, html, language });
+      return { ok: true, created: true, id: doc.id, name: doc.title };
+    }
+    const doc = documents.get(id);
+    if (!doc) return { ok: false };
+    documents.save({ ...doc, html: isBlankHtml(doc.html) ? html : `${doc.html}${html}` });
+    return { ok: true, id, name: doc.title };
+  }
+  return { ok: false };
+}
+
+// ---------- .qwshare (mesmo formato do desktop) e backup ----------
+
+const SHARE_FORMAT = 'quickword-share';
+
+export function shareFile(kind, id) {
+  const store = kind === 'sermon' ? sermons : kind === 'theme' ? themes : null;
+  const item = store?.get(id);
+  if (!item) return null;
+  const { id: _id, createdAt, updatedAt, ...data } = item;
+  return {
+    name: data.name || data.title || data.mainText || 'QuickVerse',
+    json: JSON.stringify({ format: SHARE_FORMAT, version: 1, kind, exportedAt: now(), data }, null, 2)
+  };
+}
+
+/** Lê um .qwshare; os planos de leitura do desktop ainda não existem no mobile */
+export function importShare(text) {
+  let payload;
+  try {
+    payload = JSON.parse(text);
+  } catch (error) {
+    return { ok: false, reason: 'invalid' };
+  }
+  if (payload?.format === 'quickverse-backup') return importBackup(payload);
+  if (payload?.format !== SHARE_FORMAT || !payload.data || typeof payload.data !== 'object') return { ok: false, reason: 'invalid' };
+  if (payload.kind === 'plan') return { ok: false, reason: 'plan' };
+  const store = payload.kind === 'sermon' ? sermons : payload.kind === 'theme' ? themes : null;
+  if (!store) return { ok: false, reason: 'invalid' };
+  const { id: _id, createdAt, updatedAt, ...data } = payload.data;
+  const item = store.save(data);
+  return { ok: true, kind: payload.kind, id: item.id, name: item.name || item.title || item.mainText || '' };
+}
+
+export function backupJson() {
+  return JSON.stringify({ format: 'quickverse-backup', version: 1, exportedAt: now(), data: storage.snapshot(FILES) });
+}
+
+function importBackup(payload) {
+  const data = payload.data || {};
+  let count = 0;
+  ['sermons', 'themes', 'documents'].forEach((name) => {
+    const store = { sermons, themes, documents }[name];
+    (Array.isArray(data[name]) ? data[name] : []).forEach((item) => {
+      if (!store.get(item?.id)) { store.save(item); count += 1; }
+    });
+  });
+  (Array.isArray(data.favorites) ? data.favorites : []).forEach((item) => {
+    if (item?.ref && !findFavorite(item.ref)) { favorites().push(item); count += 1; }
+  });
+  storage.save('favorites', favorites());
+  if (data.highlights && typeof data.highlights === 'object') {
+    storage.save('highlights', { ...data.highlights, ...highlights() });
+  }
+  return { ok: true, kind: 'backup', count };
+}
+
+export { BIBLE_VERSIONS };

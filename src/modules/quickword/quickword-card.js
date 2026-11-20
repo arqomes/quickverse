@@ -60,6 +60,8 @@
   };
 
   const STORAGE_KEY = 'qw.card.design.v1';
+  // Marca no canto do cartão (o app Android chama-se QuickVerse: ctx.brand)
+  let BRAND = 'QuickWord';
   // Nome do ficheiro incluído -> chave do nome traduzido (qw.share.background.*)
   const BG_NAMES = {
     amanhecer: 'sunrise', mar: 'sea', floresta: 'woods', deserto: 'desert', flores: 'flowers', ceu: 'stars', agua: 'river', esperanca: 'hope',
@@ -459,7 +461,7 @@
       g.textAlign = 'right';
       g.textBaseline = 'bottom';
       const bottom = frame.style === 'polaroid' ? h - used.bottom * 0.35 : h - Math.max(min * 0.04, used.bottom * 0.6);
-      g.fillText('QuickWord', w - Math.max(min * 0.05, used.side + min * 0.02), bottom);
+      g.fillText(BRAND, w - Math.max(min * 0.05, used.side + min * 0.02), bottom);
       g.restore();
     }
   }
@@ -467,6 +469,7 @@
   // ---------- editor ----------
   function create(ctx) {
     const { api, el, t, toast } = ctx;
+    if (ctx.brand) BRAND = ctx.brand;
     let design = loadStoredDesign();
     let tab = 'templates';
     let canvas = null;
@@ -746,7 +749,7 @@
         isUser ? el('button', {
           class: 'ce-bg-remove', type: 'button', title: t('qw.card.removeImage'),
           onclick: async () => {
-            if (!window.confirm(t('qw.card.confirmRemoveImage'))) return;
+            if (!(await api.confirm(t('qw.card.confirmRemoveImage')))) return;
             await api.shareBgDelete(item.id);
             images.delete(item.id);
             if (design.bg.image === item.id) design.bg.image = 'builtin:esperanca.jpg';

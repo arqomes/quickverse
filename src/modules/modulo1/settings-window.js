@@ -1103,7 +1103,7 @@ ${themeCss}
     document.getElementById('hd-cancel')?.addEventListener('click', () => window.electronAPI.ttsDownloadCancel());
 
     document.getElementById('hd-remove')?.addEventListener('click', async () => {
-      if (!window.confirm(fill(voiceText.confirmRemove, { size: mb(voiceInfo.hd.totalBytes) }))) return;
+      if (!(await window.electronAPI.confirmDialog(fill(voiceText.confirmRemove, { size: mb(voiceInfo.hd.totalBytes) })))) return;
       await window.electronAPI.ttsRemoveHd();
       await loadVoices();
     });

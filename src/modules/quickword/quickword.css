@@ -415,6 +415,15 @@ mark { background: var(--highlight); color: inherit; border-radius: 3px; padding
 .sermon-ref-text { font-size: 13px; line-height: 1.5; margin-top: 2px; }
 .sermon-ref-text .vnum { font-size: .7em; }
 .sermon-ref-version { color: var(--text-muted); font-size: 11px; }
+/* mover versículos: alça ⠿, setas e linha de largada */
+.sermon-ref-grip { cursor: grab; color: var(--text-muted); font-size: 15px; line-height: 1; padding: 2px 4px 2px 0; user-select: none; }
+.sermon-ref-grip:hover { color: var(--accent); }
+.sermon-ref.dragging { opacity: .4; }
+.sermon-ref.drop-before { box-shadow: 0 -3px 0 0 var(--accent); }
+.sermon-ref.drop-after { box-shadow: 0 3px 0 0 var(--accent); }
+.sermon-block.drop-into { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.block-body.drop-before { box-shadow: 0 -3px 0 0 var(--accent); }
+.block-body.drop-after { box-shadow: 0 3px 0 0 var(--accent); }
 .error-text { color: var(--error); }
 .sermon-ref-input { width: 260px; font-size: 13px; }
 .sermon-main-ref:empty { display: none; }

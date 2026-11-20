@@ -5,6 +5,7 @@
 
 const crypto = require('crypto');
 const { JsonCollection, cleanString } = require('./json-collection');
+const { refsBefore } = require('../../shared/utils/sermon-refs');
 
 const BLOCK_TYPES = ['intro', 'point', 'text', 'illustration', 'application', 'conclusion', 'note'];
 
@@ -25,13 +26,18 @@ function sanitizeSermon(raw, existing = null) {
     date: cleanString(raw?.date, 40),
     occasion: cleanString(raw?.occasion, 300),
     version: cleanString(raw?.version, 20),
-    blocks: (Array.isArray(raw?.blocks) ? raw.blocks : []).slice(0, 200).map((block) => ({
-      id: (typeof block?.id === 'string' && block.id) || crypto.randomUUID(),
-      type: BLOCK_TYPES.includes(block?.type) ? block.type : 'point',
-      title: cleanString(block?.title, 300),
-      body: cleanString(block?.body),
-      refs: cleanRefs(block?.refs)
-    })),
+    blocks: (Array.isArray(raw?.blocks) ? raw.blocks : []).slice(0, 200).map((block) => {
+      const refs = cleanRefs(block?.refs);
+      return {
+        id: (typeof block?.id === 'string' && block.id) || crypto.randomUUID(),
+        type: BLOCK_TYPES.includes(block?.type) ? block.type : 'point',
+        title: cleanString(block?.title, 300),
+        body: cleanString(block?.body),
+        refs,
+        // quantas referências ficam acima das anotações (logo abaixo do título)
+        refsBefore: refsBefore({ refs, refsBefore: block?.refsBefore })
+      };
+    }),
     createdAt: existing?.createdAt || cleanString(raw?.createdAt, 40) || now,
     updatedAt: now
   };

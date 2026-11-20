@@ -155,7 +155,7 @@
       const keys = keysUpTo(lastDay).filter((key) => !current.done.includes(key));
       if (!keys.length) { toast(t('qw.plan.nothingToMark')); return; }
       const days = new Set(keys.map((key) => key.split('.')[0])).size;
-      if (!window.confirm(t('qw.plan.confirmMarkPast', { count: days }))) return;
+      if (!(await api.confirm(t('qw.plan.confirmMarkPast', { count: days })))) return;
       await markMany(keys, true);
     }
 
@@ -369,7 +369,7 @@
 
     async function deleteCurrent() {
       if (!current) return;
-      if (!window.confirm(t('qw.plan.confirmDelete', { name: planName(current) }))) return;
+      if (!(await api.confirm(t('qw.plan.confirmDelete', { name: planName(current) })))) return;
       await api.deletePlan(current.id);
       if (banner?.planId === current.id) closeBanner();
       if (isPinned(current.id)) ctx.setPinned(pinned().filter((id) => id !== current.id));

@@ -24,6 +24,7 @@ const STRINGS = {
     'app.slogan': 'Um atalho direto à Palavra',
     'common.close': 'Fechar',
     'common.cancel': 'Cancelar',
+    'common.ok': 'OK',
 
     'main.welcome.title': 'Bem-vindo!',
     'main.welcome.versionLabel': 'Tradução da Bíblia: {name}',
@@ -128,6 +129,8 @@ const STRINGS = {
     'menu.newSermon': 'Novo sermão',
     'menu.newTheme': 'Novo estudo temático',
     'menu.newDocument': 'Novo documento',
+    'menu.newPart': 'Nova parte (ponto)',
+    'menu.emptyPart': 'vazia',
 
     'feedback.selectionCopied': 'Seleção copiada!',
     'feedback.chapterCopied': 'Capítulo copiado!',
@@ -299,6 +302,7 @@ const STRINGS = {
     'app.slogan': 'A direct shortcut to the Word',
     'common.close': 'Close',
     'common.cancel': 'Cancel',
+    'common.ok': 'OK',
 
     'main.welcome.title': 'Welcome!',
     'main.welcome.versionLabel': 'Bible version: {name}',
@@ -403,6 +407,8 @@ const STRINGS = {
     'menu.newSermon': 'New sermon',
     'menu.newTheme': 'New topical study',
     'menu.newDocument': 'New document',
+    'menu.newPart': 'New part (point)',
+    'menu.emptyPart': 'empty',
 
     'feedback.selectionCopied': 'Selection copied!',
     'feedback.chapterCopied': 'Chapter copied!',
@@ -574,6 +580,7 @@ const STRINGS = {
     'app.slogan': 'Un atajo directo a la Palabra',
     'common.close': 'Cerrar',
     'common.cancel': 'Cancelar',
+    'common.ok': 'Aceptar',
 
     'main.welcome.title': '¡Bienvenido!',
     'main.welcome.versionLabel': 'Versión de la Biblia: {name}',
@@ -678,6 +685,8 @@ const STRINGS = {
     'menu.newSermon': 'Nuevo sermón',
     'menu.newTheme': 'Nuevo estudio temático',
     'menu.newDocument': 'Nuevo documento',
+    'menu.newPart': 'Nueva parte (punto)',
+    'menu.emptyPart': 'vacía',
 
     'feedback.selectionCopied': '¡Selección copiada!',
     'feedback.chapterCopied': '¡Capítulo copiado!',

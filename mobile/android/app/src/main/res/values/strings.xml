@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">QuickVerse</string>
+    <string name="title_activity_main">QuickVerse</string>
+    <string name="package_name">com.quickverse.bible</string>
+    <string name="custom_url_scheme">com.quickverse.bible</string>
+</resources>

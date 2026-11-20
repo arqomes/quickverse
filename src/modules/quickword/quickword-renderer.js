@@ -2017,7 +2017,7 @@
     $('btn-xrefs').classList.toggle('hidden', !boot.crossrefs);
     $('btn-xrefs').classList.toggle('active', state.showXrefs !== false);
     sermon = window.QWSermon.create({
-      api, el, t, toast, goTo, showSection, showStudyHome, hideStudyViews,
+      api, el, t, toast, goTo, showSection, showStudyHome, hideStudyViews, showContextMenu,
       getBoot: () => boot,
       getLanguage: () => currentLanguage,
       getDefaultVersion: () => state.versions.find((id) => versionsById.has(id)) || boot.versions[0].id,

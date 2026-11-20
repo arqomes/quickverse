@@ -897,7 +897,7 @@
     async function deleteDocument() {
       if (current?.kind !== 'doc') return;
       const name = document.getElementById('editor-title').value.trim() || t('qw.editor.untitled');
-      if (!window.confirm(t('qw.editor.confirmDelete', { title: name }))) return;
+      if (!(await api.confirm(t('qw.editor.confirmDelete', { title: name })))) return;
       stopReading(true);
       clearTimeout(saveTimer);
       dirty = false;

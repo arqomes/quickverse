@@ -16,7 +16,7 @@
   }
 
   function create(ctx) {
-    const { api, el, t, toast, goTo, showSection, getBoot, getDefaultVersion, getLanguage, setSermonId, getSermonId } = ctx;
+    const { api, el, t, toast, goTo, showSection, getBoot, getDefaultVersion, getLanguage, setSermonId, getSermonId, showContextMenu } = ctx;
 
     let sermons = [];
     let current = null;
@@ -24,6 +24,8 @@
     let saveTimer = null;
     let saving = Promise.resolve();
     const refCache = new Map();
+    const refDone = new Map(); // textos já carregados: o cartão sai logo com a altura certa (sem saltos ao mover)
+    let dragging = null; // versículo a ser arrastado: { block, index }
 
     const view = () => document.getElementById('sermon-view');
 
@@ -106,9 +108,16 @@
       const version = sermonVersion || getDefaultVersion();
       const key = `${version}|${ref}`;
       if (!refCache.has(key)) {
-        refCache.set(key, api.getReferenceText({ reference: ref, version }));
+        refCache.set(key, api.getReferenceText({ reference: ref, version }).then((data) => {
+          refDone.set(key, data);
+          return data;
+        }));
       }
       return refCache.get(key);
+    }
+
+    function cachedReferenceText(ref) {
+      return refDone.get(`${current?.version || getDefaultVersion()}|${ref}`) || null;
     }
 
     // ---------- lista ----------
@@ -160,10 +169,24 @@
       return node;
     }
 
-    function refCard(ref, onRemove) {
+    function refCard(ref, onRemove, place = null) {
+      const grip = place ? el('span', { class: 'sermon-ref-grip', title: t('qw.sermon.dragRef'), text: '⠿' }) : null;
+      const stepButton = (delta, text) => {
+        const kind = SermonRefs.stepKind(current.blocks, place.block, place.index, delta);
+        return el('button', { class: 'icon-mini', title: kind ? t(STEP_KEYS[kind]) : '', text, disabled: !kind,
+          onclick: () => stepRef(place.block, place.index, delta) });
+      };
+      const moveButtons = place ? [
+        stepButton(-1, '↑'),
+        stepButton(1, '↓'),
+        el('button', { class: 'icon-mini', title: t('qw.sermon.moveRef'), text: '⇄',
+          onclick: (event) => moveRefMenu(event, place.block, place.index) })
+      ] : [];
       const card = el('div', { class: 'sermon-ref' }, [
         el('div', { class: 'sermon-ref-head' }, [
+          grip,
           el('span', { class: 'sermon-ref-label', text: ref }),
+          ...moveButtons,
           el('button', { class: 'icon-mini', title: t('qw.sermon.openRef'), text: '↗', onclick: async () => {
             const data = await referenceText(ref);
             if (data?.ok) goTo(data.bookId, data.chapter, data.verse);
@@ -172,8 +195,9 @@
         ]),
         el('div', { class: 'sermon-ref-text muted', text: t('qw.loading') })
       ]);
-      referenceText(ref).then((data) => {
+      const fill = (data) => {
         const box = card.querySelector('.sermon-ref-text');
+        box.classList.remove('muted');
         if (!data?.ok) {
           box.textContent = t('qw.sermon.refNotFound', { ref });
           box.classList.add('error-text');
@@ -186,8 +210,153 @@
           box.appendChild(document.createTextNode(`${v.text} `));
         });
         box.appendChild(el('span', { class: 'sermon-ref-version', text: `(${data.version})` }));
-      });
+      };
+      const cached = cachedReferenceText(ref);
+      if (cached) fill(cached); else referenceText(ref).then(fill);
+      if (place) enableRefDrag(card, grip, place);
       return card;
+    }
+
+    // ---------- mover versículos dentro da parte e entre partes ----------
+
+    function blockIndexOf(block) {
+      return current.blocks.indexOf(block);
+    }
+
+    function partName(block) {
+      let point = 0;
+      for (const b of current.blocks) {
+        const kind = t(`qw.sermon.block.${b.type}`);
+        const name = b.type === 'point' ? `${kind} ${++point}` : kind;
+        if (b === block) return b.title?.trim() ? `${name}: ${b.title.trim()}` : name;
+      }
+      return '';
+    }
+
+    /** Volta a desenhar o esboço sem perder o sítio onde se estava */
+    function redrawKeepingScroll() {
+      const pane = document.getElementById('sermon-pane');
+      let scroller = pane;
+      while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) {
+        scroller = scroller.parentElement;
+      }
+      const top = scroller?.scrollTop || 0;
+      renderEditor();
+      if (scroller) scroller.scrollTop = top;
+    }
+
+    // Numa parte, os versículos podem ficar logo abaixo do título (acima das anotações)
+    // ou depois das anotações: block.refsBefore (ver src/shared/utils/sermon-refs.js).
+    const SermonRefs = window.QWSermonRefs;
+    const STEP_KEYS = {
+      up: 'qw.sermon.moveUp', down: 'qw.sermon.moveDown',
+      'above-notes': 'qw.sermon.ref.aboveNotes', 'below-notes': 'qw.sermon.ref.belowNotes',
+      'previous-part': 'qw.sermon.ref.previousPart', 'next-part': 'qw.sermon.ref.nextPart'
+    };
+
+    /** to = { block, top, pos }: top = acima das anotações; pos = lugar dentro desse grupo */
+    function moveRef(fromBlock, fromIndex, to) {
+      const result = SermonRefs.moveRef(fromBlock, fromIndex, to);
+      if (result.reason === 'duplicate') toast(t('qw.sermon.refAlreadyIn', { ref: result.ref }));
+      if (!result.ok) return false;
+      scheduleSave();
+      redrawKeepingScroll();
+      return true;
+    }
+
+    /** ↑ ↓: dentro do grupo, depois atravessa as anotações, depois passa para a parte vizinha */
+    function stepRef(block, index, delta) {
+      const to = SermonRefs.stepTarget(current.blocks, block, index, delta);
+      if (to) moveRef(block, index, to);
+    }
+
+    /** ⇄: logo abaixo do título ou no fim, nesta parte ou noutra */
+    function moveRefMenu(event, block, index) {
+      const ref = block.refs[index];
+      const { top, pos } = SermonRefs.slotOf(block, index);
+      const items = [];
+      current.blocks.forEach((b) => {
+        const part = partName(b);
+        const underTitle = { block: b, top: true, pos: b === block ? 0 : SermonRefs.refsBefore(b) };
+        const atEnd = { block: b, top: false, pos: b.refs.length };
+        if (b === block) {
+          if (!(top && pos === 0)) items.push({ label: t('qw.sermon.ref.inPart', { part, where: t('qw.sermon.ref.underTitle') }), action: () => moveRef(block, index, underTitle) });
+          if (index !== block.refs.length - 1 || top) items.push({ label: t('qw.sermon.ref.inPart', { part, where: t('qw.sermon.ref.atEnd') }), action: () => moveRef(block, index, { block, top: false, pos: block.refs.length }) });
+          if (items.length) items.push('-');
+          return;
+        }
+        items.push({ label: t('qw.sermon.ref.inPart', { part, where: t('qw.sermon.ref.underTitle') }), action: () => moveRef(block, index, underTitle) });
+        items.push({ label: t('qw.sermon.ref.inPart', { part, where: t('qw.sermon.ref.atEnd') }), hint: b.refs.length ? String(b.refs.length) : '', action: () => moveRef(block, index, atEnd) });
+      });
+      if (items[items.length - 1] === '-') items.pop();
+      if (showContextMenu) showContextMenu(event, t('qw.sermon.moveRefTo', { ref }), items);
+    }
+
+    /** Arrastar pela alça ⠿: a linha azul mostra onde o versículo vai ficar */
+    function enableRefDrag(card, grip, place) {
+      grip.addEventListener('mousedown', () => { card.draggable = true; });
+      card.addEventListener('dragstart', (event) => {
+        if (!card.draggable) { event.preventDefault(); return; }
+        dragging = place;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', place.block.refs[place.index] || '');
+        requestAnimationFrame(() => card.classList.add('dragging'));
+      });
+      card.addEventListener('dragend', () => {
+        card.draggable = false;
+        card.classList.remove('dragging');
+        dragging = null;
+        clearDropMarks();
+      });
+    }
+
+    function clearDropMarks() {
+      document.querySelectorAll('#sermon-pane .drop-before, #sermon-pane .drop-after, #sermon-pane .drop-into')
+        .forEach((node) => node.classList.remove('drop-before', 'drop-after', 'drop-into'));
+    }
+
+    /**
+     * Posição de largada dentro da parte, pela altura do rato: antes de um versículo de cima,
+     * antes das anotações (fica logo abaixo do título), antes de um de baixo, ou no fim.
+     */
+    function dropSpot(blockCardNode, clientY) {
+      const notes = blockCardNode.querySelector('.block-body');
+      const topCards = [...blockCardNode.querySelectorAll('.block-refs.top > .sermon-ref')];
+      const bottomCards = [...blockCardNode.querySelectorAll('.block-refs.bottom > .sermon-ref')];
+      const order = [
+        ...topCards.map((node, pos) => ({ node, top: true, pos })),
+        { node: notes, top: true, pos: topCards.length },
+        ...bottomCards.map((node, pos) => ({ node, top: false, pos }))
+      ];
+      for (const item of order) {
+        const box = item.node.getBoundingClientRect();
+        if (clientY < box.top + box.height / 2) return { top: item.top, pos: item.pos, node: item.node, where: 'drop-before' };
+      }
+      const last = bottomCards[bottomCards.length - 1] || notes;
+      return { top: false, pos: bottomCards.length, node: last, where: 'drop-after' };
+    }
+
+    function enableRefDrop(cardNode, block) {
+      cardNode.addEventListener('dragover', (event) => {
+        if (!dragging) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        const spot = dropSpot(cardNode, event.clientY);
+        clearDropMarks();
+        spot.node.classList.add(spot.where);
+      });
+      cardNode.addEventListener('dragleave', (event) => {
+        if (!cardNode.contains(event.relatedTarget)) clearDropMarks();
+      });
+      cardNode.addEventListener('drop', (event) => {
+        if (!dragging) return;
+        event.preventDefault();
+        const spot = dropSpot(cardNode, event.clientY);
+        const from = dragging;
+        dragging = null;
+        clearDropMarks();
+        moveRef(from.block, from.index, { block, top: spot.top, pos: spot.pos });
+      });
     }
 
     function refAdder(onAdd) {
@@ -232,22 +401,21 @@
       body.addEventListener('input', () => { block.body = body.value; autosize(body); scheduleSave(); });
       setTimeout(() => autosize(body), 0);
 
-      const refs = el('div', { class: 'block-refs' });
-      const drawRefs = () => {
-        refs.innerHTML = '';
-        block.refs.forEach((ref, refIndex) => refs.appendChild(refCard(ref, () => {
-          block.refs.splice(refIndex, 1);
-          scheduleSave();
-          drawRefs();
-        })));
-        refs.appendChild(refAdder((label) => {
-          block.refs.push(label);
-          scheduleSave();
-          drawRefs();
-          refs.querySelector('.sermon-ref-input')?.focus();
-        }));
-      };
-      drawRefs();
+      // As primeiras refsBefore ficam logo abaixo do título; as outras, depois das anotações
+      const topRefs = el('div', { class: 'block-refs top' });
+      const refs = el('div', { class: 'block-refs bottom' });
+      const cut = SermonRefs.refsBefore(block);
+      block.refs.forEach((ref, refIndex) => (refIndex < cut ? topRefs : refs).appendChild(refCard(ref, () => {
+        SermonRefs.removeRef(block, refIndex);
+        scheduleSave();
+        redrawKeepingScroll();
+      }, { block, index: refIndex })));
+      refs.appendChild(refAdder((label) => {
+        block.refs.push(label);
+        scheduleSave();
+        redrawKeepingScroll();
+        document.querySelector(`#sermon-pane [data-block="${block.id}"] .sermon-ref-input`)?.focus();
+      }));
 
       const card = el('div', { class: `sermon-block type-${block.type}`, 'data-block': block.id }, [
         el('div', { class: 'block-head' }, [
@@ -262,9 +430,11 @@
             renderEditor();
           } })
         ]),
+        cut ? topRefs : null,
         body,
         refs
       ]);
+      enableRefDrop(card, block);
       return card;
     }
 
@@ -367,7 +537,8 @@
         const heading = block.type === 'point'
           ? `${++pointNumber}. ${escapeHtml(block.title || typeLabel)}`
           : `${escapeHtml(typeLabel)}${block.title ? ` — ${escapeHtml(block.title)}` : ''}`;
-        return `<section class="block ${block.type}"><h2>${heading}</h2>${paragraphs(block.body).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('')}${block.refs.map(verseHtml).join('')}</section>`;
+        const { top, bottom } = SermonRefs.groups(block);
+        return `<section class="block ${block.type}"><h2>${heading}</h2>${top.map(verseHtml).join('')}${paragraphs(block.body).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('')}${bottom.map(verseHtml).join('')}</section>`;
       }).join('');
 
       return `<!DOCTYPE html><html lang="${getLanguage()}"><head><meta charset="utf-8"><title>${escapeHtml(sermonTitle(s))}</title><style>
@@ -402,8 +573,13 @@
         const typeLabel = t(`qw.sermon.block.${block.type}`);
         const heading = block.type === 'point' ? `${++pointNumber}. ${block.title || typeLabel}` : `${typeLabel}${block.title ? ` — ${block.title}` : ''}`;
         lines.push('', heading.toUpperCase());
-        if (block.body.trim()) lines.push(block.body.trim());
-        block.refs.forEach((ref) => lines.push('', verseText(ref)));
+        const { top, bottom } = SermonRefs.groups(block);
+        top.forEach((ref) => lines.push('', verseText(ref)));
+        if (block.body.trim()) {
+          if (top.length) lines.push('');
+          lines.push(block.body.trim());
+        }
+        bottom.forEach((ref) => lines.push('', verseText(ref)));
       });
       return lines.join('\n').replace(/\n/g, '\r\n');
     }
@@ -433,7 +609,7 @@
 
     async function deleteCurrent() {
       if (!current) return;
-      if (!window.confirm(t('qw.sermon.confirmDelete', { title: sermonTitle(current) }))) return;
+      if (!(await api.confirm(t('qw.sermon.confirmDelete', { title: sermonTitle(current) })))) return;
       clearTimeout(saveTimer);
       saveTimer = null;
       await saving;
@@ -525,7 +701,7 @@
     }
 
     /** Vindo do QuickVerse: junta a referência ao último bloco do sermão escolhido (sem id = sermão novo) */
-    async function addFromOutside({ id, ref, version }) {
+    async function addFromOutside({ id, blockId, ref, version }) {
       await flushSave();
       const visible = !view().classList.contains('hidden');
       if (!id) {
@@ -537,8 +713,21 @@
       const isCurrent = !!current && current.id === id;
       const target = isCurrent ? current : await api.getSermon(id);
       if (!target) return { ok: false };
-      if (!target.blocks.length) target.blocks.push({ id: newId(), type: 'text', title: '', body: '', refs: [] });
-      const block = target.blocks[target.blocks.length - 1];
+      // blockId: a parte escolhida no menu; 'new' = um ponto novo antes da conclusão; vazio = a última
+      const blocks = target.blocks;
+      let block = blockId && blockId !== 'new' ? blocks.find((b) => b.id === blockId) : null;
+      if (!block && (blockId === 'new' || !blocks.length)) {
+        block = { id: newId(), type: blocks.length ? 'point' : 'text', title: '', body: '', refs: [] };
+        const end = blocks.length && blocks[blocks.length - 1].type === 'conclusion' ? blocks.length - 1 : blocks.length;
+        blocks.splice(end, 0, block);
+      }
+      if (!block) block = blocks[blocks.length - 1];
+      let point = 0;
+      const partName = blocks.map((b) => {
+        const kindName = t(`qw.sermon.block.${b.type}`);
+        const name = b.type === 'point' ? `${kindName} ${++point}` : kindName;
+        return b === block ? (b.title?.trim() ? `${name}: ${b.title.trim()}` : name) : null;
+      }).find(Boolean);
       const already = block.refs.includes(ref);
       if (!already) {
         block.refs.push(ref);
@@ -552,7 +741,8 @@
           if (visible) renderListItems();
         }
       }
-      return { ok: true, already, name: target.title?.trim() || target.mainText?.trim() || sermonTitle(target) };
+      const sermonName = target.title?.trim() || target.mainText?.trim() || sermonTitle(target);
+      return { ok: true, already, name: partName ? `${sermonName} · ${partName}` : sermonName };
     }
 
     /** Sermão já montado (HTML completo, com o texto dos versículos), para o editor de texto */

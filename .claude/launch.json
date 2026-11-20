@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "quickverse-mobile",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["mobile/scripts/serve.js"],
+      "port": 5174
+    }
+  ]
+}

@@ -14,41 +14,8 @@ const { app } = require('electron');
 const DatabaseManager = require('./db-manager');
 const BOOKS = require('../shared/data/book-catalog');
 const { getVersion } = require('../shared/data/bible-versions');
-
-function normalizeText(value) {
-  return (value || '')
-    .toString()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
-}
-
-function normalizeKey(value) {
-  return normalizeText(value).replace(/[^a-z0-9]/g, '');
-}
-
-// Nome do livro na base -> id do catálogo
-const EXACT_BOOK_KEYS = new Map();
-BOOKS.forEach((book) => {
-  [book.pt, book.en, book.es, ...(book.db || [])].forEach((name) => {
-    const key = normalizeKey(name);
-    if (key && !EXACT_BOOK_KEYS.has(key)) EXACT_BOOK_KEYS.set(key, book.id);
-  });
-});
-
-function bookIdFromDbName(name) {
-  const key = normalizeKey(name);
-  if (EXACT_BOOK_KEYS.has(key)) return EXACT_BOOK_KEYS.get(key);
-  // Nomes longos como "Atos dos Apóstolos": o nome do catálogo é o início
-  let best = null;
-  BOOKS.forEach((book) => {
-    const base = normalizeKey(book.pt);
-    if (base.length >= 4 && key.startsWith(base) && (!best || base.length > best.length)) {
-      best = { id: book.id, length: base.length };
-    }
-  });
-  return best ? best.id : null;
-}
+// Nome do livro na base -> id do catálogo (partilhado com o build do app mobile)
+const { normalizeText, bookIdFromDbName } = require('../shared/utils/book-ids');
 
 function openReadOnly(file) {
   return new Promise((resolve, reject) => {

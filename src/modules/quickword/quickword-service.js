@@ -788,8 +788,39 @@ function register({ getConfig, saveConfig, getWindow }) {
     return !String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
   }
 
+  /** Partes do esboço para o menu: "Introdução", "Ponto 1: título", … */
+  function sermonParts(sermon) {
+    let point = 0;
+    return (sermon?.blocks || []).map((block) => {
+      const kindName = I18n.t(lang(), `qw.sermon.block.${block.type}`);
+      const name = block.type === 'point' ? `${kindName} ${++point}` : kindName;
+      return { id: block.id, name: block.title?.trim() ? `${name}: ${block.title.trim()}` : name, refs: block.refs.length };
+    });
+  }
+
+  /**
+   * Parte do sermão onde entra a referência. blockId: a parte escolhida; 'new' = nova parte
+   * (um ponto antes da conclusão); vazio = a última parte, como antes.
+   */
+  function sermonTargetBlock(blocks, blockId) {
+    let block = blockId && blockId !== 'new' ? blocks.find((b) => b.id === blockId) : null;
+    if (!block && (blockId === 'new' || !blocks.length)) {
+      block = { id: crypto.randomUUID(), type: blocks.length ? 'point' : 'text', title: '', body: '', refs: [] };
+      const end = blocks.length && blocks[blocks.length - 1].type === 'conclusion' ? blocks.length - 1 : blocks.length;
+      blocks.splice(end, 0, block);
+    }
+    return block || blocks[blocks.length - 1];
+  }
+
+  /** "Sermão · Parte", para a mensagem de confirmação */
+  function sermonPartName(sermon, blocks, block) {
+    const part = sermonParts({ blocks }).find((p) => p.id === block.id)?.name;
+    const title = untitled(sermon.title || sermon.mainText, 'qw.sermon.untitled');
+    return part ? `${title} · ${part}` : title;
+  }
+
   /** Grava diretamente nos ficheiros (o QuickWord está fechado) */
-  function addHere({ kind, id, ref, html, language, version }) {
+  function addHere({ kind, id, blockId, ref, html, language, version }) {
     if (kind === 'sermon') {
       if (!id) {
         const block = (type) => ({ type, title: '', body: '', refs: [] });
@@ -802,14 +833,13 @@ function register({ getConfig, saveConfig, getWindow }) {
       const sermon = sermons.get(id);
       if (!sermon) return { ok: false };
       const blocks = sermon.blocks.map((b) => ({ ...b, refs: [...b.refs] }));
-      if (!blocks.length) blocks.push({ type: 'text', title: '', body: '', refs: [] });
-      const last = blocks[blocks.length - 1];
-      const already = last.refs.includes(ref);
+      const block = sermonTargetBlock(blocks, blockId);
+      const already = block.refs.includes(ref);
       if (!already) {
-        last.refs.push(ref);
+        block.refs.push(ref);
         sermons.save({ ...sermon, blocks });
       }
-      return { ok: true, already, name: untitled(sermon.title || sermon.mainText, 'qw.sermon.untitled') };
+      return { ok: true, already, name: sermonPartName(sermon, blocks, block) };
     }
 
     if (kind === 'theme') {
@@ -833,8 +863,12 @@ function register({ getConfig, saveConfig, getWindow }) {
   function quickVerseTargets(limit = 12) {
     const recent = (a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt));
     return {
-      sermons: sermons.list().slice(0, limit)
-        .map((s) => ({ id: s.id, name: untitled(s.title || s.mainText, 'qw.sermon.untitled') })),
+      sermons: sermons.list().slice(0, limit).map((s) => ({
+        id: s.id,
+        name: untitled(s.title || s.mainText, 'qw.sermon.untitled'),
+        // As partes do esboço, para o versículo entrar na parte escolhida
+        parts: sermonParts(sermons.get(s.id))
+      })),
       themes: themes.list().sort(recent).slice(0, limit)
         .map((th) => ({ id: th.id, name: untitled(th.name, 'qw.theme.untitled') })),
       docs: documents.list().slice(0, limit)
@@ -843,7 +877,7 @@ function register({ getConfig, saveConfig, getWindow }) {
   }
 
   /** Junta a referência mostrada no QuickVerse a um sermão, estudo ou documento (id vazio = novo) */
-  async function addFromQuickVerse({ kind, id, reference, version, text } = {}) {
+  async function addFromQuickVerse({ kind, id, blockId, reference, version, text } = {}) {
     if (!EXTERNAL_KINDS.includes(kind)) return { ok: false };
     const config = getConfig();
     const versionId = isValidVersion(version) ? version
@@ -855,6 +889,7 @@ function register({ getConfig, saveConfig, getWindow }) {
     const request = {
       kind,
       id: typeof id === 'string' && id ? id : null,
+      blockId: typeof blockId === 'string' && blockId ? blockId : null,
       ref,
       title: ref,
       html: quoteHtml(ref, versionId, data, text),

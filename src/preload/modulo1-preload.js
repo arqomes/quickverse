@@ -46,6 +46,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getNote: (ref) => ipcRenderer.invoke('get-note', ref),
   onNoteUpdated: (callback) => ipcRenderer.on('note-updated', (event, data) => callback(data)),
   
+  // Confirmação num diálogo do processo principal (o confirm() do navegador perdia o foco)
+  confirmDialog: (message) => ipcRenderer.invoke('confirm-dialog', { message }),
+
   // Clipboard
   copyText: (text) => ipcRenderer.send('copy-text', text),
   

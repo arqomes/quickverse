@@ -155,7 +155,7 @@
 
       const previewHead = el('div', { class: 'card-preview-head' }, [
         editor.formatSwitch(),
-        el('button', { class: 'btn btn-ghost', id: 'card-reset', type: 'button', title: t('qw.card.resetTitle'), text: `↺ ${t('qw.card.reset')}`, onclick: () => { if (window.confirm(t('qw.card.confirmReset'))) editor.reset(); } })
+        el('button', { class: 'btn btn-ghost', id: 'card-reset', type: 'button', title: t('qw.card.resetTitle'), text: `↺ ${t('qw.card.reset')}`, onclick: async () => { if (await api.confirm(t('qw.card.confirmReset'))) editor.reset(); } })
       ]);
       const stage = el('div', { class: 'share-canvas-wrap' });
       const preview = el('div', { class: 'share-preview' }, [previewHead, stage, actions, hint]);

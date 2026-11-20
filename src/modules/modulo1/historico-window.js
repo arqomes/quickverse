@@ -423,8 +423,8 @@ ${themeCss}
       window.electronAPI.copyHistory(historyData);
     }
     
-    function clearHistory() {
-      if (confirm(L.confirmClear)) {
+    async function clearHistory() {
+      if (await window.electronAPI.confirmDialog(L.confirmClear)) {
         window.electronAPI.clearHistory();
       }
     }

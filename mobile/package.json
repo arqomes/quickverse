@@ -1,0 +1,33 @@
+{
+  "name": "quickverse-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QuickVerse para Android: leitor, versões, comentários, sermões, estudos e documentos",
+  "scripts": {
+    "data": "node --no-warnings scripts/build-data.js",
+    "build": "node scripts/build.js",
+    "build:all": "node --no-warnings scripts/build-data.js && node scripts/build.js",
+    "serve": "node scripts/serve.js",
+    "test": "node --test \"test/*.test.js\"",
+    "sync": "npm run build && npx cap sync android",
+    "android": "npm run build && npx cap run android",
+    "open": "npx cap open android",
+    "apk": "npm run sync && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/clipboard": "^8.0.1",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.2",
+    "esbuild": "^0.28.2"
+  }
+}

@@ -1,5 +1,5 @@
 // src/main.js - Entry Point Principal (Menu de Contexto Inteligente + Janela de Boas-vindas)
-const { app, BrowserWindow, globalShortcut, ipcMain, shell, clipboard, Menu, Tray, nativeImage } = require('electron');
+const { app, BrowserWindow, globalShortcut, ipcMain, shell, clipboard, Menu, Tray, nativeImage, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const AutoLaunch = require('auto-launch');
@@ -611,6 +611,33 @@ ipcMain.handle('get-note', (event, ref) => {
   return config.notas?.[ref] || '';
 });
 
+// ========== IPC HANDLERS - CONFIRMAÇÃO ==========
+// Substitui o window.confirm() das janelas: no Windows, depois desse diálogo do
+// navegador a página ficava sem foco de teclado (os campos não aceitavam texto)
+// até a janela ser desativada e reativada. Este diálogo pertence à janela que o
+// pediu e, ao fechar, devolve-lhe o foco.
+ipcMain.handle('confirm-dialog', async (event, payload) => {
+  const message = String(payload?.message || '').slice(0, 2000);
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  const options = {
+    type: 'question',
+    buttons: [tr('common.ok'), tr('common.cancel')],
+    defaultId: 0,
+    cancelId: 1,
+    noLink: true,
+    title: owner?.getTitle() || app.getName(),
+    message
+  };
+  const { response } = owner && !owner.isDestroyed()
+    ? await dialog.showMessageBox(owner, options)
+    : await dialog.showMessageBox(options);
+  if (owner && !owner.isDestroyed()) {
+    owner.focus();
+    if (!event.sender.isDestroyed()) event.sender.focus();
+  }
+  return response === 0;
+});
+
 // ========== IPC HANDLERS - CLIPBOARD ==========
 ipcMain.on('copy-text', (event, text) => {
   clipboard.writeText(text);
@@ -704,8 +731,8 @@ ipcMain.on('show-context-menu', (event, data) => {
   const notify = (message) => {
     if (!sender.isDestroyed()) sender.send('feedback', message);
   };
-  const addTo = (kind, id) => {
-    quickWordService.addFromQuickVerse({ kind, id, reference, version, text })
+  const addTo = (kind, id, blockId = null) => {
+    quickWordService.addFromQuickVerse({ kind, id, blockId, reference, version, text })
       .then((result) => {
         if (!result?.ok) notify(tr('feedback.addFailed'));
         else notify(tr(result.already ? 'feedback.alreadyIn' : 'feedback.addedTo', { name: result.name }));
@@ -717,8 +744,19 @@ ipcMain.on('show-context-menu', (event, data) => {
     const clean = String(name).replace(/\s+/g, ' ').trim();
     return (clean.length > 48 ? `${clean.slice(0, 47)}…` : clean).replace(/&/g, '&&');
   };
+  // Sermão com várias partes: um submenu para escolher onde entra o versículo
+  const sermonPartsMenu = (item) => [
+    ...item.parts.map((part) => ({
+      label: menuName(part.refs ? `${part.name}  (${part.refs})` : `${part.name}  (${tr('menu.emptyPart')})`),
+      click: () => addTo('sermon', item.id, part.id)
+    })),
+    { type: 'separator' },
+    { label: tr('menu.newPart'), click: () => addTo('sermon', item.id, 'new') }
+  ];
   const targetMenu = (kind, items, newKey) => [
-    ...items.map((item) => ({ label: menuName(item.name), click: () => addTo(kind, item.id) })),
+    ...items.map((item) => (kind === 'sermon' && item.parts?.length > 1
+      ? { label: menuName(item.name), submenu: sermonPartsMenu(item) }
+      : { label: menuName(item.name), click: () => addTo(kind, item.id) })),
     ...(items.length ? [{ type: 'separator' }] : []),
     { label: tr(newKey), click: () => addTo(kind, null) }
   ];
