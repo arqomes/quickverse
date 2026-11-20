@@ -1,8 +1,8 @@
-﻿// src/preload/modulo1-preload.js - Preload Script (Com Janela de HistÃ³rico)
+﻿// src/preload/modulo1-preload.js - Preload Script (Com Janela de Histórico)
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  // ConfiguraÃ§Ãµes
+  // Configurações
   getConfig: () => ipcRenderer.invoke('get-config'),
   updateConfig: (config) => ipcRenderer.invoke('update-config', config),
   getThemeCss: (theme) => ipcRenderer.invoke('get-theme-css', theme),
@@ -14,7 +14,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   minimizeWindow: () => ipcRenderer.send('minimize-window'),
   openSettingsWindow: () => ipcRenderer.send('open-settings-window'),
   
-  // VersÃ­culos
+  // Versículos
   updateVerse: (callback) => ipcRenderer.on('update-verse', (event, data) => callback(data)),
   openVerse: (reference, options) => ipcRenderer.send('open-verse-ref', reference, options || {}),
 
@@ -28,14 +28,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getFavorites: () => ipcRenderer.invoke('get-favorites'),
   onFavoritesUpdated: (callback) => ipcRenderer.on('favorites-updated', (event, data) => callback(data)),
   
-  // HistÃ³rico
+  // Histórico
   addToHistory: (data) => ipcRenderer.send('add-to-history', data),
   getHistory: () => ipcRenderer.invoke('get-history'),
   onHistoryUpdated: (callback) => ipcRenderer.on('history-updated', (event, data) => callback(data)),
   clearHistory: () => ipcRenderer.send('clear-history'),
   copyHistory: (items) => ipcRenderer.send('copy-history', items),
   
-  // CatÃ¡logo de livros
+  // Catálogo de livros
   getBookList: () => ipcRenderer.invoke('get-book-list'),
   selectManualReference: (payload) => ipcRenderer.send('manual-reference-select', payload),
   onManualReferenceRequested: (callback) => ipcRenderer.on('manual-reference-requested', (event, data) => callback(data)),
@@ -52,7 +52,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Links externos
   openExternal: (url) => ipcRenderer.send('open-external', url),
   
-  // MÃ³dulo 2
+  // Módulo 2
   openModulo2: (reference) => ipcRenderer.send('open-modulo2', reference),
   
   // Feedback
@@ -69,7 +69,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openFavoritesWindow: () => ipcRenderer.send('open-favorites-window'),
   updateFavoritesWindow: () => ipcRenderer.send('update-favorites-window'),
   
-  // Janela de histÃ³rico (NOVA)
+  // Janela de histórico (NOVA)
   openHistoryWindow: () => ipcRenderer.send('open-history-window'),
   updateHistoryWindow: () => ipcRenderer.send('update-history-window'),
   
@@ -91,7 +91,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onTtsDownloadProgress: (callback) => ipcRenderer.on('qw-tts-download-progress', (event, data) => callback(data)),
   onTtsVoicesChanged: (callback) => ipcRenderer.on('tts-voices-changed', (event, info) => callback(info)),
 
-  // Ajuste dinÃ¢mico da janela de configuraÃ§Ãµes
+  // Ajuste dinâmico da janela de configurações
   resizeSettingsWindow: (height) => ipcRenderer.send('resize-settings-window', height)
 });
 
