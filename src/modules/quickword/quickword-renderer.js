@@ -2108,6 +2108,21 @@
       addToTheme: (anchor, refs) => themes.pickAndAdd(anchor, refs),
       showContextMenu
     });
+    // Botão direito do QuickVerse: "Adicionar ao sermão / estudo / documento"
+    api.onExternalAdd?.(async (request) => {
+      let result = { ok: false };
+      try {
+        const handlers = { sermon, theme: themes, doc: editor };
+        const target = handlers[request?.kind];
+        if (target) result = await target.addFromOutside(request);
+        // Página inicial do Estudo à vista: contagens e lista ficam em dia
+        if (result?.ok && !$('study-home')?.classList.contains('hidden')) renderStudy();
+      } catch (error) {
+        console.error('[QW] Adicionar a partir do QuickVerse:', error);
+      }
+      api.externalAddDone(request?.requestId, result);
+    });
+    api.externalReady?.();
     settings.applyPrefs();
     window.QWResize?.start(t('qw.resize.hint'));
     renderStudy();

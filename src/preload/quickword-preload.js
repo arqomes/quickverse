@@ -105,6 +105,10 @@ contextBridge.exposeInMainWorld('qw', {
   onUpdateStatus: (callback) => ipcRenderer.on('update-status', (_event, status) => callback(status)),
   onContentUpdated: (callback) => ipcRenderer.on('content-updated', (_event, info) => callback(info)),
   onNavigate: (callback) => ipcRenderer.on('qw-navigate', (_event, target) => callback(target)),
+  // "Adicionar a…" vindo do botão direito do QuickVerse
+  onExternalAdd: (callback) => ipcRenderer.on('qw-external-add', (_event, request) => callback(request)),
+  externalAddDone: (requestId, result) => ipcRenderer.send('qw-external-add-done', { requestId, result }),
+  externalReady: () => ipcRenderer.send('qw-external-ready'),
   onConfigUpdated: (callback) => ipcRenderer.on('config-updated', (_event, config) => callback(config)),
   onThemeChanged: (callback) => ipcRenderer.on('theme-changed', (_event, data) => callback(data)),
   onLibraryChanged: (callback) => {

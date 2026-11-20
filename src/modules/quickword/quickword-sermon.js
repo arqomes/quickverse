@@ -524,6 +524,37 @@
       if (!view().classList.contains('hidden')) render();
     }
 
+    /** Vindo do QuickVerse: junta a referência ao último bloco do sermão escolhido (sem id = sermão novo) */
+    async function addFromOutside({ id, ref, version }) {
+      await flushSave();
+      const visible = !view().classList.contains('hidden');
+      if (!id) {
+        const created = await api.saveSermon({ ...blankSermon(), mainText: ref, version: version || getDefaultVersion() });
+        await refreshList();
+        if (visible) renderListItems();
+        return { ok: true, created: true, name: created.title?.trim() || created.mainText || sermonTitle(created) };
+      }
+      const isCurrent = !!current && current.id === id;
+      const target = isCurrent ? current : await api.getSermon(id);
+      if (!target) return { ok: false };
+      if (!target.blocks.length) target.blocks.push({ id: newId(), type: 'text', title: '', body: '', refs: [] });
+      const block = target.blocks[target.blocks.length - 1];
+      const already = block.refs.includes(ref);
+      if (!already) {
+        block.refs.push(ref);
+        if (isCurrent) {
+          doSave();
+          await saving;
+          if (visible && !previewing) render();
+        } else {
+          await api.saveSermon(target);
+          await refreshList();
+          if (visible) renderListItems();
+        }
+      }
+      return { ok: true, already, name: target.title?.trim() || target.mainText?.trim() || sermonTitle(target) };
+    }
+
     /** Sermão já montado (HTML completo, com o texto dos versículos), para o editor de texto */
     async function documentFor(id) {
       await flushSave();
@@ -532,7 +563,7 @@
       return { id: sermon.id, title: sermonTitle(sermon), version: sermon.version, html: await buildDocument(sermon) };
     }
 
-    return { open, addReference, flushSave, documentFor, isOpen: () => !view().classList.contains('hidden') };
+    return { open, addReference, addFromOutside, flushSave, documentFor, isOpen: () => !view().classList.contains('hidden') };
   }
 
   window.QWSermon = { create };

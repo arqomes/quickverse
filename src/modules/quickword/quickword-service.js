@@ -185,7 +185,11 @@ function register({ getConfig, saveConfig, getWindow }) {
   const lang = () => I18n.normalizeLanguage(getConfig()?.language);
   const bookName = (book) => book[lang()] || book.pt;
 
+  // A janela (re)arranca: até avisar que está pronta, os pedidos do QuickVerse esperam
+  let externalReadyId = null;
+
   ipcMain.handle('qw-bootstrap', () => {
+    externalReadyId = null;
     const config = getConfig();
     const language = lang();
     const defaultVersion = isValidVersion(config.bibleVersion) ? config.bibleVersion : BIBLE_VERSIONS[0].id;
@@ -618,7 +622,9 @@ function register({ getConfig, saveConfig, getWindow }) {
   ipcMain.handle('qw-sermon-delete', (_event, id) => sermons.remove(id));
 
   // Texto de uma referência (para mostrar e exportar os versículos do sermão)
-  ipcMain.handle('qw-reference-text', async (_event, { reference, version }) => {
+  ipcMain.handle('qw-reference-text', (_event, { reference, version }) => referenceData(reference, version));
+
+  async function referenceData(reference, version) {
     const parsed = parseReference(reference || '');
     const book = parsed ? BOOK_BY_PT.get(parsed.book) : null;
     if (!book) return { ok: false, reference };
@@ -645,7 +651,7 @@ function register({ getConfig, saveConfig, getWindow }) {
       console.error('[QW] Texto da referência:', error.message);
       return { ok: false, reference };
     }
-  });
+  }
 
   // Exporta o HTML de pré-visualização do sermão para PDF
   ipcMain.handle('qw-export-pdf', async (event, { html, title }) => {
@@ -701,6 +707,171 @@ function register({ getConfig, saveConfig, getWindow }) {
   ipcMain.handle('qw-doc-get', (_event, id) => documents.get(id));
   ipcMain.handle('qw-doc-save', (_event, doc) => documents.save(doc));
   ipcMain.handle('qw-doc-delete', (_event, id) => documents.remove(id));
+
+  // ---------- "Adicionar a…" a partir do QuickVerse ----------
+  // O botão direito sobre o versículo do QuickVerse junta-o a um sermão, a um
+  // estudo temático ou a um documento do Editor. Com o QuickWord aberto, quem
+  // grava é a própria janela, que tem em memória o que está a ser editado (senão
+  // a gravação automática dela apagaria o que se juntou aqui); fechado, grava-se aqui.
+  const EXTERNAL_KINDS = ['sermon', 'theme', 'doc'];
+  const EXTERNAL_TIMEOUT = 15000;
+  const externalQueue = [];
+  const externalPending = new Map();
+  let externalSeq = 0;
+
+  function quickWordContents() {
+    const win = getWindow();
+    const contents = win?.isOpen() ? win.window.webContents : null;
+    return contents && !contents.isDestroyed() ? contents : null;
+  }
+
+  ipcMain.on('qw-external-ready', (event) => {
+    if (event.sender !== quickWordContents()) return;
+    externalReadyId = event.sender.id;
+    externalQueue.splice(0).forEach((run) => run());
+  });
+
+  ipcMain.on('qw-external-add-done', (_event, { requestId, result } = {}) => {
+    const pending = externalPending.get(requestId);
+    if (!pending) return;
+    externalPending.delete(requestId);
+    clearTimeout(pending.timer);
+    pending.resolve(result && typeof result === 'object' ? result : { ok: false });
+  });
+
+  /** Pede à janela do QuickWord que faça a alteração; null = a janela já não está lá */
+  function sendToQuickWord(request) {
+    return new Promise((resolve) => {
+      let queued = null;
+      const run = () => {
+        clearTimeout(queued);
+        const contents = quickWordContents();
+        if (!contents) { resolve(null); return; }
+        const requestId = ++externalSeq;
+        const timer = setTimeout(() => {
+          externalPending.delete(requestId);
+          resolve({ ok: false });
+        }, EXTERNAL_TIMEOUT);
+        externalPending.set(requestId, { resolve, timer });
+        contents.send('qw-external-add', { requestId, ...request });
+      };
+      const contents = quickWordContents();
+      if (contents && contents.id === externalReadyId) {
+        run();
+        return;
+      }
+      // A janela ainda está a arrancar: espera-se que fique pronta (ou que feche)
+      externalQueue.push(run);
+      queued = setTimeout(() => {
+        const index = externalQueue.indexOf(run);
+        if (index >= 0) externalQueue.splice(index, 1);
+        resolve(quickWordContents() ? { ok: false } : null);
+      }, EXTERNAL_TIMEOUT);
+    });
+  }
+
+  const untitled = (value, key) => String(value || '').trim() || I18n.t(lang(), key);
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  /** Citação no mesmo formato do botão "Inserir versículo" do Editor */
+  function quoteHtml(label, versionId, data, fallbackText) {
+    const body = data?.ok
+      ? data.verses.map((v) => `<sup>${v.verse}</sup>${escapeHtml(v.text.replace(/[[\]]/g, ''))}`).join(' ')
+      : escapeHtml(String(fallbackText || '').replace(/<[^>]*>/g, ''));
+    return `<blockquote><p><b>${escapeHtml(label)}</b> (${escapeHtml(versionId)})</p><p>${body}</p></blockquote><p><br></p>`;
+  }
+
+  function isBlankHtml(html) {
+    return !String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+  }
+
+  /** Grava diretamente nos ficheiros (o QuickWord está fechado) */
+  function addHere({ kind, id, ref, html, language, version }) {
+    if (kind === 'sermon') {
+      if (!id) {
+        const block = (type) => ({ type, title: '', body: '', refs: [] });
+        const created = sermons.save({
+          title: '', mainText: ref, date: localToday(), occasion: '', version,
+          blocks: [block('intro'), block('point'), block('conclusion')]
+        });
+        return { ok: true, created: true, name: untitled(created.title || created.mainText, 'qw.sermon.untitled') };
+      }
+      const sermon = sermons.get(id);
+      if (!sermon) return { ok: false };
+      const blocks = sermon.blocks.map((b) => ({ ...b, refs: [...b.refs] }));
+      if (!blocks.length) blocks.push({ type: 'text', title: '', body: '', refs: [] });
+      const last = blocks[blocks.length - 1];
+      const already = last.refs.includes(ref);
+      if (!already) {
+        last.refs.push(ref);
+        sermons.save({ ...sermon, blocks });
+      }
+      return { ok: true, already, name: untitled(sermon.title || sermon.mainText, 'qw.sermon.untitled') };
+    }
+
+    if (kind === 'theme') {
+      const themeId = id || themes.save({ name: ref, refs: [], version }).id;
+      const result = themes.addRefs(themeId, [ref]);
+      if (!result) return { ok: false };
+      return { ok: true, created: !id, already: !result.added, name: untitled(result.theme.name, 'qw.theme.untitled') };
+    }
+
+    if (!id) {
+      const created = documents.save({ title: ref, html, language });
+      return { ok: true, created: true, name: untitled(created.title, 'qw.editor.untitled') };
+    }
+    const doc = documents.get(id);
+    if (!doc) return { ok: false };
+    documents.save({ ...doc, html: isBlankHtml(doc.html) ? html : `${doc.html}${html}` });
+    return { ok: true, name: untitled(doc.title, 'qw.editor.untitled') };
+  }
+
+  /** Sermões, estudos e documentos para o menu do QuickVerse (os mais recentes primeiro) */
+  function quickVerseTargets(limit = 12) {
+    const recent = (a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt));
+    return {
+      sermons: sermons.list().slice(0, limit)
+        .map((s) => ({ id: s.id, name: untitled(s.title || s.mainText, 'qw.sermon.untitled') })),
+      themes: themes.list().sort(recent).slice(0, limit)
+        .map((th) => ({ id: th.id, name: untitled(th.name, 'qw.theme.untitled') })),
+      docs: documents.list().slice(0, limit)
+        .map((d) => ({ id: d.id, name: untitled(d.title, 'qw.editor.untitled') }))
+    };
+  }
+
+  /** Junta a referência mostrada no QuickVerse a um sermão, estudo ou documento (id vazio = novo) */
+  async function addFromQuickVerse({ kind, id, reference, version, text } = {}) {
+    if (!EXTERNAL_KINDS.includes(kind)) return { ok: false };
+    const config = getConfig();
+    const versionId = isValidVersion(version) ? version
+      : (isValidVersion(config.bibleVersion) ? config.bibleVersion : BIBLE_VERSIONS[0].id);
+    const data = await referenceData(reference, versionId);
+    const ref = data.ok ? data.label : String(reference || '').trim();
+    if (!ref || (!data.ok && !String(text || '').trim())) return { ok: false };
+
+    const request = {
+      kind,
+      id: typeof id === 'string' && id ? id : null,
+      ref,
+      title: ref,
+      html: quoteHtml(ref, versionId, data, text),
+      language: BIBLE_VERSIONS.find((v) => v.id === versionId)?.language || lang(),
+      version: versionId
+    };
+    try {
+      if (quickWordContents()) {
+        const result = await sendToQuickWord(request);
+        if (result) return result;
+      }
+      return addHere(request);
+    } catch (error) {
+      console.error('[QW] Adicionar a partir do QuickVerse:', error);
+      return { ok: false };
+    }
+  }
 
   // Abrir um PDF: o texto vira um documento do editor (para ler, ouvir e anotar)
   ipcMain.handle('qw-pdf-import', async (_event, { fallbackLanguage } = {}) => {
@@ -973,7 +1144,7 @@ function register({ getConfig, saveConfig, getWindow }) {
     }
   });
 
-  return { resolveReferenceText };
+  return { resolveReferenceText, quickVerseTargets, addFromQuickVerse };
 }
 
 module.exports = { register, resolveReferenceText, loadSigns };

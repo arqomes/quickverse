@@ -76,13 +76,13 @@ const I18n = require('./shared/i18n');
 const BOOKS_BY_ID = new Map(BOOKS.map(book => [book.id, book]));
 const BOOKS_BY_KEY = buildBookLookup(BOOKS);
 
-// VariÃ¡veis globais
+// Variáveis globais
 let modulo1Window = null;
 let favoritosWindow = null;
 let historicoWindow = null;
 let settingsWindow = null;
 let modulo2Window = null;
-let welcomeWindow = null; // â† NOVO
+let welcomeWindow = null; // ← NOVO
 let dbManager = null;
 let config = null;
 
@@ -125,7 +125,7 @@ const quickword = new QuickWordWindow({
   getConfig: () => config,
   saveConfig: (updated) => ConfigManager.save(updated)
 });
-QuickWordService.register({
+const quickWordService = QuickWordService.register({
   getConfig: () => config,
   saveConfig: (updated) => ConfigManager.save(updated),
   getWindow: () => quickword
@@ -201,10 +201,10 @@ const autoLauncher = new AutoLaunch({
   path: app.getPath('exe'),
 });
 
-// InicializaÃ§Ã£o do aplicativo
+// Inicialização do aplicativo
 app.whenReady().then(async () => {
   try {
-    // Inicializar configuraÃ§Ãµes
+    // Inicializar configurações
     config = ConfigManager.load();
 
     // Idioma da interface: na primeira vez segue o idioma do Windows.
@@ -218,17 +218,17 @@ app.whenReady().then(async () => {
       console.log(`[I18N] Idioma definido pelo sistema: ${config.language}`);
     }
 
-    // ========== JANELA DE BOAS-VINDAS (PRIMEIRA EXECUÃ‡ÃƒO) ==========
+    // ========== JANELA DE BOAS-VINDAS (PRIMEIRA EXECUÇÃO) ==========
     if (config.firstRun) {
-      console.log('ðŸŽ‰ Primeira execuÃ§Ã£o detectada! Mostrando janela de boas-vindas...');
+      console.log('🎉 Primeira execução detectada! Mostrando janela de boas-vindas...');
       welcomeWindow = new WelcomeWindow(config);
       welcomeWindow.create();
       
-      // Marcar como nÃ£o sendo mais primeira execuÃ§Ã£o
+      // Marcar como não sendo mais primeira execução
       config.firstRun = false;
       ConfigManager.save(config);
       
-      console.log('âœ… Flag firstRun atualizado para false');
+      console.log('✅ Flag firstRun atualizado para false');
     }
     // ================================================================
     
@@ -243,7 +243,7 @@ app.whenReady().then(async () => {
     dbManager = new DatabaseManager(config);
     await dbManager.initialize();
 
-    // Criar janela do MÃ³dulo 1 (visualizador rÃ¡pido)
+    // Criar janela do Módulo 1 (visualizador rápido)
     modulo1Window = new Modulo1Window(config, dbManager);
     await modulo1Window.create();
     setupMainWindowBehavior();
@@ -268,12 +268,12 @@ app.whenReady().then(async () => {
     updates.start();
     backups.start();
 
-    console.log('âœ… Aplicativo iniciado com sucesso!');
-    console.log('âŒ¨ï¸  Atalho: Ctrl + Alt + A');
-    console.log('ðŸ’¡ Copie uma referÃªncia (ex: JoÃ£o 3:16) e pressione o atalho!');
+    console.log('✅ Aplicativo iniciado com sucesso!');
+    console.log('⌨️  Atalho: Ctrl + Alt + A');
+    console.log('💡 Copie uma referência (ex: João 3:16) e pressione o atalho!');
     
   } catch (error) {
-    console.error('âŒ Erro ao inicializar aplicativo:', error);
+    console.error('❌ Erro ao inicializar aplicativo:', error);
     isQuitting = true;
 
     app.quit();
@@ -294,7 +294,7 @@ ipcMain.on('minimize-window', (event) => {
   }
 });
 
-// ========== IPC HANDLERS - CONFIGURAÃ‡Ã•ES ==========
+// ========== IPC HANDLERS - CONFIGURAÇÕES ==========
 ipcMain.handle('get-config', () => config);
 
 ipcMain.handle('update-config', async (event, rawUpdates) => {
@@ -561,18 +561,18 @@ ipcMain.on('remove-favorite', (event, ref) => {
 
 ipcMain.handle('get-favorites', () => config.favoritos || []);
 
-// ========== IPC HANDLERS - HISTÃ“RICO ==========
+// ========== IPC HANDLERS - HISTÓRICO ==========
 ipcMain.on('add-to-history', (event, data) => {
   if (!config.historico) config.historico = [];
   
-  // Adicionar ao inÃcio do histÃ³rico
+  // Adicionar ao início do histórico
   config.historico.unshift({
     ref: data.ref,
     texto: data.texto,
     timestamp: new Date().toISOString()
   });
   
-  // Limitar histÃ³rico a 50 itens
+  // Limitar histórico a 50 itens
   if (config.historico.length > 50) {
     config.historico = config.historico.slice(0, 50);
   }
@@ -625,7 +625,7 @@ ipcMain.on('open-external', (event, url) => {
   }
 });
 
-// ========== IPC HANDLERS - MÃ“DULO 2 ==========
+// ========== IPC HANDLERS - MÓDULO 2 ==========
 ipcMain.on('open-modulo2', (_event, reference) => {
   const target = typeof reference === 'string' && reference.trim() ? { reference: reference.trim() } : null;
   openQuickWord(target);
@@ -698,6 +698,44 @@ ipcMain.on('show-context-menu', (event, data) => {
   
   menuTemplate.push({ type: 'separator' });
   
+  // ========== ADICIONAR AO SERMÃO / ESTUDO / DOCUMENTO DO QUICKWORD ==========
+  // Para quem estuda fora do app: junta o texto consultado ao seu sermão ou estudo
+  const sender = event.sender;
+  const notify = (message) => {
+    if (!sender.isDestroyed()) sender.send('feedback', message);
+  };
+  const addTo = (kind, id) => {
+    quickWordService.addFromQuickVerse({ kind, id, reference, version, text })
+      .then((result) => {
+        if (!result?.ok) notify(tr('feedback.addFailed'));
+        else notify(tr(result.already ? 'feedback.alreadyIn' : 'feedback.addedTo', { name: result.name }));
+      })
+      .catch(() => notify(tr('feedback.addFailed')));
+  };
+  // No Windows, "&" num item de menu marca a tecla de atalho: escreve-se "&&"
+  const menuName = (name) => {
+    const clean = String(name).replace(/\s+/g, ' ').trim();
+    return (clean.length > 48 ? `${clean.slice(0, 47)}…` : clean).replace(/&/g, '&&');
+  };
+  const targetMenu = (kind, items, newKey) => [
+    ...items.map((item) => ({ label: menuName(item.name), click: () => addTo(kind, item.id) })),
+    ...(items.length ? [{ type: 'separator' }] : []),
+    { label: tr(newKey), click: () => addTo(kind, null) }
+  ];
+  let targets = { sermons: [], themes: [], docs: [] };
+  try {
+    targets = quickWordService.quickVerseTargets();
+  } catch (error) {
+    console.error('[QV] Lista de sermões e estudos:', error);
+  }
+  menuTemplate.push(
+    { label: tr('menu.addToSermon'), submenu: targetMenu('sermon', targets.sermons, 'menu.newSermon') },
+    { label: tr('menu.addToTheme'), submenu: targetMenu('theme', targets.themes, 'menu.newTheme') },
+    { label: tr('menu.addToDocument'), submenu: targetMenu('doc', targets.docs, 'menu.newDocument') }
+  );
+
+  menuTemplate.push({ type: 'separator' });
+
 // ========== OPÇÕES DE NAVEGAÇÃO ==========
   menuTemplate.push({
     label: tr('menu.openBible'),
@@ -801,7 +839,7 @@ ipcMain.on('update-favorites-window', () => {
   }
 });
 
-// ========== IPC HANDLERS - JANELA DE HISTÃ“RICO ==========
+// ========== IPC HANDLERS - JANELA DE HISTÓRICO ==========
 ipcMain.on('open-history-window', (event) => {
   if (!historicoWindow) {
     historicoWindow = new HistoricoWindow(config);
@@ -1024,6 +1062,27 @@ app.on('before-quit', () => {
   app.isQuiting = true;
 });
 
+// ========== SEGURANÇA DAS JANELAS ==========
+// Nenhuma janela navega para outro endereço nem abre janelas novas: o conteúdo é
+// sempre o do próprio app. Assim, um link num texto importado (PDF, lição, estudo
+// partilhado) nunca carrega uma página de fora com acesso às pontes do preload.
+app.on('web-contents-created', (_event, contents) => {
+  contents.setWindowOpenHandler(({ url }) => {
+    if (isHttpUrl(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  contents.on('will-navigate', (event, url) => {
+    if (url !== contents.getURL()) event.preventDefault();
+  });
+  contents.on('will-attach-webview', (event) => event.preventDefault());
+});
+
+// O app não usa câmara, microfone, localização nem notificações da web
+app.whenReady().then(() => {
+  const { session } = require('electron');
+  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+});
+
 app.on('activate', () => {
   showMainWindow().catch((error) => {
     console.error('[WINDOW] Nao foi possivel exibir a janela principal ao reativar o app:', error);
@@ -1031,7 +1090,7 @@ app.on('activate', () => {
 });
 
 app.on('will-quit', () => {
-  // Salvar posiÃ§Ã£o final das janelas COM VERIFICAÃ‡ÃƒO
+  // Salvar posição final das janelas COM VERIFICAÇÃO
   if (modulo1Window?.window && !modulo1Window.window.isDestroyed()) {
     modulo1Window.savePosition();
   }
@@ -1066,9 +1125,9 @@ app.on('will-quit', () => {
 
 // ========== TRATAMENTO DE ERROS ==========
 process.on('uncaughtException', (error) => {
-  console.error('âŒ Erro nÃ£o capturado:', error);
+  console.error('❌ Erro não capturado:', error);
 });
 
 process.on('unhandledRejection', (reason, promise) => {
-  console.error('âŒ Promise rejeitada:', promise, 'RazÃ£o:', reason);
+  console.error('❌ Promise rejeitada:', promise, 'Razão:', reason);
 });

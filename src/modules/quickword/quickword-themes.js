@@ -483,6 +483,26 @@
       (themes.length ? picker.querySelector('.theme-picker-item') : nameInput).focus();
     }
 
+    /** Vindo do QuickVerse: junta a referência ao tema escolhido (sem id = tema novo com o nome da referência) */
+    async function addFromOutside({ id, ref }) {
+      await flushSave();
+      const result = await api.addRefsToTheme(id ? { id, refs: [ref] } : { name: ref, refs: [ref] });
+      if (!result) return { ok: false };
+      await refreshList();
+      onThemesChanged();
+      if (!view().classList.contains('hidden')) {
+        if (current && current.id === result.theme.id) {
+          current = result.theme;
+          if (!reading) render();
+        } else {
+          renderListItems();
+        }
+      } else if (current && current.id === result.theme.id) {
+        current = result.theme;
+      }
+      return { ok: true, created: !id, already: !result.added, name: themeName(result.theme) };
+    }
+
     function themeColor(id, info) {
       return colorOf(info?.[id]?.color);
     }
@@ -500,6 +520,7 @@
       open,
       createNew,
       pickAndAdd,
+      addFromOutside,
       flushSave,
       themeColor,
       isOpen: () => !view().classList.contains('hidden')

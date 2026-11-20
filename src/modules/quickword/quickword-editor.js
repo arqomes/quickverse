@@ -958,6 +958,39 @@
       return null;
     }
 
+    /** Vindo do QuickVerse: a citação vai para o fim do documento escolhido (sem id = documento novo) */
+    async function addFromOutside({ id, html, title, language }) {
+      const clean = sanitizeHtml(html);
+      const blank = (value) => {
+        const box = document.createElement('div');
+        box.innerHTML = sanitizeHtml(value || '');
+        return !box.textContent.trim() && !box.querySelector('img, hr, table');
+      };
+      if (!id) {
+        const doc = await api.saveDocument({ title, html: clean, language: language || getLanguage() });
+        await refreshLists();
+        return { ok: true, created: true, name: doc.title || t('qw.editor.untitled') };
+      }
+      const root = content();
+      if (current?.kind === 'doc' && current.id === id && root && root.getAttribute('contenteditable') === 'true') {
+        // Aberto no editor: junta-se à página (e grava-se como se fosse escrito)
+        if (blank(root.innerHTML)) root.innerHTML = clean;
+        else root.insertAdjacentHTML('beforeend', clean);
+        updateCount();
+        dirty = true;
+        await doSave();
+        const name = document.getElementById('editor-title')?.value.trim() || current.title;
+        return { ok: true, name: name || t('qw.editor.untitled') };
+      }
+      await flushSave();
+      const doc = await api.getDocument(id);
+      if (!doc) return { ok: false };
+      const saved = await api.saveDocument({ ...doc, html: blank(doc.html) ? clean : `${doc.html}${clean}` });
+      if (current?.kind === 'doc' && current.id === id) current.data = saved;
+      await refreshLists();
+      return { ok: true, name: saved.title || t('qw.editor.untitled') };
+    }
+
     document.addEventListener('selectionchange', () => {
       const root = content();
       if (root && current?.kind === 'doc' && root.contains(window.getSelection()?.anchorNode)) updateToolbarState();
@@ -969,6 +1002,7 @@
       open,
       openSermon: (id) => open({ sermonId: id }),
       openCommentary,
+      addFromOutside,
       leave: leaveCurrent,
       flushSave,
       stopReading,
