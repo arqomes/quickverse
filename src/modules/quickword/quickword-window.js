@@ -64,6 +64,7 @@ class QuickWordWindow {
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
+        sandbox: true,
         spellcheck: true,
         preload: path.join(app.getAppPath(), 'src', 'preload', 'quickword-preload.js')
       }

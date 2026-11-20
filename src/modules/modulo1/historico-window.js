@@ -36,6 +36,7 @@ class HistoricoWindow {
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
+        sandbox: true,
         preload: path.join(app.getAppPath(), 'src', 'preload', 'modulo1-preload.js')
       }
     });
@@ -54,6 +55,15 @@ class HistoricoWindow {
   }
 
   createHTML(history) {
+    // O histórico guarda texto simples; escapa-se sempre para que nada dele seja lido como HTML
+    const escapeHtml = (value = '') =>
+      String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
     const lang = I18n.normalizeLanguage(this.config.language);
     const T = (key) => I18n.t(lang, key);
     const dateLocale = I18n.DATE_LOCALES[lang];
@@ -76,9 +86,9 @@ class HistoricoWindow {
           return `
             <div class="history-card">
               <div class="history-header">
-                <span class="history-ref">${item.ref}</span>
+                <span class="history-ref">${escapeHtml(item.ref)}</span>
                 <div class="history-actions">
-                  <button class="btn-copy-verse" data-ref="${item.ref}" data-text="${item.texto.replace(/"/g, '&quot;')}" title="${L.copyVerse}">
+                  <button class="btn-copy-verse" data-ref="${escapeHtml(item.ref)}" data-text="${escapeHtml(item.texto)}" title="${escapeHtml(L.copyVerse)}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                       <rect x="9" y="9" width="13" height="13" rx="2" ry="2" stroke-width="2"/>
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-width="2"/>
@@ -86,7 +96,7 @@ class HistoricoWindow {
                   </button>
                 </div>
               </div>
-              <div class="history-text">${item.texto}</div>
+              <div class="history-text">${escapeHtml(item.texto)}</div>
               <div class="history-datetime">${dateStr} ${L.at} ${timeStr}</div>
             </div>
           `;
@@ -99,11 +109,9 @@ class HistoricoWindow {
 <html lang="${lang}">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${T('history.title')} - QuickVerse</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style id="dynamic-theme">
 ${themeCss}
   </style>
@@ -439,6 +447,10 @@ ${themeCss}
       });
     }
     
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function attachCopyHandlers() {
       document.querySelectorAll('.btn-copy-verse').forEach((btn) => {
         btn.addEventListener('click', (e) => {
@@ -469,9 +481,9 @@ ${themeCss}
             return (
               '<div class="history-card">' +
                 '<div class="history-header">' +
-                  '<span class="history-ref">' + item.ref + '</span>' +
+                  '<span class="history-ref">' + esc(item.ref) + '</span>' +
                   '<div class="history-actions">' +
-                    '<button class="btn-copy-verse" data-ref="' + item.ref + '" data-text="' + item.texto.replace(/"/g, '&quot;') + '" title="' + L.copyVerse + '">' +
+                    '<button class="btn-copy-verse" data-ref="' + esc(item.ref) + '" data-text="' + esc(item.texto) + '" title="' + esc(L.copyVerse) + '">' +
                       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">' +
                         '<rect x="9" y="9" width="13" height="13" rx="2" ry="2" stroke-width="2"/>' +
                         '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-width="2"/>' +
@@ -479,7 +491,7 @@ ${themeCss}
                     '</button>' +
                   '</div>' +
                 '</div>' +
-                '<div class="history-text">' + item.texto + '</div>' +
+                '<div class="history-text">' + esc(item.texto) + '</div>' +
                 '<div class="history-datetime">' + dateStr + ' ' + L.at + ' ' + timeStr + '</div>' +
               '</div>'
             );

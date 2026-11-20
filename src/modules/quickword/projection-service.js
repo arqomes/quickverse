@@ -76,6 +76,7 @@ function register({ getQuickWord }) {
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
+        sandbox: true,
         preload: path.join(app.getAppPath(), 'src', 'preload', 'projection-preload.js')
       }
     });

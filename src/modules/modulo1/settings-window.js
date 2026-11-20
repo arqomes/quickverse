@@ -44,6 +44,7 @@ class SettingsWindow {
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
+        sandbox: true,
         preload: path.join(app.getAppPath(), 'src', 'preload', 'modulo1-preload.js')
       }
     });
@@ -123,6 +124,7 @@ class SettingsWindow {
 <html lang="${lang}">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${T('settings.title')} - QuickVerse</title>
   <style id="dynamic-theme">
@@ -808,7 +810,7 @@ ${themeCss}
   </div>
   
   <script>
-    let currentConfig = ${JSON.stringify(this.config)};
+    let currentConfig = ${JSON.stringify(this.config).replace(/</g, '\\u003c')};
 
     // ---------- Atualizações ----------
     const updateStrings = ${JSON.stringify({
