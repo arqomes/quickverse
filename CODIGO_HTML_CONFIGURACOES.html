@@ -1,0 +1,153 @@
+<!-- ========================================
+     CÓDIGO HTML PARA ADICIONAR NO modulo1.html
+     Adicionar dentro do .settings-content, antes do botão "Fechar"
+     ======================================== -->
+
+<!-- Seção: Informações do Aplicativo -->
+<div class="settings-section">
+  <h3 style="color: var(--accent, #c83737); margin-bottom: 12px; font-size: 16px;">
+    ℹ️ Sobre o Aplicativo
+  </h3>
+  
+  <div style="background: rgba(255, 255, 255, 0.05); padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+    <p style="margin-bottom: 8px;"><strong>Estudo Bíblico Assistido</strong></p>
+    <p style="font-size: 13px; opacity: 0.8; margin-bottom: 4px;">📦 Versão: 1.0</p>
+    <p style="font-size: 13px; opacity: 0.8; margin-bottom: 4px;">👨‍💻 Desenvolvido por: Danilson Gomes</p>
+    
+    <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 12px 0;">
+    
+    <p style="font-size: 12px; margin-bottom: 4px;"><strong>📖 Versão da Bíblia:</strong></p>
+    <p style="font-size: 12px; opacity: 0.7; line-height: 1.5;">
+      Bíblia Livre - tradução literal de Osvaldo Luiz Ribeiro
+      <br>
+      <span style="font-size: 11px; opacity: 0.6;">Começada em 01/07/2023 e completada em 05/06/2025</span>
+    </p>
+    
+    <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 12px 0;">
+    
+    <p style="font-size: 11px; opacity: 0.6; line-height: 1.4; margin-top: 8px;">
+      ✅ Distribuição livre e gratuita<br>
+      ⚠️ Direitos de modificação reservados ao autor
+    </p>
+  </div>
+</div>
+
+<!-- Seção: Relatar Problema -->
+<div class="settings-section" style="margin-bottom: 20px;">
+  <h3 style="color: var(--accent, #c83737); margin-bottom: 12px; font-size: 16px;">
+    🐛 Suporte
+  </h3>
+  
+  <p style="font-size: 13px; margin-bottom: 12px; opacity: 0.9;">
+    Encontrou um problema ou tem alguma sugestão?
+  </p>
+  
+  <button class="btn-report-issue" id="btn-report-issue" style="
+    width: 100%;
+    background: linear-gradient(135deg, #c83737 0%, #a82d2d 100%);
+    border: none;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+  ">
+    📧 Enviar Email de Suporte
+  </button>
+</div>
+
+<!-- ========================================
+     CÓDIGO CSS PARA ADICIONAR NO modulo1.css
+     ======================================== -->
+
+<style>
+.settings-section {
+  margin-bottom: 24px;
+}
+
+.settings-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-report-issue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(200, 55, 55, 0.4);
+}
+
+.btn-report-issue:active {
+  transform: translateY(0);
+}
+</style>
+
+<!-- ========================================
+     CÓDIGO JAVASCRIPT PARA ADICIONAR NO modulo1-renderer.js
+     ======================================== -->
+
+<script>
+// Adicionar este código no arquivo modulo1-renderer.js
+
+// Event listener para o botão de relatar problema
+document.getElementById('btn-report-issue')?.addEventListener('click', () => {
+  reportIssue();
+});
+
+// Função para abrir email de suporte
+function reportIssue() {
+  const subject = encodeURIComponent('Relato de Problema - Estudo Bíblico Assistido v1.0');
+  const body = encodeURIComponent(`
+Olá Danilson,
+
+Encontrei o seguinte problema no Estudo Bíblico Assistido:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DESCRIÇÃO DO PROBLEMA:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[Por favor, descreva aqui o problema encontrado de forma detalhada]
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PASSOS PARA REPRODUZIR:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. [Primeiro passo]
+2. [Segundo passo]
+3. [Terceiro passo]
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INFORMAÇÕES DO SISTEMA:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Versão do Aplicativo: 1.0
+Sistema Operacional: ${navigator.platform}
+User Agent: ${navigator.userAgent}
+
+
+Atenciosamente,
+[Seu nome]
+  `);
+  
+  // Abrir cliente de email padrão
+  window.electronAPI.openExternal(`mailto:arqomes@gmail.com?subject=${subject}&body=${body}`);
+  
+  // Feedback visual
+  window.electronAPI.showFeedback('✅ Cliente de email aberto!');
+}
+
+// Opcional: Adicionar também um botão para reabrir a janela de boas-vindas
+function showWelcomeScreen() {
+  // Esta função poderia ser implementada para reabrir a janela de boas-vindas
+  // Requer adicionar um IPC handler no main.js
+  window.electronAPI.showFeedback('🎉 Reabrindo janela de boas-vindas...');
+  // TODO: Implementar IPC call
+}
+</script>

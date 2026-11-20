@@ -1,0 +1,11 @@
+/* Fontes incluídas (SIL Open Font License, ver src/assets/fonts/licenses) */
+@font-face { font-family: "Playfair Display"; src: url("../../assets/fonts/PlayfairDisplay.ttf") format("truetype"); font-weight: 400 900; font-style: normal; }
+@font-face { font-family: "Playfair Display"; src: url("../../assets/fonts/PlayfairDisplay-Italic.ttf") format("truetype"); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: "Lora"; src: url("../../assets/fonts/Lora.ttf") format("truetype"); font-weight: 400 700; font-style: normal; }
+@font-face { font-family: "Lora"; src: url("../../assets/fonts/Lora-Italic.ttf") format("truetype"); font-weight: 400 700; font-style: italic; }
+@font-face { font-family: "Cormorant Garamond"; src: url("../../assets/fonts/CormorantGaramond.ttf") format("truetype"); font-weight: 300 700; font-style: normal; }
+@font-face { font-family: "Cormorant Garamond"; src: url("../../assets/fonts/CormorantGaramond-Italic.ttf") format("truetype"); font-weight: 300 700; font-style: italic; }
+@font-face { font-family: "Montserrat"; src: url("../../assets/fonts/Montserrat.ttf") format("truetype"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Cinzel"; src: url("../../assets/fonts/Cinzel.ttf") format("truetype"); font-weight: 400 900; font-style: normal; }
+@font-face { font-family: "Dancing Script"; src: url("../../assets/fonts/DancingScript.ttf") format("truetype"); font-weight: 400 700; font-style: normal; }
+@font-face { font-family: "Great Vibes"; src: url("../../assets/fonts/GreatVibes-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }

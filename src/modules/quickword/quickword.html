@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+  <title>QuickWord</title>
+  <link rel="stylesheet" href="../../shared/styles/variables.css">
+  <link rel="stylesheet" href="quickword.css">
+  <link rel="stylesheet" href="projection-stage.css">
+</head>
+<body>
+  <div class="titlebar-drag" aria-hidden="true"></div>
+  <div class="app">
+    <aside class="sidebar rail" aria-label="QuickWord">
+      <div class="brand">
+        <div class="brandmark"><img src="../../assets/quickword-logo.svg" alt="" class="brandmark-logo"></div>
+        <div class="brand-text"><strong data-i18n="qw.title">QuickWord</strong></div>
+      </div>
+      <div class="nav-label" data-i18n="qw.nav.explore">Explorar</div>
+      <nav class="nav" aria-label="QuickWord">
+        <button class="rail-item active" data-section="bible" data-icon="book"><span data-i18n="qw.nav.bible">Bíblia</span></button>
+        <button class="rail-item" data-section="study" data-icon="layers"><span data-i18n="qw.nav.study">Estudo</span></button>
+        <button class="rail-item" data-section="search" data-icon="search"><span data-i18n="qw.nav.search">Pesquisa</span></button>
+        <button class="rail-item" data-section="library" data-icon="library"><span data-i18n="qw.nav.library">Biblioteca</span></button>
+        <button class="rail-item" data-section="editor" data-icon="edit"><span data-i18n="qw.nav.editor">Editor</span></button>
+        <button class="rail-item" data-section="sabbath" data-icon="church"><span data-i18n="qw.nav.sabbath">Escola Sabatina</span></button>
+        <button class="rail-item" data-section="projection" data-icon="screen"><span data-i18n="qw.nav.projection">Projeção</span></button>
+      </nav>
+      <div class="plan-shortcuts hidden" id="plan-shortcuts"></div>
+      <div class="sidebar-bottom"><strong data-i18n="qw.nav.momentTitle">Um momento para a Palavra</strong><span data-i18n="qw.nav.momentText">O seu espaço de leitura e estudo.</span></div>
+      <nav class="nav nav-secondary" aria-label="QuickWord">
+        <button class="rail-item support-item" data-section="support" data-icon="heart"><span data-i18n="qw.support.nav">Apoiar</span></button>
+        <button class="rail-item" data-section="settings" data-icon="settings"><span data-i18n="qw.settings.title">Configurações</span></button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <!-- ========== BÍBLIA ========== -->
+      <section class="section active" id="section-bible">
+        <header class="toolbar">
+          <div class="toolbar-group">
+            <button class="icon-btn" id="btn-prev" data-i18n-title="qw.bible.prev" title="" data-icon="chevronLeft"></button>
+            <select id="book-select" data-i18n-aria-label="qw.bible.book"></select>
+            <select id="chapter-select" data-i18n-aria-label="qw.bible.chapter"></select>
+            <button class="icon-btn" id="btn-next" data-i18n-title="qw.bible.next" title="" data-icon="chevronRight"></button>
+          </div>
+          <form class="toolbar-group goto" id="goto-form">
+            <input type="text" id="goto-input" data-i18n-placeholder="qw.bible.goto" autocomplete="off">
+          </form>
+          <div class="toolbar-group toolbar-right">
+            <button class="icon-btn" id="btn-chapter" data-i18n-title="qw.chapter.toggleTitle" title="" data-icon="list"></button>
+            <button class="icon-btn" id="btn-xrefs" data-i18n-title="qw.xref.toggleTitle" title="" data-icon="link"></button>
+            <button class="icon-btn" id="btn-tts" data-i18n-title="qw.tts.listenTitle" title="" data-icon="sound"></button>
+            <button class="icon-btn" id="btn-font-down" data-i18n-title="qw.bible.fontSmaller" title="">A−</button>
+            <button class="icon-btn" id="btn-font-up" data-i18n-title="qw.bible.fontLarger" title="">A+</button>
+            <label class="toggle" data-i18n-title="qw.bible.showSigns">
+              <input type="checkbox" id="toggle-signs" checked><span class="sign-toggle-icons" data-icon="alert"></span><span class="sign-toggle-icons tip" data-icon="tip"></span>
+            </label>
+          </div>
+        </header>
+
+        <div class="version-bar">
+          <span class="version-bar-label" data-i18n="qw.bible.versions">Versões</span>
+          <div class="version-chips" id="version-chips"></div>
+          <select id="add-version" class="add-version" data-i18n-title="qw.bible.addVersionTitle"></select>
+          <span class="sign-summary" id="sign-summary"></span>
+        </div>
+
+        <div class="plan-banner hidden" id="plan-banner"></div>
+        <div class="tts-bar hidden" id="tts-bar"></div>
+        <div class="tts-download hidden" id="tts-download"></div>
+
+        <div class="reader-wrap">
+          <div class="reader" id="reader"></div>
+          <aside class="sign-panel hidden" id="sign-panel" aria-live="polite"></aside>
+        </div>
+
+        <footer class="selection-bar hidden" id="selection-bar">
+          <span id="selection-info"></span>
+          <button class="btn btn-ghost" id="btn-theme" data-i18n-title="qw.theme.addToThemeTitle" data-icon="bookmark"><span data-i18n="qw.theme.addToTheme">Ao tema</span></button>
+          <button class="btn btn-ghost" id="btn-sermon" data-i18n-title="qw.sermon.addToSermonTitle" data-icon="mic"><span data-i18n="qw.sermon.addToSermon">Ao sermão</span></button>
+          <button class="btn btn-ghost" id="btn-original" data-i18n-title="qw.orig.buttonTitle" data-icon="languages"><span data-i18n="qw.orig.button">Original</span></button>
+          <button class="btn btn-ghost" id="btn-share" data-i18n-title="qw.share.buttonTitle" data-icon="share"><span data-i18n="qw.share.button">Partilhar</span></button>
+          <span class="hl-palette" id="sel-highlight" data-i18n-title="qw.hl.paletteTitle"></span>
+          <button class="btn btn-ghost" id="btn-favorite" data-i18n-title="qw.hl.favoriteTitle" data-icon="star"><span data-i18n="qw.hl.favorite">Favorito</span></button>
+          <button class="btn" id="btn-copy-selected" data-icon="copy"><span data-i18n="qw.bible.copySelected">Copiar selecionados</span></button>
+          <button class="btn btn-ghost icon-only" id="btn-clear-selection" data-icon="close"></button>
+        </footer>
+      </section>
+
+      <!-- ========== ESTUDO ========== -->
+      <section class="section" id="section-study">
+        <div class="study-home workspace" id="study-home"></div>
+        <div class="lexicon-view hidden" id="lexicon-view"></div>
+        <div class="sermon-view hidden" id="sermon-view"></div>
+        <div class="sermon-view hidden" id="theme-view"></div>
+        <div class="sermon-view hidden" id="plan-view"></div>
+        <div class="sermon-view hidden" id="share-view"></div>
+      </section>
+
+      <!-- ========== PESQUISA ========== -->
+      <section class="section" id="section-search">
+        <form class="search-form" id="search-form">
+          <input type="search" id="search-input" data-i18n-placeholder="qw.search.placeholder" autocomplete="off">
+          <button class="btn" type="submit" data-i18n="qw.search.button">Pesquisar</button>
+        </form>
+        <div class="search-options">
+          <label><span data-i18n="qw.search.version">Versão</span> <select id="search-version"></select></label>
+          <label><span data-i18n="qw.search.scope">Onde</span>
+            <select id="search-scope">
+              <option value="all" data-i18n="qw.search.scopeAll"></option>
+              <option value="ot" data-i18n="qw.search.scopeOt"></option>
+              <option value="nt" data-i18n="qw.search.scopeNt"></option>
+            </select>
+          </label>
+          <label><span data-i18n="qw.search.mode">Modo</span>
+            <select id="search-mode">
+              <option value="all" data-i18n="qw.search.modeAll"></option>
+              <option value="any" data-i18n="qw.search.modeAny"></option>
+              <option value="phrase" data-i18n="qw.search.modePhrase"></option>
+            </select>
+          </label>
+          <label class="toggle"><input type="checkbox" id="search-whole"> <span data-i18n="qw.search.wholeWord"></span></label>
+        </div>
+        <div class="search-summary-row">
+          <div class="search-summary" id="search-summary"></div>
+          <button class="btn btn-ghost hidden" id="btn-search-theme" data-i18n-title="qw.theme.addResultsTitle" data-icon="bookmark"><span data-i18n="qw.theme.addResults">Ao tema</span></button>
+        </div>
+        <div class="search-layout">
+          <div class="search-books" id="search-books"></div>
+          <div class="search-results" id="search-results"></div>
+        </div>
+      </section>
+
+      <!-- ========== BIBLIOTECA ========== -->
+      <section class="section" id="section-library">
+        <header class="section-header">
+          <h1 data-i18n="qw.nav.library">Biblioteca</h1>
+          <span class="muted" data-i18n="qw.library.fromQuickVerse"></span>
+        </header>
+        <div class="library-tabs">
+          <button class="tab active" data-tab="favorites" data-i18n="qw.library.favorites"></button>
+          <button class="tab" data-tab="highlights" data-i18n="qw.hl.tab"></button>
+          <button class="tab" data-tab="notes" data-i18n="qw.library.notes"></button>
+          <button class="tab" data-tab="history" data-i18n="qw.library.history"></button>
+        </div>
+        <div class="library-list" id="library-list"></div>
+      </section>
+      <!-- ========== CONFIGURAÇÕES ========== -->
+      <section class="section" id="section-settings">
+        <div class="study-home workspace settings-page" id="settings-page"></div>
+      </section>
+
+      <!-- ========== APOIAR ========== -->
+      <section class="section" id="section-support">
+        <div class="study-home workspace support-page" id="support-page"></div>
+      </section>
+
+      <!-- ========== EDITOR ========== -->
+      <section class="section" id="section-editor">
+        <div class="editor-layout">
+          <aside class="editor-side" id="editor-side"></aside>
+          <div class="editor-main" id="editor-main"></div>
+        </div>
+      </section>
+
+      <!-- ========== PROJEÇÃO ========== -->
+      <section class="section" id="section-projection">
+        <div class="projection-view" id="projection-view"></div>
+      </section>
+
+      <!-- ========== ESCOLA SABATINA ========== -->
+      <section class="section" id="section-sabbath">
+        <div class="editor-layout">
+          <aside class="editor-side ss-side" id="ss-side"></aside>
+          <div class="editor-main ss-main" id="ss-main"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="quickword-icons.js"></script>
+  <script src="quickword-sermon.js"></script>
+  <script src="quickword-themes.js"></script>
+  <script src="quickword-plans.js"></script>
+  <script src="quickword-tts.js"></script>
+  <script src="quickword-card.js"></script>
+  <script src="quickword-share.js"></script>
+  <script src="quickword-editor.js"></script>
+  <script src="quickword-settings.js"></script>
+  <script src="quickword-sabbath.js"></script>
+  <script src="projection-stage.js"></script>
+  <script src="quickword-projection.js"></script>
+  <script src="quickword-resize.js"></script>
+  <script src="quickword-renderer.js"></script>
+</body>
+</html>

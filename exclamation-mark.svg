@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   enable-background="new 0 0 24 24"
+   viewBox="0 0 24 24"
+   id="exclamation-mark"
+   version="1.1"
+   sodipodi:docname="exclamation-mark.svg"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="17.270834"
+     inkscape:cx="5.5585041"
+     inkscape:cy="10.914354"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="exclamation-mark" />
+  <g
+     id="g1">
+    <circle
+       style="fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;stroke:#ee5454;stroke-opacity:1;stroke-dasharray:none"
+       id="path2"
+       cx="12"
+       cy="12"
+       r="9.4378767" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:19.325px;font-family:'Arial Unicode MS';-inkscape-font-specification:'Arial Unicode MS, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#ee5454;fill-opacity:1;stroke:none;stroke-width:0.115517;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
+       x="9.4546118"
+       y="18.94532"
+       id="text2"
+       transform="scale(1.0597948,0.94357889)"><tspan
+         sodipodi:role="line"
+         id="tspan2"
+         x="9.4546118"
+         y="18.94532"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:19.325px;font-family:ISOCPEUR;-inkscape-font-specification:ISOCPEUR;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ee5454;fill-opacity:1;stroke:none;stroke-width:0.115517;stroke-dasharray:none">!</tspan></text>
+  </g>
+</svg>

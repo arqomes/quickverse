@@ -1,0 +1,727 @@
+{
+  "_comment": "Glosas frequentes revistas à mão (a tradução automática sem contexto falha nestas). Têm prioridade sobre a tradução automática. Chave: glosa inglesa exata do STEPBible.",
+  "the": {
+    "pt": "o",
+    "es": "el"
+  },
+  "<the>": {
+    "pt": "o",
+    "es": "el"
+  },
+  "<obj.>": {
+    "pt": "(obj.)",
+    "es": "(obj.)"
+  },
+  "and <obj.>": {
+    "pt": "e (obj.)",
+    "es": "y (obj.)"
+  },
+  "<obj.> them": {
+    "pt": "(obj.) eles",
+    "es": "(obj.) ellos"
+  },
+  "<obj.> you": {
+    "pt": "(obj.) te",
+    "es": "(obj.) te"
+  },
+  "<obj.> it": {
+    "pt": "(obj.) isso",
+    "es": "(obj.) ello"
+  },
+  "<obj.> him": {
+    "pt": "(obj.) o",
+    "es": "(obj.) lo"
+  },
+  "and": {
+    "pt": "e",
+    "es": "y"
+  },
+  "And": {
+    "pt": "E",
+    "es": "Y"
+  },
+  "Yahweh": {
+    "pt": "Yahweh",
+    "es": "Yahweh"
+  },
+  "to Yahweh": {
+    "pt": "a Yahweh",
+    "es": "a Yahweh"
+  },
+  "O Yahweh": {
+    "pt": "ó Yahweh",
+    "es": "oh Yahweh"
+  },
+  "not": {
+    "pt": "não",
+    "es": "no"
+  },
+  "Not": {
+    "pt": "Não",
+    "es": "No"
+  },
+  "to": {
+    "pt": "a",
+    "es": "a"
+  },
+  "for": {
+    "pt": "porque",
+    "es": "porque"
+  },
+  "that": {
+    "pt": "que",
+    "es": "que"
+  },
+  "which": {
+    "pt": "que",
+    "es": "que"
+  },
+  "all": {
+    "pt": "todos",
+    "es": "todos"
+  },
+  "on": {
+    "pt": "sobre",
+    "es": "sobre"
+  },
+  "in": {
+    "pt": "em",
+    "es": "en"
+  },
+  "and he said": {
+    "pt": "e disse",
+    "es": "y dijo"
+  },
+  "and not": {
+    "pt": "e não",
+    "es": "y no"
+  },
+  "of the": {
+    "pt": "do",
+    "es": "del"
+  },
+  "you": {
+    "pt": "tu",
+    "es": "tú"
+  },
+  "with": {
+    "pt": "com",
+    "es": "con"
+  },
+  "from": {
+    "pt": "de",
+    "es": "de"
+  },
+  "who": {
+    "pt": "quem",
+    "es": "quien"
+  },
+  "who?": {
+    "pt": "quem?",
+    "es": "¿quién?"
+  },
+  "[the] son of": {
+    "pt": "[o] filho de",
+    "es": "[el] hijo de"
+  },
+  "[the] sons of": {
+    "pt": "[os] filhos de",
+    "es": "[los] hijos de"
+  },
+  "also": {
+    "pt": "também",
+    "es": "también"
+  },
+  "God": {
+    "pt": "Deus",
+    "es": "Dios"
+  },
+  "<the> God": {
+    "pt": "o Deus",
+    "es": "el Dios"
+  },
+  "[the] God of": {
+    "pt": "[o] Deus de",
+    "es": "[el] Dios de"
+  },
+  "of God": {
+    "pt": "de Deus",
+    "es": "de Dios"
+  },
+  "God your": {
+    "pt": "teu Deus",
+    "es": "tu Dios"
+  },
+  "now": {
+    "pt": "agora",
+    "es": "ahora"
+  },
+  "if": {
+    "pt": "se",
+    "es": "si"
+  },
+  "If": {
+    "pt": "Se",
+    "es": "Si"
+  },
+  "this": {
+    "pt": "isto",
+    "es": "esto"
+  },
+  "<the> this": {
+    "pt": "este",
+    "es": "este"
+  },
+  "<the> these": {
+    "pt": "estes",
+    "es": "estos"
+  },
+  "<the> that": {
+    "pt": "aquele",
+    "es": "aquel"
+  },
+  "these": {
+    "pt": "estes",
+    "es": "estos"
+  },
+  "those": {
+    "pt": "aqueles",
+    "es": "aquellos"
+  },
+  "the king": {
+    "pt": "o rei",
+    "es": "el rey"
+  },
+  "[the] king of": {
+    "pt": "[o] rei de",
+    "es": "[el] rey de"
+  },
+  "then": {
+    "pt": "então",
+    "es": "entonces"
+  },
+  "I": {
+    "pt": "eu",
+    "es": "yo"
+  },
+  "I myself": {
+    "pt": "eu mesmo",
+    "es": "yo mismo"
+  },
+  "<to> saying": {
+    "pt": "dizendo",
+    "es": "diciendo"
+  },
+  "one": {
+    "pt": "um",
+    "es": "uno"
+  },
+  "to you": {
+    "pt": "a ti",
+    "es": "a ti"
+  },
+  "into": {
+    "pt": "para dentro de",
+    "es": "dentro de"
+  },
+  "until": {
+    "pt": "até",
+    "es": "hasta"
+  },
+  "to him": {
+    "pt": "a ele",
+    "es": "a él"
+  },
+  "to them": {
+    "pt": "a eles",
+    "es": "a ellos"
+  },
+  "to me": {
+    "pt": "a mim",
+    "es": "a mí"
+  },
+  "thus": {
+    "pt": "assim",
+    "es": "así"
+  },
+  "however": {
+    "pt": "porém",
+    "es": "pero"
+  },
+  "the people": {
+    "pt": "o povo",
+    "es": "el pueblo"
+  },
+  "[the] people of": {
+    "pt": "[o] povo de",
+    "es": "[el] pueblo de"
+  },
+  "[the] house of": {
+    "pt": "[a] casa de",
+    "es": "[la] casa de"
+  },
+  "Judah": {
+    "pt": "Judá",
+    "es": "Judá"
+  },
+  "there": {
+    "pt": "ali",
+    "es": "allí"
+  },
+  "every": {
+    "pt": "todo",
+    "es": "todo"
+  },
+  "Jesus": {
+    "pt": "Jesus",
+    "es": "Jesús"
+  },
+  "Christ": {
+    "pt": "Cristo",
+    "es": "Cristo"
+  },
+  "and it was": {
+    "pt": "e aconteceu",
+    "es": "y aconteció"
+  },
+  "and it will be": {
+    "pt": "e será",
+    "es": "y será"
+  },
+  "it will be": {
+    "pt": "será",
+    "es": "será"
+  },
+  "or": {
+    "pt": "ou",
+    "es": "o"
+  },
+  "<to> before": {
+    "pt": "diante de",
+    "es": "delante de"
+  },
+  "he": {
+    "pt": "ele",
+    "es": "él"
+  },
+  "the land": {
+    "pt": "a terra",
+    "es": "la tierra"
+  },
+  "the earth": {
+    "pt": "a terra",
+    "es": "la tierra"
+  },
+  "and all": {
+    "pt": "e todos",
+    "es": "y todos"
+  },
+  "he says": {
+    "pt": "diz",
+    "es": "dice"
+  },
+  "it": {
+    "pt": "isso",
+    "es": "ello"
+  },
+  "but": {
+    "pt": "mas",
+    "es": "pero"
+  },
+  "may not": {
+    "pt": "não",
+    "es": "no"
+  },
+  "Him": {
+    "pt": "Ele",
+    "es": "Él"
+  },
+  "him": {
+    "pt": "ele",
+    "es": "él"
+  },
+  "whom": {
+    "pt": "a quem",
+    "es": "a quien"
+  },
+  "of you": {
+    "pt": "de ti",
+    "es": "de ti"
+  },
+  "Egypt": {
+    "pt": "Egito",
+    "es": "Egipto"
+  },
+  "to the": {
+    "pt": "ao",
+    "es": "al"
+  },
+  "so that": {
+    "pt": "para que",
+    "es": "para que"
+  },
+  "is": {
+    "pt": "é",
+    "es": "es"
+  },
+  "just as": {
+    "pt": "assim como",
+    "es": "así como"
+  },
+  "over": {
+    "pt": "sobre",
+    "es": "sobre"
+  },
+  "great": {
+    "pt": "grande",
+    "es": "grande"
+  },
+  "they": {
+    "pt": "eles",
+    "es": "ellos"
+  },
+  "them": {
+    "pt": "eles",
+    "es": "ellos"
+  },
+  "[the] descendants of": {
+    "pt": "[os] descendentes de",
+    "es": "[los] descendientes de"
+  },
+  "therefore": {
+    "pt": "portanto",
+    "es": "por tanto"
+  },
+  "of": {
+    "pt": "de",
+    "es": "de"
+  },
+  "through": {
+    "pt": "por meio de",
+    "es": "por medio de"
+  },
+  "please": {
+    "pt": "por favor",
+    "es": "por favor"
+  },
+  "and to": {
+    "pt": "e a",
+    "es": "y a"
+  },
+  "[the] Lord": {
+    "pt": "[o] Senhor",
+    "es": "[el] Señor"
+  },
+  "Lord": {
+    "pt": "Senhor",
+    "es": "Señor"
+  },
+  "to <the> you": {
+    "pt": "a ti",
+    "es": "a ti"
+  },
+  "to <the> him": {
+    "pt": "a ele",
+    "es": "a él"
+  },
+  "again": {
+    "pt": "novamente",
+    "es": "otra vez"
+  },
+  "after": {
+    "pt": "depois de",
+    "es": "después de"
+  },
+  "[the] utterance of": {
+    "pt": "[o] oráculo de",
+    "es": "[el] oráculo de"
+  },
+  "of him": {
+    "pt": "dele",
+    "es": "de él"
+  },
+  "of Him": {
+    "pt": "dEle",
+    "es": "de Él"
+  },
+  "by": {
+    "pt": "por",
+    "es": "por"
+  },
+  "what?": {
+    "pt": "o quê?",
+    "es": "¿qué?"
+  },
+  "what": {
+    "pt": "o que",
+    "es": "lo que"
+  },
+  "only": {
+    "pt": "somente",
+    "es": "solo"
+  },
+  "Saul": {
+    "pt": "Saul",
+    "es": "Saúl"
+  },
+  "the priest": {
+    "pt": "o sacerdote",
+    "es": "el sacerdote"
+  },
+  "and on": {
+    "pt": "e sobre",
+    "es": "y sobre"
+  },
+  "here!": {
+    "pt": "eis!",
+    "es": "¡he aquí!"
+  },
+  "and there!": {
+    "pt": "e eis!",
+    "es": "¡y he aquí!"
+  },
+  "as": {
+    "pt": "como",
+    "es": "como"
+  },
+  "a man": {
+    "pt": "um homem",
+    "es": "un hombre"
+  },
+  "seven": {
+    "pt": "sete",
+    "es": "siete"
+  },
+  "and if": {
+    "pt": "e se",
+    "es": "y si"
+  },
+  "where": {
+    "pt": "onde",
+    "es": "donde"
+  },
+  "two": {
+    "pt": "dois",
+    "es": "dos"
+  },
+  "three": {
+    "pt": "três",
+    "es": "tres"
+  },
+  "many": {
+    "pt": "muitos",
+    "es": "muchos"
+  },
+  "the city": {
+    "pt": "a cidade",
+    "es": "la ciudad"
+  },
+  "before": {
+    "pt": "antes",
+    "es": "antes"
+  },
+  "anyone": {
+    "pt": "qualquer um",
+    "es": "cualquiera"
+  },
+  "and they said": {
+    "pt": "e disseram",
+    "es": "y dijeron"
+  },
+  "ten": {
+    "pt": "dez",
+    "es": "diez"
+  },
+  "hundred<s>": {
+    "pt": "cem",
+    "es": "cien"
+  },
+  "at": {
+    "pt": "em",
+    "es": "en"
+  },
+  "and you": {
+    "pt": "e tu",
+    "es": "y tú"
+  },
+  "and he went": {
+    "pt": "e foi",
+    "es": "y fue"
+  },
+  "on it": {
+    "pt": "sobre ele",
+    "es": "sobre él"
+  },
+  "good": {
+    "pt": "bom",
+    "es": "bueno"
+  },
+  "man": {
+    "pt": "homem",
+    "es": "hombre"
+  },
+  "Jacob": {
+    "pt": "Jacó",
+    "es": "Jacob"
+  },
+  "Aaron": {
+    "pt": "Arão",
+    "es": "Aarón"
+  },
+  "Moses": {
+    "pt": "Moisés",
+    "es": "Moisés"
+  },
+  "David": {
+    "pt": "Davi",
+    "es": "David"
+  },
+  "Israel": {
+    "pt": "Israel",
+    "es": "Israel"
+  },
+  "Jerusalem": {
+    "pt": "Jerusalém",
+    "es": "Jerusalén"
+  },
+  "except": {
+    "pt": "exceto",
+    "es": "excepto"
+  },
+  "of us": {
+    "pt": "de nós",
+    "es": "de nosotros"
+  },
+  "¿ not": {
+    "pt": "acaso não?",
+    "es": "¿acaso no?"
+  },
+  "and also": {
+    "pt": "e também",
+    "es": "y también"
+  },
+  "of them": {
+    "pt": "deles",
+    "es": "de ellos"
+  },
+  "concerning": {
+    "pt": "acerca de",
+    "es": "acerca de"
+  },
+  "when": {
+    "pt": "quando",
+    "es": "cuando"
+  },
+  "of hosts": {
+    "pt": "dos exércitos",
+    "es": "de los ejércitos"
+  },
+  "upon": {
+    "pt": "sobre",
+    "es": "sobre"
+  },
+  "the day": {
+    "pt": "o dia",
+    "es": "el día"
+  },
+  "on the day": {
+    "pt": "no dia",
+    "es": "en el día"
+  },
+  "because": {
+    "pt": "porque",
+    "es": "porque"
+  },
+  "days": {
+    "pt": "dias",
+    "es": "días"
+  },
+  "year[s]": {
+    "pt": "ano[s]",
+    "es": "año[s]"
+  },
+  "it is": {
+    "pt": "é",
+    "es": "es"
+  },
+  "loved": {
+    "pt": "amou",
+    "es": "amó"
+  },
+  "so": {
+    "pt": "assim",
+    "es": "así"
+  },
+  "world": {
+    "pt": "mundo",
+    "es": "mundo"
+  },
+  "Son": {
+    "pt": "Filho",
+    "es": "Hijo"
+  },
+  "only begotten": {
+    "pt": "unigênito",
+    "es": "unigénito"
+  },
+  "He gave": {
+    "pt": "deu",
+    "es": "dio"
+  },
+  "believing": {
+    "pt": "que crê",
+    "es": "que cree"
+  },
+  "should perish": {
+    "pt": "pereça",
+    "es": "perezca"
+  },
+  "may have": {
+    "pt": "tenha",
+    "es": "tenga"
+  },
+  "life": {
+    "pt": "vida",
+    "es": "vida"
+  },
+  "eternal": {
+    "pt": "eterna",
+    "es": "eterna"
+  },
+  "in [the] beginning": {
+    "pt": "no princípio",
+    "es": "en el principio"
+  },
+  "he created": {
+    "pt": "criou",
+    "es": "creó"
+  },
+  "the heavens": {
+    "pt": "os céus",
+    "es": "los cielos"
+  },
+  "and she bore": {
+    "pt": "e ela deu à luz",
+    "es": "y ella dio a luz"
+  },
+  "she bore": {
+    "pt": "ela deu à luz",
+    "es": "ella dio a luz"
+  },
+  "and she conceived": {
+    "pt": "e ela concebeu",
+    "es": "y ella concibió"
+  },
+  "and he knew": {
+    "pt": "e conheceu",
+    "es": "y conoció"
+  },
+  "he knew": {
+    "pt": "conheceu",
+    "es": "conoció"
+  },
+  "I have gotten": {
+    "pt": "adquiri",
+    "es": "he adquirido"
+  }
+}

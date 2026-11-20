@@ -1,0 +1,41 @@
+/* src/modules/quickword/projection-stage.css - O "palco" da projeção
+   Usado na janela de projeção (ecrã inteiro) e nas pré-visualizações da aba Projeção.
+   As medidas são relativas ao palco (unidades cqh/cqw), por isso a pré-visualização
+   pequena é igual ao que aparece no ecrã grande. */
+.qws-stage {
+  position: relative; overflow: hidden; container-type: size;
+  background: #000; color: #fff; aspect-ratio: 16 / 9; width: 100%;
+  font-family: var(--qws-font, Lora), Georgia, serif;
+}
+.qws-stage.fill { aspect-ratio: auto; width: 100vw; height: 100vh; }
+.qws-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.qws-dim { position: absolute; inset: 0; background: #000; transition: opacity .4s; }
+.qws-box {
+  position: absolute; left: 6cqw; right: 6cqw; top: 8cqh; bottom: 8cqh;
+  display: flex; flex-direction: column; justify-content: center; gap: 3.2cqh;
+  /* Entrada e saída suaves (desvanecer) */
+  transition: opacity var(--qws-fade, .45s) ease-in-out;
+}
+.qws-box.fading { opacity: 0; }
+.qws-part { transition: opacity var(--qws-fade, .45s) ease-in-out; }
+.qws-text {
+  font-size: var(--qws-size, 7cqh); line-height: 1.32; text-align: center;
+  text-wrap: pretty; overflow-wrap: break-word;
+}
+.qws-stage.align-left .qws-text { text-align: left; }
+.qws-stage.shadow .qws-text, .qws-stage.shadow .qws-ref { text-shadow: 0 .35cqh 1.4cqh rgba(0,0,0,.75), 0 0 .3cqh rgba(0,0,0,.6); }
+.qws-ref {
+  font-size: calc(var(--qws-size, 7cqh) * .62); text-align: center; opacity: .92;
+  font-family: var(--qws-ref-font, inherit); letter-spacing: .02em;
+}
+.qws-ref .qws-version { opacity: .7; font-size: .8em; margin-left: .5em; }
+.qws-stage.align-left .qws-ref { text-align: left; }
+.qws-stage.ref-top .qws-box { flex-direction: column-reverse; }
+.qws-stage.ref-none .qws-ref { display: none; }
+.qws-part { position: absolute; right: 2.4cqw; bottom: 2cqh; font-size: 2.4cqh; opacity: .55; font-family: "Segoe UI", sans-serif; }
+.qws-black { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .6s ease-in-out; }
+/* Troca de fundo: a imagem anterior desvanece por cima da nova */
+.qws-bg-old { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 1; transition: opacity .7s ease-in-out; pointer-events: none; }
+.qws-bg-old.gone { opacity: 0; }
+.qws-stage.blank .qws-black { opacity: 1; }
+.qws-stage.clear .qws-box, .qws-stage.clear .qws-part { opacity: 0; }

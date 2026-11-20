@@ -1,0 +1,82 @@
+# Dependências
+node_modules/
+yarn.lock
+
+# Build
+dist/
+out/
+build/output/
+
+# Electron
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Configurações locais (não compartilhar dados pessoais!)
+config.json
+
+# Temporários
+*.tmp
+*.temp
+.cache/
+
+# Testes
+coverage/
+.nyc_output/
+
+# Dados do usuário (não fazer commit!)
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Ambiente
+.env
+.env.local
+.env.*.local
+
+# Windows
+*.lnk
+
+# macOS
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# ---------------------------------------------------------------------------
+# Ficheiros grandes que NÃO ficam no git (guardar cópia à parte!)
+# ---------------------------------------------------------------------------
+# Bíblias, léxicos e referências cruzadas (geradas por scripts/build-*.py)
+database/*.sqlite
+# Vozes e modelos de texto para fala
+tts/
+assets/
+# Ambientes Python e cópia antiga do projeto
+coqui-venv*/
+Solução/
+__pycache__/
+*.pyc
+
+# Dados brutos antigos na raiz (pendentes de arrumação)
+/ACF.json
+/biblialivre.json
+/biblia.db
+
+# Cópias de segurança manuais
+/backup-*/

@@ -1,0 +1,11 @@
+{
+  "_comment": "Formas de apoiar o QuickVerse/QuickWord (os mesmos dados do botão Apoiar e do contacto do QuickVerse). O que ficar vazio não aparece na página Apoiar. 'url' abre no navegador (só https); 'value' é copiado para a área de transferência.",
+  "donate": [
+    { "id": "paypal", "label": "PayPal", "url": "https://www.paypal.com/ncp/payment/DHEWBDJXUXW2W" },
+    { "id": "mbway", "label": "MB WAY", "value": "" },
+    { "id": "pix", "label": "Pix", "value": "" },
+    { "id": "iban", "label": "IBAN", "value": "" }
+  ],
+  "contactEmail": "arqomes@gmail.com",
+  "website": ""
+}

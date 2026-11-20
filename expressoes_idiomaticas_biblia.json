@@ -1,0 +1,910 @@
+{
+  "titulo": "Expressões idiomáticas e figuras de linguagem da Bíblia",
+  "versao": "1.0",
+  "idioma": "pt-PT",
+  "ambito": "Selecção de expressões dos 66 livros do cânone protestante. Inclui a revisão do material recuperado, uma lista ampliada de Salmos e a continuação até Apocalipse.",
+  "nota_de_revisao": "O texto integral da conversa partilhada ficou inacessível. As correções documentadas incidem sobre as entradas recuperadas pelo histórico. As restantes secções foram reconstruídas ou acrescentadas.",
+  "nota_de_leitura": "As expressões são apresentadas em formas breves, por vezes próximas da imagem do hebraico ou do grego. A redação e a numeração de alguns versículos variam entre edições. Cada referência dentro de um livro pertence a esse livro.",
+  "campos_livro": ["codigo", "nome", "expressoes"],
+  "campos_expressao": ["referencia", "tipo", "expressao", "sentido_no_contexto"],
+  "tipos": {
+    "idiomatismo": "Expressão convencional cujo sentido no contexto vai além do significado literal das suas partes.",
+    "metafora": "Imagem aplicada a uma realidade por analogia.",
+    "metonimia": "Expressão que designa uma realidade por outra com a qual está associada.",
+    "eufemismo": "Formulação indirecta de uma realidade como a morte ou a intimidade sexual.",
+    "formula": "Enunciado convencional de bênção, juramento, avaliação ou outra função recorrente.",
+    "gesto": "Acção cultural ou ritual que comunica um significado.",
+    "comparacao": "Aproximação explícita entre duas realidades.",
+    "personificacao": "Atribuição de características humanas ou animadas a uma realidade impessoal.",
+    "hiperbole": "Exagero retórico que intensifica a ideia.",
+    "proverbio": "Dito breve com uma observação ou advertência.",
+    "simbolo": "Objecto, acto ou imagem que representa uma realidade mais ampla.",
+    "merismo": "Menção de extremos ou partes complementares para abranger um todo."
+  },
+  "fontes_consultadas": [
+    {
+      "nome": "Sociedade Bíblica de Portugal — A Bíblia para Todos, Edição Comum",
+      "utilizacao": "Referência de leitura em português de Portugal.",
+      "url": "https://www.bible.com/pt-PT/versions/432-bpt09-a-biblia-para-todos-edicao-comum"
+    },
+    {
+      "nome": "Almeida Revista e Atualizada",
+      "utilizacao": "Comparação da redação e das referências nas passagens revistas.",
+      "url": "https://www.bible.com/pt/bible/1608/GEN.1.ARA"
+    },
+    {
+      "nome": "Logos — The Meaning of Jehovah Jireh in Genesis 22",
+      "utilizacao": "Sentido de ver ou providenciar em Génesis 22:8 e 22:14.",
+      "url": "https://www.logos.com/grow/hall-jehovah-jireh/"
+    },
+    {
+      "nome": "NET Bible — Notas de tradução de Lucas 9",
+      "utilizacao": "Sentido do idiomatismo semítico fixar o rosto em Lucas 9:51.",
+      "url": "https://bible.org/sites/bible.org/resources/netbible/luk9_notes.htm"
+    },
+    {
+      "nome": "Ángel Manuel Rodríguez, Biblical Research Institute — The Hotter the Better",
+      "utilizacao": "Discussão adventista da imagem das brasas em Provérbios 25:21–22.",
+      "url": "https://adventistbiblicalresearch.org/articles/the-hotter-the-better"
+    },
+    {
+      "nome": "Biblical Research Institute — Presence of the Future",
+      "utilizacao": "Sentido de temer a Deus em Apocalipse 14:7 e relação com os textos sapienciais.",
+      "url": "https://adventistbiblicalresearch.org/articles/presence-of-the-future-4-ibc-the-existential-dimension-of-eschatology"
+    }
+  ],
+  "correcoes_documentadas": [
+    {
+      "entrada_recuperada": "Ouvir a voz, em Génesis 3:8 e 22:18.",
+      "revisao": "Génesis 3:8 descreve o que o casal ouviu no jardim. Para o sentido de atender ou obedecer, usar Génesis 3:17 e 22:18."
+    },
+    {
+      "entrada_recuperada": "Levantar a mão contra alguém, em Génesis 14:22 e 22:12.",
+      "revisao": "Génesis 14:22 refere o gesto de jurar. Génesis 22:12 usa estender a mão contra o rapaz, no sentido de lhe fazer mal."
+    },
+    {
+      "entrada_recuperada": "Frutificai e multiplicai-vos, em Génesis 1:28.",
+      "revisao": "Classificada como fórmula de bênção, com frutificar no sentido de ser fecundo."
+    },
+    {
+      "entrada_recuperada": "Tirar do forno de ferro, em Êxodo 1:14.",
+      "revisao": "Êxodo 1:14 descreve a dureza do trabalho forçado. A imagem da fornalha de ferro está em Deuteronómio 4:20 e reaparece em 1 Reis 8:51 e Jeremias 11:4."
+    },
+    {
+      "entrada_recuperada": "Tomar alguém pela mão, em Êxodo 23:20.",
+      "revisao": "Êxodo 23:20 descreve um mensageiro enviado para guardar e conduzir Israel. O gesto de tomar pela mão como imagem de condução encontra-se em Jeremias 31:32."
+    },
+    {
+      "entrada_recuperada": "Pôr limite ao redor do monte, em Êxodo 19:12.",
+      "revisao": "O texto dá uma instrução concreta para delimitar o monte. A entrada foi retirada do catálogo de expressões figuradas."
+    },
+    {
+      "entrada_recuperada": "Levantar a oferta e mover a oferta, em Levítico 7:30–32.",
+      "revisao": "Distinguem-se a apresentação ritual do peito em 7:30 e a porção da coxa direita destinada ao sacerdote em 7:32. A terminologia varia entre traduções."
+    },
+    {
+      "entrada_recuperada": "Achar graça aos olhos do Senhor, em Levítico, sem referência.",
+      "revisao": "A ocorrência foi retirada de Levítico. A expressão foi mantida em Génesis 6:8, Êxodo 33:12–17 e Rute 2:2,10."
+    },
+    {
+      "entrada_recuperada": "O braço do Senhor não está encurtado, em Números 11:23.",
+      "revisao": "Em Números 11:23, a imagem hebraica é a da mão que se teria encurtado. A pergunta põe em causa a dúvida sobre o poder divino."
+    },
+    {
+      "entrada_recuperada": "Ter a boca do Senhor, em Números 22:38.",
+      "revisao": "A expressão é Deus pôr uma palavra na boca de Balaão. O profeta comunica a mensagem que recebe."
+    },
+    {
+      "entrada_recuperada": "Beber da taça do juízo, em Números 14 e 16.",
+      "revisao": "A imagem da taça foi retirada de Números. O catálogo remete para Isaías 51:17, Jeremias 25:15–16 e Apocalipse 14:10."
+    },
+    {
+      "entrada_recuperada": "Endurecer o coração, em Deuteronómio 15:7 e 29:19.",
+      "revisao": "Deuteronómio 15:7 censura a insensibilidade perante o pobre. Deuteronómio 29:19 descreve a obstinação interior de quem presume estar a salvo."
+    },
+    {
+      "entrada_recuperada": "A terra vomitar os habitantes, em Josué 23:15–16 e como formulação de Reis.",
+      "revisao": "A personificação foi localizada em Levítico 18:25–28 e 20:22. Josué e Reis podem ser aproximados pelo tema da perda da terra."
+    },
+    {
+      "entrada_recuperada": "Pisar a planta do pé, em Josué 1:3 e 14:9.",
+      "revisao": "A formulação adequada é onde a planta do vosso pé pisar. O pé é o agente que pisa o terreno. O contexto liga o percurso à promessa de posse."
+    },
+    {
+      "entrada_recuperada": "Estender as asas sobre mim, em Rute 3:9.",
+      "revisao": "Em Rute 3:9, Rute pede a Boaz que estenda a aba da capa sobre ela. A palavra hebraica liga a imagem às asas de refúgio de 2:12, com uma aplicação diferente."
+    },
+    {
+      "entrada_recuperada": "Colocar os olhos sobre mim, em Rute 2:10.",
+      "revisao": "Rute pergunta por que encontrou favor e foi acolhida como estrangeira. A entrada usa achar graça aos olhos."
+    },
+    {
+      "entrada_recuperada": "O coração de Saúl derreteu-se, em 1 Samuel 17:32.",
+      "revisao": "David pede que ninguém desanime. O derreter do coração é atestado em Josué 7:5 e pode ser comparado à expressão hebraica de 2 Samuel 17:10."
+    },
+    {
+      "entrada_recuperada": "Cobrir a vergonha, em 2 Samuel 10:4–5.",
+      "revisao": "Hanum expõe e humilha os enviados de David. O conselho de permanecer em Jericó refere-se ao crescimento da barba."
+    },
+    {
+      "entrada_recuperada": "A mão do Senhor pesou sobre, em 2 Samuel 24:14.",
+      "revisao": "2 Samuel 24:14 fala de cair nas mãos do Senhor. A formulação da mão que pesa está em 1 Samuel 5:6."
+    },
+    {
+      "entrada_recuperada": "Os montes saltaram, em 2 Samuel 22:8.",
+      "revisao": "O versículo descreve a terra a tremer e os fundamentos dos céus a vacilar. A imagem de montes que saltam encontra-se no Salmo 114:4,6."
+    },
+    {
+      "entrada_recuperada": "Andar nas pisadas do pai, em 2 Reis 8:27.",
+      "revisao": "Em 2 Reis 8:27, o rei segue o caminho da casa de Acab. Em 1 Reis 22:52, o rei segue os caminhos do pai, da mãe e de Jeroboão."
+    },
+    {
+      "entrada_recuperada": "Ser luz para Israel, em 1 Reis 11:36 e 2 Reis 8:19.",
+      "revisao": "A imagem precisa é manter uma lâmpada para David. A continuidade em causa é a da sua linhagem real."
+    },
+    {
+      "entrada_recuperada": "Pagar com a própria cabeça, em 1 Reis 19:2.",
+      "revisao": "Jezabel emprega uma fórmula de juramento, invocando castigo dos deuses caso falhe a sua ameaça."
+    },
+    {
+      "entrada_recuperada": "Abrir a boca do poço, em 2 Reis 3:17.",
+      "revisao": "2 Reis 3:16 manda abrir covas no vale. O versículo 17 anuncia que o vale se encherá de água."
+    },
+    {
+      "entrada_recuperada": "Levantar-se o povo como um só homem, em 1 Crónicas 12:38.",
+      "revisao": "O texto descreve um propósito unânime de fazer David rei. A fórmula como um só homem aparece em Juízes 20:1."
+    },
+    {
+      "entrada_recuperada": "Endireitar o coração, em Esdras 6:22.",
+      "revisao": "O Senhor voltou o coração do rei a favor dos judeus e fortaleceu assim as mãos dos trabalhadores."
+    },
+    {
+      "entrada_recuperada": "O coração apagou-se ou o rosto caiu, em Neemias 2:2.",
+      "revisao": "O rei nota o rosto triste de Neemias e identifica a causa como tristeza do coração. Cair-lhe o rosto está atestado em Génesis 4:5–6."
+    },
+    {
+      "entrada_recuperada": "Colocar-se na brecha, em Neemias 4:13,20.",
+      "revisao": "Neemias coloca pessoas nas zonas vulneráveis e organiza a reunião ao som da trombeta. A imagem figurada de se pôr na brecha está em Ezequiel 22:30 e no Salmo 106:23."
+    }
+  ],
+  "antigo_testamento": [
+    ["GEN", "Génesis", [
+      ["1:28", "formula", "Frutificar e multiplicar-se", "Bênção de fecundidade e multiplicação da humanidade."],
+      ["2:23", "idiomatismo", "Osso dos meus ossos e carne da minha carne", "Reconhecer a mesma carne e uma ligação íntima de parentesco."],
+      ["3:17 e 22:18", "idiomatismo", "Ouvir a voz", "Atender ao que alguém diz e agir de acordo com essa palavra."],
+      ["4:1", "eufemismo", "Conhecer a sua mulher", "Ter relações sexuais. A narrativa menciona de seguida a concepção."],
+      ["4:5–6", "idiomatismo", "Cair-lhe o rosto", "Deixar transparecer abatimento e desagrado."],
+      ["4:10", "personificacao", "O sangue clama da terra", "O homicídio de Abel exige resposta, como se o sangue da vítima clamasse."],
+      ["5:24 e 6:9", "metafora", "Andar com Deus", "Conduzir a vida numa relação de fidelidade e comunhão com Deus."],
+      ["6:8, 19:19 e 32:5", "idiomatismo", "Achar graça aos olhos de alguém", "Encontrar favor ou boa disposição da parte de alguém."],
+      ["9:23", "gesto", "Cobrir a nudez do pai", "Cobrir fisicamente Noé e preservar a sua dignidade mantendo o olhar desviado."],
+      ["12:2", "formula", "Ser uma bênção", "Tornar-se meio pelo qual a bênção divina alcança outros."],
+      ["13:10 e 18:2", "idiomatismo", "Levantar os olhos e ver", "Dirigir a atenção para algo e reparar no que está à vista."],
+      ["14:22", "gesto", "Levantar a mão ao Senhor", "Invocar Deus como testemunha de um juramento."],
+      ["22:8,14", "idiomatismo", "Deus verá ou providenciará", "Deus verá o que é necessário e proverá o animal para o sacrifício."],
+      ["22:12", "idiomatismo", "Estender a mão contra alguém", "Atentar contra a integridade ou a vida da pessoa."],
+      ["24:2–3 e 47:29–30", "gesto", "Pôr a mão debaixo da coxa", "Gesto antigo que acompanha um juramento solene. O significado preciso do gesto é discutido."],
+      ["25:8 e 35:29", "eufemismo", "Ser reunido ao seu povo", "Morrer e reunir-se aos antepassados, segundo a fórmula narrativa."],
+      ["29:31", "idiomatismo", "Abrir o ventre", "Tornar possível a concepção."],
+      ["30:2", "idiomatismo", "Aquecer ou arder o nariz", "Imagem hebraica para a ira de Jacob. Em português costuma traduzir-se por enfurecer-se."],
+      ["47:30", "eufemismo", "Dormir com os pais", "Morrer. Jacob pede depois que o sepultem no túmulo dos antepassados."]
+    ]],
+    ["EXO", "Êxodo", [
+      ["2:24", "idiomatismo", "Deus lembrou-se da aliança", "Deus toma em consideração a aliança no momento em que começa a intervir pelos israelitas."],
+      ["3:14", "formula", "Eu sou ou serei o que sou ou serei", "Fórmula de auto-revelação divina. A forma verbal hebraica admite mais de uma tradução."],
+      ["3:19, 6:1 e 13:3", "metonimia", "Mão forte", "Poder eficaz que obriga o faraó a ceder e liberta Israel."],
+      ["4:10", "idiomatismo", "Ter boca e língua pesadas", "Sentir dificuldade em falar ou falta de eloquência. O texto deixa em aberto a causa concreta."],
+      ["4:21, 7:13 e 8:15", "metafora", "Endurecer o coração", "Tornar-se ou manter-se obstinado perante o apelo de Deus. A agência deve ser lida em cada versículo."],
+      ["9:16", "idiomatismo", "Fazer ficar de pé", "Manter o faraó em condições de presenciar a manifestação do poder divino. As traduções variam."],
+      ["12:15 e 31:14", "formula", "Ser cortado do povo", "Sofrer a sanção de ser separado da comunidade da aliança. A aplicação concreta depende do contexto."],
+      ["15:26, 19:5 e 23:22", "idiomatismo", "Ouvir atentamente a voz", "Dar ouvidos à instrução divina e obedecer-lhe."],
+      ["29:27–28", "gesto", "Mover e alçar porções da oferta", "Apresentar ritualmente as porções consagradas e destinadas aos sacerdotes."],
+      ["32:9 e 33:3,5", "idiomatismo", "Ser um povo de cerviz dura", "Resistir obstinadamente à direcção divina."],
+      ["33:12–17", "idiomatismo", "Achar graça aos olhos de Deus", "Receber o favor que Moisés invoca ao interceder por Israel."],
+      ["34:6", "idiomatismo", "Ser lento para a ira", "Ser paciente. A imagem hebraica descreve Deus como longo de narinas."]
+    ]],
+    ["LEV", "Levítico", [
+      ["1:4 e 3:2", "gesto", "Pôr a mão sobre a cabeça da oferta", "Associar ritualmente o ofertante ao animal apresentado. O sentido particular deve seguir o tipo de sacrifício."],
+      ["1:4, 4:20 e 16:6", "formula", "Fazer expiação", "Realizar o acto ritual prescrito para tratar a culpa ou a impureza perante Deus, conforme o caso."],
+      ["1:9,13,17 e 2:2", "formula", "Aroma agradável ao Senhor", "Fórmula sacrificial que descreve a oferta apresentada a Deus como agradável."],
+      ["4:12 e 13:46", "gesto", "Levar ou permanecer fora do acampamento", "Separação prescrita em situações distintas, incluindo a destinação de restos sacrificiais e o isolamento por impureza."],
+      ["5:1, 7:18 e 19:8", "idiomatismo", "Levar a sua iniquidade", "Carregar a responsabilidade ou as consequências da infracção."],
+      ["7:20–21, 17:4 e 18:29", "formula", "Ser cortado do seu povo", "Ficar sujeito à sanção de separação da comunidade por violar a norma indicada."],
+      ["7:30", "gesto", "Mover o peito da oferta", "Apresentar ritualmente o peito perante Deus."],
+      ["7:32", "gesto", "Dar a coxa como oferta alçada", "Entregar ao sacerdote a porção da coxa direita da oferta de comunhão."],
+      ["8:23–24", "gesto", "Pôr sangue na orelha, na mão e no pé", "Gesto da consagração sacerdotal, aplicado ao lóbulo da orelha direita, ao polegar direito e ao dedo grande do pé direito."],
+      ["10:17", "idiomatismo", "Levar a iniquidade da congregação", "Assumir a função sacerdotal prescrita no tratamento ritual da culpa da comunidade."],
+      ["11:44–45 e 19:2", "formula", "Sede santos porque eu sou santo", "Convocação para que o povo corresponda à santidade do Deus a quem pertence."],
+      ["17:11,14", "metonimia", "A vida da carne está no sangue", "Relaciona o sangue com a vida do animal e fundamenta a proibição de o consumir e o seu uso ritual."],
+      ["18:6–19", "eufemismo", "Descobrir a nudez de alguém", "Fórmula jurídica de intimidade sexual nas proibições do capítulo."],
+      ["18:25–28 e 20:22", "personificacao", "A terra vomita os seus habitantes", "A terra é retratada como se rejeitasse os habitantes por causa da sua conduta."],
+      ["25:10", "formula", "Proclamar liberdade na terra", "Anunciar a libertação e o regresso às propriedades e famílias previstos para o jubileu."]
+    ]],
+    ["NUM", "Números", [
+      ["5:31, 14:34 e 18:1", "idiomatismo", "Levar a iniquidade", "Responder pela culpa ou suportar as consequências. Em 18:1 aplica-se à responsabilidade pelo santuário e sacerdócio."],
+      ["6:25", "metafora", "Fazer brilhar o rosto sobre alguém", "Mostrar favor e benevolência."],
+      ["6:26", "idiomatismo", "Levantar o rosto para alguém", "Voltar-se favoravelmente para a pessoa e conceder-lhe paz."],
+      ["8:10 e 27:18–23", "gesto", "Pôr as mãos sobre alguém", "Gesto público que acompanha a apresentação dos levitas ou a investidura de Josué."],
+      ["11:23", "idiomatismo", "Encurtar-se a mão do Senhor", "Ter diminuído a capacidade de agir. A pergunta divina rejeita essa ideia."],
+      ["13:33", "comparacao", "Sentir-se como gafanhotos", "Ver-se como pequeno e impotente perante os habitantes descritos pelos exploradores."],
+      ["14:9", "metafora", "Eles são pão para nós", "Josué e Caleb apresentam os adversários como presa fácil diante da protecção divina."],
+      ["14:21", "metafora", "A glória do Senhor enche a terra", "Expressar a abrangência da manifestação da glória divina."],
+      ["14:24", "idiomatismo", "Ter outro espírito", "Ter uma disposição diferente. Caleb mantém-se fiel a Deus."],
+      ["15:30–31", "formula", "Ser cortado do meio do povo", "Sofrer a sanção prescrita pela desobediência deliberada e desafiante."],
+      ["16:31–33", "personificacao", "A terra abre a boca e engole", "Descreve a abertura do solo como a boca que engole as pessoas e os seus bens na narrativa."],
+      ["20:24 e 27:13", "eufemismo", "Ser reunido ao seu povo", "Morrer e reunir-se aos antepassados, segundo a linguagem tradicional."],
+      ["22:31 e 24:3–4", "metafora", "Abrir os olhos", "Receber capacidade de ver o que antes estava oculto, com aplicação própria em cada cena."],
+      ["22:38 e 23:5,16", "idiomatismo", "Pôr uma palavra na boca", "Dar a mensagem que outra pessoa deve transmitir."],
+      ["24:9", "comparacao", "Deitar-se como leão", "Representar Israel como forte e formidável perante os que o desafiam."]
+    ]],
+    ["DEU", "Deuteronómio", [
+      ["4:20", "metafora", "Tirar da fornalha de ferro", "Libertar Israel das condições opressivas no Egipto."],
+      ["5:33, 8:6 e 10:12", "metafora", "Andar nos caminhos do Senhor", "Orientar a conduta de acordo com a vontade e os mandamentos de Deus."],
+      ["7:6 e 14:2", "formula", "Ser povo de propriedade particular", "Pertencer ao Senhor como povo que Ele escolheu."],
+      ["8:14", "idiomatismo", "Elevar-se o coração", "Tornar-se orgulhoso na prosperidade e esquecer a origem das bênçãos recebidas."],
+      ["10:16 e 30:6", "metafora", "Circuncidar o coração", "Remover a resistência interior. Em 10:16 o povo é chamado a agir e em 30:6 Deus promete agir."],
+      ["11:18", "metafora", "Pôr as palavras no coração e na alma", "Interiorizar o ensino e conservá-lo na memória e nas decisões."],
+      ["15:7", "metafora", "Endurecer o coração", "Recusar compaixão ao irmão pobre."],
+      ["15:7–8", "idiomatismo", "Fechar ou abrir a mão", "Recusar ajuda ou oferecê-la com generosidade."],
+      ["28:6", "merismo", "Ser abençoado à entrada e à saída", "Receber bênção no conjunto das actividades diárias."],
+      ["28:13", "metafora", "Ser cabeça e não cauda", "Estar em posição de liderança em vez de submissão."],
+      ["29:19", "idiomatismo", "Andar na obstinação do seu coração", "Insistir na própria vontade e presumir que se ficará livre das consequências."],
+      ["30:14", "metafora", "Ter a palavra na boca e no coração", "Ter a instrução acessível para a dizer, interiorizar e cumprir."],
+      ["32:1", "idiomatismo", "Inclinar o ouvido", "Dar atenção. No cântico, os céus e a terra são chamados a escutar."],
+      ["32:10", "metafora", "Guardar como a menina dos olhos", "Proteger com cuidado especial, como se protege a pupila."]
+    ]],
+    ["JOS", "Josué", [
+      ["1:3 e 14:9", "metonimia", "Onde a planta do pé pisar", "Designa a extensão do território percorrido no contexto da promessa de posse."],
+      ["1:6–9", "formula", "Ser forte e corajoso", "Encorajamento repetido para assumir a missão e observar a Lei."],
+      ["2:11, 5:1 e 7:5", "idiomatismo", "Derreter-se o coração", "Perder ânimo e coragem perante uma ameaça ou derrota."],
+      ["2:24, 6:2 e 10:8", "idiomatismo", "Entregar nas mãos", "Dar poder sobre um adversário ou assegurar a sua derrota."],
+      ["5:9", "metafora", "Fazer rolar para longe o opróbrio", "Retirar a humilhação associada ao Egipto. O relato liga a expressão ao nome Guilgal."],
+      ["24:15", "metonimia", "Eu e a minha casa", "Josué e os membros do seu agregado familiar."],
+      ["24:23", "metafora", "Inclinar o coração ao Senhor", "Orientar a vontade e a lealdade para Deus."]
+    ]],
+    ["JDG", "Juízes", [
+      ["2:14, 3:8 e 4:9", "idiomatismo", "Entregar ou vender nas mãos", "Sujeitar alguém ao domínio de um adversário. Em 4:9, Sísera será entregue nas mãos de uma mulher."],
+      ["2:16", "idiomatismo", "Levantar juízes", "Suscitar líderes que livrem Israel dos seus opressores."],
+      ["2:19", "idiomatismo", "Andar atrás de outros deuses", "Voltar a lealdade e o culto para outras divindades."],
+      ["3:9 e 10:10", "idiomatismo", "Clamar ao Senhor", "Pedir urgentemente a intervenção de Deus."],
+      ["6:34", "metafora", "O Espírito do Senhor revestiu Gedeão", "O Espírito apodera-se de Gedeão e capacita-o para agir. Algumas traduções explicitam esse sentido."],
+      ["8:27,33", "metafora", "Prostituir-se atrás de outros deuses", "Praticar infidelidade religiosa, representada pela imagem da infidelidade sexual."],
+      ["17:6 e 21:25", "idiomatismo", "Fazer o que é recto aos próprios olhos", "Tomar a própria avaliação como padrão de conduta."],
+      ["20:1", "idiomatismo", "Reunir-se como um só homem", "Agir colectivamente com unidade de propósito."]
+    ]],
+    ["RUT", "Rute", [
+      ["1:6", "idiomatismo", "O Senhor visitou o seu povo", "Deus interveio a favor do povo dando-lhe alimento."],
+      ["1:8–9", "formula", "Encontrar descanso na casa de um marido", "Bênção em que Noemi deseja às noras segurança e estabilidade num novo lar."],
+      ["1:13", "metonimia", "A mão do Senhor saiu contra mim", "Noemi interpreta as suas perdas como experiência de oposição divina."],
+      ["2:2,10", "idiomatismo", "Achar graça aos olhos de alguém", "Encontrar acolhimento e favor, mesmo na condição de estrangeira."],
+      ["2:12", "metafora", "Refugiar-se debaixo das asas de Deus", "Procurar a protecção divina, como a ave protege as crias."],
+      ["3:9", "gesto", "Estender a aba da capa sobre alguém", "Rute pede a Boaz que assuma a protecção e a responsabilidade do resgatador, no contexto do casamento."],
+      ["4:1–2", "gesto", "Sentar-se à porta da cidade", "Usar o local público de resolução de questões jurídicas perante testemunhas."],
+      ["4:7–8", "gesto", "Tirar a sandália", "Confirmar uma transacção segundo o costume que o narrador explica."]
+    ]],
+    ["1SA", "1 Samuel", [
+      ["1:5–6", "idiomatismo", "Fechar o ventre", "Impedir a concepção."],
+      ["1:11", "idiomatismo", "Olhar para a aflição", "Atentar na condição da pessoa aflita e considerar o seu pedido."],
+      ["1:15", "metafora", "Derramar a alma diante do Senhor", "Expor em oração a dor e os sentimentos mais profundos."],
+      ["2:3", "metafora", "Pesar as acções", "Avaliar as obras humanas. Algumas traduções adoptam uma redação diferente nesta linha do cântico."],
+      ["2:10", "metonimia", "Erguer o chifre do ungido", "Exaltar a força e a posição do rei que Deus separa."],
+      ["3:11", "idiomatismo", "Retinir os ouvidos", "Ficar chocado ao ouvir uma notícia terrível."],
+      ["4:21–22", "formula", "A glória afastou-se de Israel", "Lamento ligado à captura da arca. O narrador associa a frase ao nome Icabod."],
+      ["5:6", "metonimia", "A mão do Senhor pesou sobre eles", "Os habitantes sofreram severamente sob a acção divina."],
+      ["10:1 e 16:13", "gesto", "Ungir com óleo", "Consagrar a pessoa para o ofício real."],
+      ["10:6,10 e 16:13", "idiomatismo", "O Espírito do Senhor apoderou-se dele", "A acção do Espírito irrompe sobre a pessoa e capacita-a no contexto da sua missão."],
+      ["17:32", "idiomatismo", "Desfalecer o coração", "Desanimar ou perder a coragem diante de Golias. David dirige a advertência a todos."],
+      ["24:5 e 25:31", "idiomatismo", "Bater-lhe o coração ou ter pesar no coração", "Sentir remorso ou perturbação de consciência pelo mal feito ou evitado."]
+    ]],
+    ["2SA", "2 Samuel", [
+      ["3:35", "formula", "Que Deus me faça assim e ainda mais", "Juramento que invoca castigo caso o orador falhe a sua palavra."],
+      ["5:12", "metonimia", "Elevar o seu reino", "Consolidar ou engrandecer a autoridade real de David em benefício de Israel."],
+      ["9:7,11", "gesto", "Comer à mesa do rei", "Conceder sustento permanente e um lugar de honra na corte."],
+      ["12:10", "metonimia", "A espada não se afastará da tua casa", "A violência atingirá repetidamente a família de David."],
+      ["14:14", "comparacao", "Ser como água derramada no chão", "Comparar a morte humana a água que já não se pode recolher."],
+      ["17:10", "idiomatismo", "Derreter-se de medo", "Perder toda a coragem. O hebraico associa ao verbo o contraste com o coração valente como o de um leão."],
+      ["22:2–3", "metafora", "O Senhor é a minha rocha", "Deus é fundamento seguro, refúgio e protecção."],
+      ["22:8", "metafora", "Vacilaram os fundamentos dos céus", "Linguagem poética da manifestação divina que abala a criação."],
+      ["23:17", "metonimia", "Beber o sangue dos homens", "Beber a água obtida ao preço de arriscar a vida dos guerreiros que a trouxeram."],
+      ["24:10", "idiomatismo", "O coração acusou-o", "David sentiu remorso e reconheceu o seu pecado."],
+      ["24:14", "idiomatismo", "Cair nas mãos do Senhor", "Ficar sob o juízo de Deus, confiando na sua misericórdia."]
+    ]],
+    ["1KI", "1 Reis", [
+      ["2:3, 3:14 e 22:52", "metafora", "Andar nos caminhos de alguém", "Seguir a sua orientação ou imitar a sua conduta."],
+      ["2:10, 11:43 e 14:20", "eufemismo", "Dormir com os seus pais", "Morrer, segundo a fórmula usada no fim de vários reinados."],
+      ["2:24", "metonimia", "Estabelecer no trono", "Firmar a autoridade régia e, na sequência da passagem, a casa dinástica."],
+      ["8:46–48", "idiomatismo", "Voltar de todo o coração e de toda a alma", "Arrepender-se e voltar-se sinceramente para Deus."],
+      ["8:51", "metafora", "Sair da fornalha de ferro", "Ser libertado da opressão no Egipto."],
+      ["11:4,9 e 15:3", "metafora", "Desviar-se o coração ou não ser inteiro", "Perder a lealdade plena ao Senhor ou dividir a devoção."],
+      ["11:36", "metafora", "Manter uma lâmpada para David", "Preservar a continuidade da dinastia davídica em Jerusalém."],
+      ["15:11,26 e 16:25", "formula", "Fazer o recto ou o mau aos olhos do Senhor", "Avaliar o reinado segundo o juízo divino."],
+      ["18:46", "metonimia", "A mão do Senhor veio sobre Elias", "O poder divino capacitou Elias para a acção narrada."],
+      ["19:2", "formula", "Que os deuses me façam assim", "Jezabel invoca um castigo caso não cumpra a ameaça contra Elias."]
+    ]],
+    ["2KI", "2 Reis", [
+      ["2:9", "idiomatismo", "Receber porção dobrada do teu espírito", "Pedir a porção de um herdeiro principal, imagem de sucessão no ministério de Elias."],
+      ["3:15", "metonimia", "A mão do Senhor veio sobre Eliseu", "O poder divino actua sobre o profeta para a comunicação da mensagem."],
+      ["7:2,19", "hiperbole", "Abrir janelas no céu", "Expressar incredulidade perante a abundância extraordinária anunciada."],
+      ["8:19", "metafora", "Conservar uma lâmpada para David e seus filhos", "Preservar a continuidade da linhagem davídica."],
+      ["8:27", "metafora", "Andar no caminho da casa de Acab", "Imitar a conduta da dinastia de Acab."],
+      ["13:16–17", "gesto", "Pôr as mãos sobre o arco e disparar", "Acção profética que acompanha o anúncio de vitória contra a Síria."],
+      ["17:2 e 18:3", "formula", "Fazer o mal ou o recto aos olhos do Senhor", "Avaliar a conduta do rei pelo padrão divino."],
+      ["17:15", "idiomatismo", "Seguir a vaidade e tornar-se vão", "Aderir a ídolos vazios e tornar-se semelhante ao objecto da própria adoração."],
+      ["19:28", "metafora", "Pôr anzol no nariz e freio na boca", "Submeter e reconduzir o invasor assírio, como se conduz um animal ou um cativo."],
+      ["22:19", "idiomatismo", "Enternecer-se o coração", "Mostrar-se receptivo e humilde perante a palavra de Deus."]
+    ]],
+    ["1CH", "1 Crónicas", [
+      ["10:13–14", "idiomatismo", "Buscar ou consultar o Senhor", "Recorrer a Deus para orientação. A narrativa avalia assim a infidelidade de Saúl."],
+      ["12:38", "idiomatismo", "Ter um só propósito", "Mostrar unanimidade na decisão de fazer David rei."],
+      ["22:13 e 28:20", "formula", "Ser forte e corajoso", "Encorajamento dirigido a Salomão para a missão que recebe."],
+      ["22:19", "idiomatismo", "Aplicar o coração e a alma a buscar a Deus", "Empenhar toda a pessoa na procura e obediência ao Senhor."],
+      ["28:9", "idiomatismo", "Servir com coração inteiro e ânimo disposto", "Servir com sinceridade, lealdade e vontade própria."],
+      ["28:9", "metafora", "Esquadrinhar todos os corações", "Conhecer profundamente as intenções e motivações humanas."],
+      ["29:14,16", "metonimia", "Tudo vem da tua mão", "Reconhecer Deus como fonte dos recursos que o povo oferece."],
+      ["29:22", "gesto", "Ungir para o Senhor", "Consagrar publicamente Salomão como governante e Sadoc como sacerdote."]
+    ]],
+    ["2CH", "2 Crónicas", [
+      ["5:13–14 e 7:1–3", "simbolo", "A glória encheu a casa do Senhor", "Manifestação da presença divina no templo durante a dedicação."],
+      ["7:14", "idiomatismo", "Buscar o rosto de Deus", "Voltar-se para Deus em oração, humildade e arrependimento."],
+      ["12:5 e 24:24", "idiomatismo", "Entregar nas mãos do adversário", "Deixar uma pessoa ou comunidade sujeita ao poder do inimigo."],
+      ["12:6–7 e 30:11", "idiomatismo", "Humilhar-se diante de Deus", "Reconhecer a própria condição e render-se ao juízo ou apelo divino."],
+      ["12:14", "idiomatismo", "Preparar o coração para buscar o Senhor", "Adoptar uma disposição firme de procurar a Deus. A narrativa diz que Roboão falhou neste ponto."],
+      ["16:9", "metonimia", "Os olhos do Senhor percorrem a terra", "Deus conhece e acompanha a conduta humana e fortalece os que lhe são leais."],
+      ["20:12", "idiomatismo", "Os nossos olhos estão postos em ti", "Depositar em Deus a expectativa de intervenção diante da ameaça."],
+      ["30:8", "idiomatismo", "Dar a mão ao Senhor", "Submeter-se a Deus, aceitando o apelo a regressar ao culto."],
+      ["36:16", "metafora", "Subir a ira até não haver remédio", "Chegar ao ponto em que a insistência na rebeldia desemboca no juízo anunciado."]
+    ]],
+    ["EZR", "Esdras", [
+      ["1:1,5", "idiomatismo", "Despertar o espírito de alguém", "Mover interiormente uma pessoa a tomar a iniciativa."],
+      ["5:5", "metonimia", "Os olhos de Deus estavam sobre os anciãos", "A vigilância favorável de Deus acompanhou os responsáveis pela reconstrução."],
+      ["6:22", "metafora", "Voltar o coração do rei", "Mudar a disposição do rei a favor da comunidade."],
+      ["6:22", "idiomatismo", "Fortalecer as mãos", "Dar apoio e condições para prosseguir a obra."],
+      ["7:6,9,28 e 8:18,22,31", "metonimia", "A boa mão de Deus estava sobre nós", "Reconhecer a assistência, o favor e a protecção de Deus durante a missão."],
+      ["7:10", "idiomatismo", "Firmar o coração", "Tomar a decisão de estudar, cumprir e ensinar a Lei."],
+      ["9:3–5", "gesto", "Rasgar as vestes, arrancar cabelos e estender as mãos", "Expressar consternação e humilhação e passar à oração."],
+      ["9:6", "hiperbole", "A culpa chega até ao céu", "Declarar a extrema gravidade da culpa acumulada."],
+      ["9:8", "metafora", "Dar-nos uma estaca no seu lugar santo", "Dar ao remanescente um ponto firme de permanência, conforme a imagem preservada em traduções mais literais."]
+    ]],
+    ["NEH", "Neemias", [
+      ["2:2", "metonimia", "Tristeza do coração", "Sofrimento interior que o rei percebe no rosto de Neemias."],
+      ["2:8,18", "metonimia", "A boa mão de Deus estava sobre mim", "Interpretar o auxílio recebido como expressão do favor divino."],
+      ["2:12 e 7:5", "idiomatismo", "Deus pôs no meu coração", "Atribuir a Deus a iniciativa ou convicção interior que levou a agir."],
+      ["4:4", "idiomatismo", "Fazer voltar a afronta sobre a cabeça deles", "Pedir que os autores sofram a consequência da própria afronta."],
+      ["4:6", "idiomatismo", "Ter o coração na obra", "Trabalhar com vontade e empenho."],
+      ["5:9", "metafora", "Andar no temor de Deus", "Conduzir a vida em reverência a Deus e agir com justiça perante o próximo."],
+      ["5:13", "gesto", "Sacudir a dobra da roupa", "Representar a expulsão daquele que descumprisse o compromisso assumido."],
+      ["8:10", "metafora", "A alegria do Senhor é a vossa fortaleza", "A alegria ligada ao Senhor oferece amparo no dia consagrado."],
+      ["9:16–17,29", "idiomatismo", "Endurecer a cerviz", "Resistir obstinadamente à instrução e à direcção divinas."],
+      ["9:29", "idiomatismo", "Dar o ombro rebelde", "Recusar-se a ouvir e afastar-se da obrigação, como quem volta o ombro."]
+    ]],
+    ["EST", "Ester", [
+      ["2:9,15,17 e 5:2", "idiomatismo", "Achar graça aos olhos de alguém", "Conquistar favor, acolhimento ou boa disposição."],
+      ["2:21, 3:6 e 8:7", "idiomatismo", "Lançar mão sobre alguém", "Atentar contra alguém ou procurar causar-lhe dano."],
+      ["4:1–3", "gesto", "Vestir pano de saco e lançar cinza", "Manifestar publicamente luto, angústia e consternação."],
+      ["4:16", "formula", "Se perecer, pereci", "Assumir resolutamente o risco de morrer ao apresentar-se ao rei."],
+      ["5:2 e 8:4", "gesto", "Estender o ceptro de ouro", "Conceder audiência e sinalizar que Ester é recebida com favor."],
+      ["7:8", "gesto", "Cobrir o rosto de Hamã", "Gesto que assinala a sua queda sob custódia após a reacção do rei."],
+      ["9:22", "metafora", "Converter a tristeza em alegria", "Celebrar a reversão da sentença e a passagem do luto à festa."]
+    ]],
+    ["JOB", "Jó", [
+      ["1:20 e 2:12", "gesto", "Rasgar o manto e lançar pó", "Expressar luto, dor e consternação perante uma calamidade."],
+      ["3:3", "personificacao", "Pereça o dia em que nasci", "Exprimir o desejo de que o dia do nascimento desapareça, em linguagem de lamento."],
+      ["7:7", "metafora", "A minha vida é um sopro", "A vida é breve e frágil."],
+      ["10:8–9", "metafora", "Moldar como barro e voltar ao pó", "Apresentar a origem da vida nas mãos de Deus e recordar a mortalidade."],
+      ["13:14", "idiomatismo", "Pôr a vida na palma da mão", "Expor-se ao perigo ao tomar a palavra."],
+      ["16:12", "metafora", "Pôr-me como alvo", "Jó descreve a sua experiência como a de um alvo sujeito a golpes sucessivos."],
+      ["19:20", "idiomatismo", "Escapar com a pele dos dentes", "Sobreviver por muito pouco, numa descrição de extrema debilidade."],
+      ["29:14", "metafora", "Vestir-se de justiça", "Fazer da justiça uma característica visível da própria conduta."],
+      ["30:19", "metafora", "Tornar-se como pó e cinza", "Descrever uma condição de humilhação e ruína."],
+      ["31:1", "idiomatismo", "Fazer aliança com os olhos", "Assumir um compromisso deliberado de disciplinar o olhar."],
+      ["40:4", "gesto", "Pôr a mão sobre a boca", "Assumir silêncio e reconhecer a insuficiência da própria resposta."],
+      ["42:5", "metafora", "Ouvir de orelhas e ver com os olhos", "Passar do conhecimento recebido de outros para um encontro pessoal com Deus."]
+    ]],
+    ["PSA", "Salmos", [
+      ["1:1", "metafora", "Andar, parar e sentar-se", "Descrever diferentes formas de aderir ao conselho e à companhia dos ímpios."],
+      ["1:3–4", "comparacao", "Árvore junto à água e palha ao vento", "Contrapor a estabilidade fecunda do justo à falta de firmeza do ímpio."],
+      ["6:6", "hiperbole", "Inundar o leito com lágrimas", "Expressar a intensidade prolongada do choro."],
+      ["7:9", "metonimia", "Sondar corações e rins", "Conhecer pensamentos, motivações e afectos profundos. Muitas traduções usam termos como coração e mente."],
+      ["13:1 e 27:9", "metonimia", "Esconder o rosto", "Retirar a manifestação de favor ou auxílio, tal como o salmista o experimenta."],
+      ["16:5–6", "metafora", "O Senhor é a minha porção e o meu cálice", "Deus é a herança e o bem que dão segurança ao salmista."],
+      ["17:8", "metafora", "Guardar como a menina dos olhos", "Proteger como se protege a pupila, parte particularmente vulnerável."],
+      ["18:2", "metafora", "Rocha, fortaleza e escudo", "Imagens da segurança e do livramento que Deus oferece."],
+      ["22:6", "metafora", "Ser um verme", "Descrever a própria humilhação e o desprezo sofrido."],
+      ["22:14", "comparacao", "Ser derramado como água", "Retratar o esgotamento e a perda de forças."],
+      ["22:16", "metafora", "Cães me rodeiam", "Figurar como cães hostis os adversários que cercam o salmista."],
+      ["23:1–4", "metafora", "O Senhor é o meu pastor", "Deus conduz, sustenta e protege o salmista, inclusive nas situações perigosas."],
+      ["23:5", "metafora", "O meu cálice transborda", "Expressar a abundância do acolhimento e da provisão do anfitrião divino."],
+      ["24:4", "metonimia", "Mãos limpas e coração puro", "Integridade nas acções e nas intenções."],
+      ["27:8–9", "idiomatismo", "Buscar o rosto do Senhor", "Procurar a presença, a atenção e o favor de Deus."],
+      ["31:5", "idiomatismo", "Entregar o espírito nas tuas mãos", "Confiar a própria vida ao cuidado de Deus."],
+      ["32:1–2", "metafora", "Ter o pecado coberto", "Receber perdão. O paralelismo relaciona a imagem com Deus não imputar a culpa."],
+      ["34:18 e 51:17", "metafora", "Ter o coração quebrantado", "Estar profundamente abatido ou contrito, conforme o contexto da passagem."],
+      ["35:10", "personificacao", "Todos os meus ossos dirão", "Toda a pessoa participa no louvor pela libertação recebida."],
+      ["37:5", "idiomatismo", "Rolar o caminho sobre o Senhor", "Entregar a Deus a condução da vida. A imagem hebraica aparece habitualmente traduzida por confiar ou entregar."],
+      ["40:6", "idiomatismo", "Abrir ou cavar ouvidos", "Dar ao salmista ouvidos para escutar. O salmo associa essa escuta à disposição para cumprir a vontade de Deus."],
+      ["42:7", "personificacao", "Um abismo chama outro abismo", "A sucessão de águas tumultuosas representa a experiência de aflição."],
+      ["44:22", "comparacao", "Ovelhas destinadas ao matadouro", "Descrever a comunidade como exposta à morte apesar de se manter ligada a Deus."],
+      ["51:7", "metafora", "Lavar e tornar mais branco do que a neve", "Pedir purificação plena da culpa, em linguagem inspirada na lavagem ritual."],
+      ["55:22", "metafora", "Lançar o fardo sobre o Senhor", "Confiar a Deus o peso da ansiedade ou da aflição."],
+      ["56:8", "metafora", "Guardar as lágrimas num odre", "Exprimir que o sofrimento é visto e conservado na memória de Deus."],
+      ["63:7 e 91:4", "metafora", "Refugiar-se à sombra das asas", "Encontrar abrigo e protecção em Deus."],
+      ["69:1–2", "metafora", "As águas chegam à garganta", "Sentir-se ameaçado e prestes a sucumbir perante a aflição."],
+      ["75:4–5,10", "metonimia", "Levantar ou cortar o chifre", "Elevar ou derrubar poder e posição. A advertência censura o poder exercido com arrogância."],
+      ["80:8–11", "metafora", "Transplantar uma videira do Egipto", "Representar Israel como a videira que Deus retirou do Egipto e plantou na terra."],
+      ["90:12", "idiomatismo", "Contar os nossos dias", "Reconhecer a brevidade da vida para agir com sabedoria."],
+      ["98:8", "personificacao", "Os rios batem palmas", "A criação é convocada a participar na celebração do governo divino."],
+      ["103:12", "comparacao", "Afastar as transgressões como o oriente do ocidente", "Exprimir a grandeza do perdão divino pela distância entre dois extremos."],
+      ["106:23", "metafora", "Pôr-se na brecha", "Interpor-se pelo povo, como Moisés fez ao interceder para que o juízo fosse afastado."],
+      ["109:18", "metafora", "Vestir-se de maldição", "Deixar que a maldição caracterize a própria conduta e acabe por envolver a pessoa."],
+      ["110:1", "metafora", "Fazer dos inimigos estrado dos pés", "Submeter definitivamente os adversários."],
+      ["114:4,6", "personificacao", "Os montes saltaram como carneiros", "A paisagem é figurada a mover-se perante a manifestação da presença divina."],
+      ["116:13", "simbolo", "Levantar o cálice da salvação", "Responder ao livramento com um gesto de gratidão e invocação do Senhor."],
+      ["119:18", "metafora", "Abrir os meus olhos", "Pedir compreensão para reconhecer as riquezas da instrução divina."],
+      ["119:105", "metafora", "Lâmpada para os meus pés", "A palavra de Deus orienta o caminho e as decisões."],
+      ["126:5–6", "metafora", "Semear em lágrimas e colher em alegria", "Descrever a passagem do sofrimento e esforço à alegria da restauração."],
+      ["127:4", "comparacao", "Os filhos são como flechas", "Associar os filhos à força e à protecção da família no contexto social do salmo."],
+      ["130:1", "metafora", "Clamar das profundezas", "Orar a partir de uma situação de grande angústia."],
+      ["131:2", "comparacao", "Como criança desmamada junto da mãe", "Descrever uma alma aquietada, sem pretensões inquietas."],
+      ["139:13", "metafora", "Tecer-me no ventre", "Representar a formação da pessoa antes do nascimento como obra cuidadosa de Deus."],
+      ["141:3", "metafora", "Pôr guarda à minha boca", "Pedir ajuda para vigiar e refrear o que se diz."],
+      ["147:3", "metafora", "Atar as feridas dos quebrantados de coração", "Deus restaura e consola as pessoas feridas pelo sofrimento."]
+    ]],
+    ["PRO", "Provérbios", [
+      ["1:7 e 9:10", "formula", "O temor do Senhor é o princípio", "A reverência a Deus é o ponto de partida para o conhecimento e a sabedoria."],
+      ["3:3 e 7:3", "metafora", "Escrever na tábua do coração", "Fixar profundamente na memória e na vontade os ensinamentos recebidos."],
+      ["4:23", "metafora", "Guardar o coração, pois dele saem as fontes da vida", "Vigiar a vida interior porque dela procedem a conduta e as decisões."],
+      ["6:27–28", "proverbio", "Pôr fogo ao peito ou andar sobre brasas", "Introduzir conduta destrutiva na própria vida e sofrer as consequências. O contexto é o adultério."],
+      ["10:26", "comparacao", "Vinagre para os dentes e fumo para os olhos", "Assim é o incómodo causado pelo mensageiro preguiçoso a quem o envia."],
+      ["11:22", "comparacao", "Argola de ouro no focinho de um porco", "Imagem provocadora da incongruência entre beleza e falta de discernimento."],
+      ["15:1", "metafora", "A resposta branda desvia o furor", "Responder com brandura pode travar a escalada da irritação."],
+      ["18:21", "metonimia", "Morte e vida no poder da língua", "As palavras podem causar destruição ou promover vida."],
+      ["22:3", "metafora", "O simples passa adiante e sofre as consequências", "Quem ignora um perigo evidente prossegue desprevenido."],
+      ["25:21–22", "metafora", "Amontoar brasas sobre a cabeça", "A imagem acompanha a ordem de alimentar o inimigo. Pode sugerir que a bondade o confronta com o mal que praticou e o leva a reconsiderar. A interpretação da imagem é discutida."],
+      ["26:11", "comparacao", "O cão volta ao seu vómito", "O insensato repete a insensatez de que já sofreu os resultados."],
+      ["27:17", "proverbio", "Ferro afia ferro", "O contacto entre pessoas pode aprimorar o discernimento e a conduta."],
+      ["30:32", "gesto", "Pôr a mão sobre a boca", "Calar-se depois de falar ou agir com arrogância."]
+    ]],
+    ["ECC", "Eclesiastes", [
+      ["1:2 e 12:8", "metafora", "Sopro dos sopros", "A formulação tradicional vaidade das vaidades exprime o que é fugaz, elusivo ou frustrante, conforme o contexto."],
+      ["1:3,9 e 2:11", "idiomatismo", "Debaixo do sol", "No âmbito da vida e do trabalho humanos neste mundo."],
+      ["1:14 e 2:11", "metafora", "Perseguir o vento", "Tentar obter um resultado duradouro por esforços que se revelam frustrantes."],
+      ["4:12", "proverbio", "O cordão de três dobras custa a romper", "A união dá mais resistência do que o esforço isolado."],
+      ["7:9", "metafora", "A ira repousa no peito dos insensatos", "O ressentimento encontra morada persistente na pessoa insensata."],
+      ["11:1", "proverbio", "Lançar o pão sobre as águas", "Agir sem garantia de retorno imediato. A aplicação exacta ao comércio ou à generosidade é discutida."],
+      ["12:6–7", "metafora", "Romper-se o cordão de prata", "Imagem que integra um conjunto de figuras sobre o fim da vida."]
+    ]],
+    ["SNG", "Cântico dos Cânticos", [
+      ["1:2–3", "comparacao", "O amor é melhor do que o vinho", "Exprime o prazer do amor pela comparação com o vinho e os perfumes."],
+      ["1:15 e 4:1", "metafora", "Olhos de pomba", "Elogio poético aos olhos da pessoa amada."],
+      ["2:15", "metafora", "Raposas pequenas que estragam as vinhas", "Imagem de pequenas ameaças ao que está a florescer. O poema deixa implícita a sua aplicação."],
+      ["4:12", "metafora", "Jardim fechado e fonte selada", "Imagem da intimidade e da exclusividade da amada."],
+      ["5:2", "metonimia", "Eu dormia, mas o meu coração velava", "Descreve a atenção interior da amada enquanto repousava."],
+      ["8:6", "metafora", "Pôr como selo sobre o coração", "Pedir um vínculo firme e bem guardado com a pessoa amada."],
+      ["8:7", "metafora", "Muitas águas não podem apagar o amor", "Representar a resistência do amor a forças que o poderiam destruir."]
+    ]],
+    ["ISA", "Isaías", [
+      ["1:18", "comparacao", "Pecados como escarlate e brancos como a neve", "Contrapor a culpa visível à purificação prometida."],
+      ["5:1–7", "metafora", "A vinha do Senhor", "A vinha representa Israel e Judá. O fruto esperado corresponde à justiça."],
+      ["9:2", "metafora", "Andar em trevas e ver grande luz", "Passar de uma condição de opressão e angústia à experiência do livramento."],
+      ["11:1", "metafora", "Rebento do tronco de Jessé", "Um governante procedente da linhagem de Jessé e David."],
+      ["35:3", "idiomatismo", "Fortalecer mãos frouxas e joelhos vacilantes", "Reanimar quem perdeu força e coragem diante das dificuldades."],
+      ["40:2", "idiomatismo", "Falar ao coração de Jerusalém", "Dirigir à cidade uma mensagem de consolo e segurança."],
+      ["42:3", "metafora", "Cana quebrada e pavio que fumega", "Imagens de pessoas ou situações frágeis tratadas com cuidado pelo Servo."],
+      ["49:16", "metafora", "Gravar-te nas palmas das mãos", "Declarar que Sião permanece diante de Deus e é recordada por Ele."],
+      ["50:7", "idiomatismo", "Fazer o rosto como pedra dura", "Assumir firme resolução perante a oposição."],
+      ["51:17", "metafora", "Beber a taça do furor do Senhor", "Sofrer o juízo divino, figurado por uma bebida que faz cambalear."],
+      ["52:7", "metonimia", "Formosos os pés do mensageiro", "Celebrar a chegada daquele que traz boas notícias de paz e salvação."],
+      ["59:1–2", "idiomatismo", "A mão do Senhor não se encurtou", "A capacidade divina de salvar permanece plena. A passagem identifica a iniquidade como causa da separação."],
+      ["61:3", "metafora", "Vestes de louvor em lugar de espírito abatido", "Figurar a restauração de quem passa do luto ao louvor."]
+    ]],
+    ["JER", "Jeremias", [
+      ["1:9", "idiomatismo", "Pôr as minhas palavras na tua boca", "Confiar ao profeta a mensagem que ele deve transmitir."],
+      ["2:13", "metafora", "Trocar a fonte viva por cisternas rachadas", "Abandonar Deus e procurar segurança em substitutos incapazes de a oferecer."],
+      ["4:4", "metafora", "Tirar o prepúcio do coração", "Abandonar a resistência interior e dedicar-se verdadeiramente ao Senhor."],
+      ["6:10", "idiomatismo", "Ter ouvidos incircuncisos", "Ter uma atitude interior que impede escutar e acolher a advertência."],
+      ["11:4", "metafora", "Tirar da fornalha de ferro", "Libertar Israel da opressão no Egipto."],
+      ["17:5", "metonimia", "Fazer da carne o seu braço", "Depender da força humana e afastar o coração do Senhor."],
+      ["20:9", "metafora", "Fogo encerrado nos ossos", "Sentir a palavra recebida como uma força interior impossível de reter."],
+      ["25:15–16", "metafora", "Beber o cálice da ira", "Experimentar o juízo que atinge as nações."],
+      ["31:29–30", "proverbio", "Os pais comeram uvas verdes e os dentes dos filhos ficaram embotados", "Dito sobre sofrer pelas acções dos antepassados. A passagem sublinha a responsabilidade pessoal."],
+      ["31:32", "metonimia", "Tomar pela mão para tirar do Egipto", "Conduzir pessoalmente o povo na sua libertação."],
+      ["31:33", "metafora", "Escrever a Lei no coração", "Fazer da vontade divina uma orientação interior na nova aliança."]
+    ]],
+    ["LAM", "Lamentações", [
+      ["1:1", "personificacao", "Jerusalém ficou como viúva", "A cidade é retratada como mulher enlutada, abandonada e vulnerável."],
+      ["1:14", "metafora", "O jugo das transgressões", "A culpa e as suas consequências pesam sobre o povo como um jugo sobre o pescoço."],
+      ["2:8", "metafora", "Estender o cordel de medir", "Usar a imagem da medição para descrever a execução deliberada do juízo sobre a cidade."],
+      ["2:18–19", "metafora", "Derramar o coração como água", "Expor inteiramente a aflição diante do Senhor."],
+      ["3:16", "metafora", "Quebrar-me os dentes com cascalho", "Descrever a dureza e a humilhação sofridas."],
+      ["3:27", "metafora", "Levar o jugo na juventude", "Aprender a suportar o peso da disciplina ou da aflição."],
+      ["5:16", "metafora", "Caiu-nos a coroa da cabeça", "Perder a honra, a dignidade e a condição anterior."]
+    ]],
+    ["EZK", "Ezequiel", [
+      ["2:8–3:3", "gesto", "Comer o rolo", "Assimilar a mensagem de Deus antes de a proclamar. O acto ocorre na experiência visionária."],
+      ["3:8–9", "metafora", "Fazer a testa mais dura do que a pederneira", "Dar ao profeta firmeza para enfrentar uma audiência obstinada."],
+      ["9:4", "simbolo", "Pôr uma marca na testa", "Distinguir, na visão, os que lamentam as práticas condenadas em Jerusalém."],
+      ["11:19 e 36:26", "metafora", "Trocar o coração de pedra por um de carne", "Substituir a insensibilidade por uma disposição viva e receptiva."],
+      ["16:8", "gesto", "Estender a aba da veste sobre alguém", "Imagem de protecção e compromisso de aliança na alegoria do casamento com Jerusalém."],
+      ["18:2–4", "proverbio", "Uvas verdes dos pais e dentes dos filhos embotados", "Dito invocado para atribuir aos antepassados a situação presente. Deus afirma a responsabilidade de cada pessoa."],
+      ["22:30", "metafora", "Pôr-se na brecha", "Interpor-se em defesa da terra, como quem protege uma abertura nas muralhas."],
+      ["34:2–10", "metafora", "Pastores que se apascentam a si próprios", "Líderes que exploram o povo e cuidam do seu próprio proveito."],
+      ["37:1–14", "simbolo", "Ossos secos que voltam à vida", "A visão representa a restauração de Israel, que se considerava sem esperança."]
+    ]],
+    ["DAN", "Daniel", [
+      ["2:34–35,44–45", "simbolo", "Pedra cortada sem mãos", "Na explicação do sonho, representa um reino estabelecido por Deus."],
+      ["4:22,26", "metonimia", "O céu governa", "Deus exerce autoridade sobre os reinos humanos e sobre Nabucodonosor."],
+      ["5:25–28", "simbolo", "Contado, pesado e dividido", "A inscrição anuncia que o reinado chegou ao fim, que o rei foi julgado insuficiente e que o reino será dividido."],
+      ["7:17,23", "simbolo", "Animais que representam reis e reinos", "A interpretação da própria visão identifica os animais com poderes que governam a terra."],
+      ["8:20–22", "simbolo", "Chifres do carneiro e do bode", "A interpretação da visão associa os chifres a reis e reinos."],
+      ["12:2", "eufemismo", "Dormir no pó da terra", "Estar morto. Despertar, na mesma passagem, exprime a ressurreição."],
+      ["12:4,9", "simbolo", "Selar o livro", "Conservar a mensagem selada até ao tempo indicado pela visão."]
+    ]],
+    ["HOS", "Oseias", [
+      ["4:12 e 5:4", "metafora", "Espírito de prostituição", "Disposição persistente de infidelidade ao Senhor, expressa em linguagem conjugal."],
+      ["6:4", "comparacao", "O vosso amor é como neblina da manhã", "A fidelidade de Efraim e Judá é passageira."],
+      ["7:8", "metafora", "Bolo que não foi virado", "Imagem de Efraim mal preparado e comprometido pela sua mistura com outros povos."],
+      ["7:11", "comparacao", "Pomba ingénua e sem entendimento", "Retratar a falta de discernimento de Efraim ao procurar apoios contraditórios no Egipto e na Assíria."],
+      ["8:7", "proverbio", "Semear vento e colher tempestade", "Escolhas vãs geram consequências mais destrutivas do que o acto inicial."],
+      ["10:12", "metafora", "Lavrar a terra ainda inculta", "Preparar-se para uma mudança de conduta e buscar o Senhor."],
+      ["11:4", "metafora", "Atrair com laços de amor", "Apresentar a condução divina como vínculo de cuidado e afecto."],
+      ["14:5", "comparacao", "Serei para Israel como orvalho", "A presença de Deus devolve vigor e crescimento ao povo."]
+    ]],
+    ["JOL", "Joel", [
+      ["1:6", "metafora", "Dentes de leão", "Exprimir a força devastadora da invasão que despoja a terra."],
+      ["2:13", "metafora", "Rasgar o coração", "Demonstrar arrependimento sincero e interior. O apelo contrasta com o gesto exterior de rasgar as vestes."],
+      ["2:25", "metonimia", "Restituir os anos devorados pelo gafanhoto", "Compensar as perdas das colheitas nos anos de devastação."],
+      ["2:28–29", "metafora", "Derramar o Espírito sobre toda a carne", "Conceder abundantemente o Espírito a pessoas de diferentes idades, sexos e condições."],
+      ["3:13", "metafora", "Meter a foice e pisar o lagar cheio", "Representar o juízo pelas imagens da colheita madura e do lagar cheio."]
+    ]],
+    ["AMO", "Amós", [
+      ["2:6 e 8:6", "idiomatismo", "Vender o pobre por um par de sandálias", "Explorar o necessitado por uma dívida ou vantagem de valor irrisório."],
+      ["3:12", "comparacao", "Salvar duas pernas ou um pedaço de orelha", "Expressar como seria reduzido o que restaria de Samaria após a calamidade."],
+      ["4:6", "idiomatismo", "Dar limpeza de dentes", "Causar falta de alimento. A expressão é explicada pelo paralelismo com a falta de pão."],
+      ["5:19", "comparacao", "Fugir do leão e encontrar o urso", "Mostrar que escapar de um perigo não assegura livramento do juízo."],
+      ["5:24", "metafora", "Corra o direito como água", "Desejar justiça pública e contínua, como uma corrente que não seca."],
+      ["7:7–8", "simbolo", "Pôr o prumo no meio do povo", "Imagem tradicional de Deus a medir ou avaliar Israel. O sentido exacto do termo hebraico é discutido."],
+      ["8:11", "metafora", "Fome de ouvir as palavras do Senhor", "Privação da palavra divina, expressa pela imagem da fome física."]
+    ]],
+    ["OBA", "Obadias", [
+      ["1:3–4", "metafora", "Pôr o ninho entre as estrelas", "Figurar uma posição aparentemente inalcançável, na qual Edom depositava confiança."],
+      ["1:12", "idiomatismo", "Engrandecer a boca", "Falar com arrogância e vangloriar-se perante a calamidade alheia."],
+      ["1:15", "idiomatismo", "Voltar sobre a própria cabeça", "Receber como consequência o mesmo mal praticado contra outros."],
+      ["1:16", "metafora", "Beber continuamente", "Sofrer o juízo figurado pela bebida imposta às nações."],
+      ["1:18", "metafora", "Jacob como fogo e Esaú como palha", "Exprimir a derrota de Edom por meio da imagem do fogo que consome palha."]
+    ]],
+    ["JON", "Jonas", [
+      ["1:3,10", "idiomatismo", "Fugir de diante da face do Senhor", "Afastar-se da missão que Jonas recebeu e tentar evitar a presença que o comissionou."],
+      ["1:4", "personificacao", "O navio ameaçava despedaçar-se", "O hebraico descreve a embarcação como se pensasse quebrar-se, intensificando o perigo."],
+      ["2:2", "metafora", "Clamar do ventre da morada dos mortos", "Descrever a proximidade da morte e o desespero de onde Jonas clama."],
+      ["2:3", "metafora", "Os teus vagalhões passaram sobre mim", "Retratar o perigo avassalador como ondas atribuídas à acção de Deus."],
+      ["3:8,10", "metafora", "Voltar do mau caminho", "Abandonar a conduta violenta e praticar o arrependimento."]
+    ]],
+    ["MIC", "Miqueias", [
+      ["1:4", "comparacao", "Os montes derretem como cera", "Retratar o efeito da manifestação divina sobre a criação."],
+      ["3:2–3", "metafora", "Arrancar a pele e comer a carne do povo", "Denunciar a exploração brutal do povo pelos seus chefes."],
+      ["4:3", "metafora", "Transformar espadas em relhas de arado", "Converter instrumentos de guerra em ferramentas de trabalho pacífico."],
+      ["4:4", "metafora", "Sentar-se debaixo da videira e da figueira", "Desfrutar segurança, sustento e paz sem medo de invasão."],
+      ["6:8", "metafora", "Andar humildemente com Deus", "Viver diante de Deus com humildade, justiça e fidelidade."],
+      ["7:19", "metafora", "Lançar os pecados nas profundezas do mar", "Retirar a culpa por um acto de perdão divino."]
+    ]],
+    ["NAM", "Naum", [
+      ["1:3", "idiomatismo", "Lento para a ira", "Paciente e demorado em irar-se. A imagem original recorre às narinas."],
+      ["1:3", "metafora", "As nuvens são o pó dos seus pés", "Representar a majestade de Deus quando se manifesta em juízo."],
+      ["1:15", "metonimia", "Os pés do mensageiro sobre os montes", "Anunciar a chegada de quem proclama boas notícias e paz."],
+      ["2:10", "idiomatismo", "Derreter-se o coração e vacilar os joelhos", "Perder a coragem e mostrar fisicamente o terror da derrota."],
+      ["2:11–13", "metafora", "Covil dos leões", "Figurar o poder predador da Assíria e o lugar onde acumulava as suas presas."]
+    ]],
+    ["HAB", "Habacuque", [
+      ["1:4", "personificacao", "A lei fica paralisada", "A norma perde eficácia porque a injustiça impede o seu exercício."],
+      ["1:14–17", "metafora", "Pescar pessoas com anzol e rede", "Representar a conquista de povos e a submissão dos seus habitantes."],
+      ["2:11", "personificacao", "A pedra clama da parede", "O que foi construído por exploração torna-se testemunha contra quem o edificou."],
+      ["2:15–16", "metafora", "Beber o cálice e ficar coberto de vergonha", "O agressor sofrerá a humilhação que impôs a outros."],
+      ["3:19", "comparacao", "Pés como os das cervas", "Receber firmeza e agilidade para atravessar terreno perigoso."]
+    ]],
+    ["ZEP", "Sofonias", [
+      ["1:12", "metafora", "Ficar assentado sobre a própria borra", "Instalar-se na complacência, como vinho que permanece sobre o depósito sem ser remexido."],
+      ["1:18", "metafora", "Fogo do zelo do Senhor", "Descrever a intensidade do juízo de Deus contra a infidelidade."],
+      ["3:9", "metonimia", "Dar lábios puros aos povos", "Purificar a fala e a adoração para que invoquem o Senhor."],
+      ["3:9", "idiomatismo", "Servir de um só ombro", "Servir em unidade, lado a lado."],
+      ["3:17", "metafora", "O Senhor é um guerreiro que salva", "Apresentar Deus como defensor do seu povo."]
+    ]],
+    ["HAG", "Ageu", [
+      ["1:5,7 e 2:15,18", "idiomatismo", "Pôr o coração nos vossos caminhos", "Considerar seriamente a própria conduta e o que dela resultou."],
+      ["1:6", "metafora", "Receber salário num saco furado", "Trabalhar e ganhar sem conseguir conservar o fruto do esforço."],
+      ["1:14", "idiomatismo", "Despertar o espírito", "Mover interiormente os líderes e o povo a reconstruir o templo."],
+      ["2:23", "metafora", "Fazer de ti um anel de selar", "Designar Zorobabel como pessoa escolhida e ligada à autoridade de quem o escolhe."]
+    ]],
+    ["ZEC", "Zacarias", [
+      ["1:3", "metafora", "Voltai para mim e eu voltarei para vós", "Restabelecer a relação de aliança mediante arrependimento e acolhimento divino."],
+      ["2:8", "metafora", "Tocar na menina do olho", "Atingir alguém que Deus guarda com cuidado particular."],
+      ["3:3–5", "simbolo", "Trocar as vestes sujas por vestes festivas", "A visão representa a retirada da culpa e a restauração do sumo sacerdote Josué."],
+      ["4:7", "metafora", "O grande monte torna-se planície", "Obstáculos aparentemente intransponíveis são removidos diante da obra de Zorobabel."],
+      ["7:11–12", "idiomatismo", "Dar o ombro rebelde e fazer o coração como diamante", "Recusar a instrução e endurecer a vontade contra a palavra recebida."],
+      ["8:23", "gesto", "Agarrar a aba da veste", "Representar pessoas das nações que procuram acompanhar quem reconhecem como ligado a Deus."],
+      ["13:7", "metafora", "Ferir o pastor e dispersar as ovelhas", "A perda ou ataque ao líder provoca a dispersão da comunidade."]
+    ]],
+    ["MAL", "Malaquias", [
+      ["1:7,12", "metonimia", "A mesa do Senhor", "O altar e o serviço sacrificial que os sacerdotes tratavam com desprezo."],
+      ["2:15–16", "idiomatismo", "Guardar o vosso espírito", "Vigiar a disposição interior para evitar a deslealdade conjugal."],
+      ["3:2–3", "comparacao", "Fogo do refinador e sabão dos lavandeiros", "Representar a purificação que prepara os servos do templo para oferecerem devidamente."],
+      ["3:10", "metafora", "Abrir as janelas do céu", "Imagem da bênção divina derramada abundantemente."],
+      ["3:16", "metafora", "Livro de memória", "Representar a atenção de Deus para com os que o temem e honram."],
+      ["4:2", "metafora", "Sol da justiça com cura nas suas asas", "Imagem da intervenção salvadora e restauradora para os que temem o nome do Senhor."],
+      ["4:6", "idiomatismo", "Voltar o coração de pais e filhos", "Restabelecer a relação e a lealdade entre gerações."]
+    ]]
+  ],
+  "novo_testamento": [
+    ["MAT", "Mateus", [
+      ["5:13–16", "metafora", "Sal da terra e luz do mundo", "Os discípulos são chamados a exercer uma influência reconhecível e a tornar visíveis as suas boas obras."],
+      ["5:29–30", "hiperbole", "Arrancar o olho ou cortar a mão", "Tratar decididamente aquilo que conduz ao pecado. A força da advertência vem da linguagem extrema."],
+      ["6:2", "hiperbole", "Tocar trombeta diante de si", "Fazer publicidade à própria generosidade para obter reconhecimento."],
+      ["6:3", "hiperbole", "A esquerda não saiba o que faz a direita", "Praticar a generosidade com discrição."],
+      ["6:22–23", "metafora", "O olho é a lâmpada do corpo", "O modo de olhar orienta a pessoa inteira. A relação com a generosidade é sugerida pelo contexto e discutida entre intérpretes."],
+      ["7:3–5", "hiperbole", "Ver o argueiro do outro e ignorar a trave no próprio olho", "Censurar o erro menor do outro enquanto se ignora um erro maior em si próprio."],
+      ["7:6", "proverbio", "Lançar pérolas aos porcos", "Entregar algo precioso onde será desprezado, sem discernimento da situação."],
+      ["8:11", "merismo", "Vir do oriente e do ocidente", "Vir de todas as direcções para participar no banquete do reino."],
+      ["16:19", "metafora", "Dar as chaves e ligar ou desligar", "Imagem de autoridade no âmbito do reino. A aplicação de ligar e desligar deve ser lida com Mateus 18:18."],
+      ["19:24", "hiperbole", "Passar um camelo pelo fundo de uma agulha", "Exprimir a extrema dificuldade de entrar no reino confiando nas riquezas. O contexto aponta para a possibilidade aberta por Deus."],
+      ["23:24", "hiperbole", "Coar um mosquito e engolir um camelo", "Ser escrupuloso nos pormenores e ignorar as exigências maiores da justiça, da misericórdia e da fidelidade."],
+      ["26:39", "metafora", "Passar de mim este cálice", "Ser poupado ao sofrimento que se aproxima. Jesus submete o pedido à vontade do Pai."]
+    ]],
+    ["MRK", "Marcos", [
+      ["2:22", "metafora", "Pôr vinho novo em odres velhos", "Representar a inadequação de formas antigas para conter a novidade de que Jesus fala."],
+      ["3:23–27", "metafora", "Amarrar o homem forte", "Vencer quem domina a casa antes de lhe retirar os bens. Jesus aplica a imagem à sua vitória sobre Satanás."],
+      ["4:24", "proverbio", "Com a medida com que medirdes sereis medidos", "Aquilo que se recebe está ligado à medida de atenção ou resposta dada no contexto da escuta."],
+      ["8:15", "metafora", "Fermento dos fariseus e de Herodes", "Influência susceptível de se propagar e contra a qual Jesus alerta."],
+      ["8:34", "metafora", "Tomar a sua cruz", "Seguir Jesus aceitando o custo do discipulado, até à própria vida."],
+      ["9:42", "hiperbole", "Ter uma pedra de moinho ao pescoço", "Advertência severa sobre a gravidade de levar um dos pequenos a tropeçar."],
+      ["10:38–39", "metafora", "Beber o cálice e receber o baptismo", "Partilhar o sofrimento pelo qual Jesus está prestes a passar."]
+    ]],
+    ["LUK", "Lucas", [
+      ["1:69", "metonimia", "Levantar um chifre de salvação", "Suscitar um salvador poderoso da casa de David."],
+      ["6:38", "metafora", "Derramar no regaço uma medida cheia", "Figurar uma retribuição generosa pela imagem da roupa dobrada para receber o que se mede."],
+      ["7:33–34", "idiomatismo", "Vem comendo e bebendo", "Participar da vida social e das refeições, no contraste entre o modo de vida de Jesus e o de João Baptista."],
+      ["9:5 e 10:10–11", "gesto", "Sacudir o pó dos pés", "Dar testemunho público perante a comunidade que rejeita a mensagem."],
+      ["9:51", "idiomatismo", "Fixar o rosto para Jerusalém", "Decidir firmemente dirigir-se a Jerusalém."],
+      ["9:62", "proverbio", "Pôr a mão no arado e olhar para trás", "Começar o compromisso do discipulado e continuar dividido entre ele e o que ficou para trás."],
+      ["12:35", "idiomatismo", "Cingir a cintura", "Estar pronto para agir, como quem prende a veste comprida para trabalhar."],
+      ["15:20", "gesto", "Lançar-se ao pescoço do filho", "Abraçar afectuosamente o filho que regressa."],
+      ["16:22", "metafora", "Seio de Abraão", "Na narrativa, representa a posição de acolhimento e honra junto de Abraão."],
+      ["24:32", "metafora", "Arder o coração", "Experimentar forte comoção e reconhecimento interior ao ouvir a exposição das Escrituras."]
+    ]],
+    ["JHN", "João", [
+      ["1:29", "metafora", "Cordeiro de Deus", "Título que associa Jesus à imagem sacrificial e à remoção do pecado do mundo."],
+      ["1:51", "metafora", "Ver o céu aberto", "Imagem de acesso entre céu e terra, ligada ao Filho do Homem e evocativa da experiência de Jacob."],
+      ["3:3–7", "metafora", "Nascer de novo ou do alto", "Receber nova vida por acção do Espírito. O termo grego permite os dois sentidos, que entram no diálogo."],
+      ["4:10–14", "metafora", "Água viva", "A dádiva de Jesus que satisfaz interiormente e conduz à vida eterna."],
+      ["6:35", "metafora", "Pão da vida", "Jesus apresenta-se como fonte de sustento e de vida para quem crê."],
+      ["8:51–52", "idiomatismo", "Ver ou provar a morte", "Experimentar a morte. O diálogo liga a promessa de Jesus à vida de quem guarda a sua palavra."],
+      ["9:39–41", "metafora", "Ver e ser cego", "A oposição representa receber a revelação ou permanecer fechado a ela."],
+      ["10:7–11", "metafora", "Eu sou a porta e o bom pastor", "Jesus oferece acesso, segurança e cuidado abnegado às suas ovelhas."],
+      ["11:11–14", "eufemismo", "Lázaro adormeceu", "Jesus refere-se à morte de Lázaro e explica-o directamente aos discípulos."],
+      ["12:24", "comparacao", "O grão de trigo morre e dá fruto", "A morte de Jesus é figurada como condição para um resultado fecundo."],
+      ["15:1–5", "metafora", "Videira e ramos", "A união com Jesus é condição para a vida e a fecundidade dos discípulos."]
+    ]],
+    ["ACT", "Actos dos Apóstolos", [
+      ["1:9–11", "simbolo", "Uma nuvem recebeu-o", "Na ascensão, a nuvem assinala a passagem de Jesus para fora da vista dos discípulos."],
+      ["2:2–4", "comparacao", "Som como vento e línguas como de fogo", "Imagens auditiva e visual que acompanham a vinda do Espírito no Pentecostes."],
+      ["2:37", "idiomatismo", "Ficar ferido no coração", "Ser profundamente tocado pela mensagem e perguntar como responder."],
+      ["4:32", "idiomatismo", "Um só coração e uma só alma", "Unidade interior e prática entre os crentes."],
+      ["5:3", "idiomatismo", "Encher o coração", "Dominar ou influenciar a disposição interior que leva Ananias a mentir."],
+      ["7:51", "idiomatismo", "Cerviz dura e ouvidos incircuncisos", "Obstinação e recusa persistente em escutar o Espírito."],
+      ["9:18", "comparacao", "Cair algo como escamas dos olhos", "Descrever a recuperação da vista de Saulo por meio de uma comparação."],
+      ["13:51", "gesto", "Sacudir o pó dos pés", "Marcar publicamente a ruptura perante a rejeição da mensagem."],
+      ["16:14", "metafora", "O Senhor abriu o coração de Lídia", "Deus tornou Lídia receptiva à mensagem que Paulo proclamava."],
+      ["20:26", "idiomatismo", "Estar limpo do sangue de todos", "Declarar-se livre da responsabilidade por ter omitido a advertência ou a mensagem devida."],
+      ["26:14", "proverbio", "Dar coices contra os aguilhões", "Resistir em vão a uma força que orienta, ferindo-se com a própria resistência."]
+    ]],
+    ["ROM", "Romanos", [
+      ["2:29", "metafora", "Circuncisão do coração", "Transformação interior pelo Espírito, ligada à verdadeira pertença a Deus."],
+      ["6:4", "metafora", "Andar em novidade de vida", "Viver de maneira renovada em consequência da união com Cristo."],
+      ["6:23", "metafora", "O salário do pecado é a morte", "A morte é apresentada como a paga do pecado."],
+      ["8:5–8", "idiomatismo", "Inclinar-se para a carne ou para o Espírito", "Orientar a mente e a vida segundo desejos contrários a Deus ou segundo a acção do Espírito."],
+      ["11:17–24", "metafora", "Enxertar ramos na oliveira", "Figurar a integração dos gentios e adverti-los contra a arrogância perante os ramos naturais."],
+      ["12:2", "metafora", "Transformar-se pela renovação da mente", "Mudar o modo de pensar e de discernir a vontade de Deus."],
+      ["12:20", "metafora", "Amontoar brasas sobre a cabeça", "Retoma Provérbios 25:21–22 ao pedir benevolência para com o inimigo. A passagem culmina em vencer o mal com o bem."],
+      ["13:14", "metafora", "Revestir-se do Senhor Jesus Cristo", "Assumir um modo de viver orientado por Cristo."],
+      ["16:4", "idiomatismo", "Arriscar o próprio pescoço", "Expor a própria vida ao perigo em favor de Paulo."]
+    ]],
+    ["1CO", "1 Coríntios", [
+      ["3:6–9", "metafora", "Plantar e regar", "Os ministros desempenham funções distintas e Deus dá o crescimento da comunidade."],
+      ["3:10–15", "metafora", "Construir sobre o fundamento", "Edificar a comunidade sobre Cristo. Os materiais figuram a qualidade da obra."],
+      ["5:6–8", "metafora", "Um pouco de fermento leveda toda a massa", "Uma prática tolerada pode influenciar a comunidade inteira. Paulo aplica a imagem à remoção do mal."],
+      ["6:19", "metafora", "O corpo é templo do Espírito", "O corpo pertence a Deus e é chamado a honrá-lo na conduta."],
+      ["9:24–27", "metafora", "Correr para alcançar a coroa", "Exercer disciplina e perseverança para alcançar o objectivo espiritual."],
+      ["12:12–27", "metafora", "Um corpo com muitos membros", "A comunidade tem funções diversas, interdependentes e dignas de cuidado."],
+      ["13:1", "metafora", "Bronze que soa ou címbalo que retine", "A fala impressionante fica vazia quando lhe falta amor."],
+      ["15:51–52", "eufemismo", "Nem todos dormiremos", "Nem todos morrerão antes da transformação final anunciada por Paulo."],
+      ["15:55–57", "metafora", "O aguilhão da morte", "O pecado é apresentado como o aguilhão pelo qual a morte fere. A vitória é atribuída a Deus por Cristo."]
+    ]],
+    ["2CO", "2 Coríntios", [
+      ["2:14–16", "metafora", "O aroma de Cristo", "A missão torna perceptível o conhecimento de Cristo e recebe respostas de vida ou morte."],
+      ["3:15–16", "metafora", "O véu sobre o coração", "Imagem do impedimento à compreensão na leitura de Moisés, removido quando a pessoa se volta para o Senhor."],
+      ["4:7", "metafora", "Tesouro em vasos de barro", "A mensagem preciosa é confiada a mensageiros frágeis, evidenciando o poder de Deus."],
+      ["5:1–4", "metafora", "A tenda terrestre", "A existência corporal presente é comparada a uma habitação provisória."],
+      ["6:11–13", "idiomatismo", "Abrir ou alargar o coração", "Acolher o outro com afecto e dar espaço à relação."],
+      ["6:14", "metafora", "Prender-se a um jugo desigual", "Associar-se de modo vinculativo com quem segue uma orientação incompatível no contexto da advertência."],
+      ["9:6", "proverbio", "Semear pouco e colher pouco", "A medida da generosidade é expressa pela relação entre sementeira e colheita."],
+      ["12:7", "metafora", "Espinho na carne", "Aflição persistente que humilhava Paulo. O texto deixa indeterminada a sua natureza exacta."]
+    ]],
+    ["GAL", "Gálatas", [
+      ["2:20", "metafora", "Estar crucificado com Cristo", "A vida anterior perde o seu domínio e a vida presente passa a ser vivida pela fé."],
+      ["3:27", "metafora", "Revestir-se de Cristo", "Assumir a identidade ligada a Cristo, no contexto do baptismo."],
+      ["4:19", "metafora", "Sofrer dores de parto até Cristo ser formado", "Expressar o empenho doloroso de Paulo na maturidade espiritual dos crentes."],
+      ["5:1", "metafora", "Voltar ao jugo da escravidão", "Submeter-se de novo à condição de servidão da qual Cristo libertou os crentes."],
+      ["5:9", "proverbio", "Um pouco de fermento leveda toda a massa", "Uma influência limitada pode propagar-se pela comunidade."],
+      ["5:16", "metafora", "Andar pelo Espírito", "Conduzir a vida sob a orientação do Espírito."],
+      ["5:22–23", "metafora", "Fruto do Espírito", "Resultado visível da acção do Espírito no carácter e nas relações."],
+      ["6:7–8", "proverbio", "Colher o que se semeia", "As escolhas de conduta produzem consequências correspondentes."]
+    ]],
+    ["EPH", "Efésios", [
+      ["1:18", "metafora", "Iluminar os olhos do coração", "Dar entendimento interior acerca da esperança e da acção de Deus."],
+      ["2:14", "metafora", "Derrubar a parede de separação", "Eliminar em Cristo a hostilidade que separava judeus e gentios."],
+      ["2:19–22", "metafora", "Edifício e pedra angular", "A comunidade está unida e edificada sobre Cristo como habitação de Deus."],
+      ["3:17", "metafora", "Estar enraizado e alicerçado no amor", "Ter o amor como fundamento firme da vida comunitária e pessoal."],
+      ["4:14", "metafora", "Ser levado por todo o vento de doutrina", "Oscilar ao sabor de ensinos diferentes por falta de maturidade."],
+      ["4:22–24", "metafora", "Despirse do velho ser humano e revestir-se do novo", "Abandonar padrões anteriores e assumir a conduta renovada em Cristo."],
+      ["5:8", "metafora", "Andar como filhos da luz", "Viver de modo coerente com a nova condição no Senhor."],
+      ["6:11–17", "metafora", "Revestir-se da armadura de Deus", "Usar os recursos espirituais que permitem resistir ao mal."]
+    ]],
+    ["PHP", "Filipenses", [
+      ["1:5", "idiomatismo", "Desde o primeiro dia até agora", "Sublinhar a continuidade da participação dos filipenses no evangelho."],
+      ["2:15", "comparacao", "Brilhar como luminares no mundo", "Tornar visível uma conduta fiel no meio de uma geração descrita como corrompida."],
+      ["2:17", "metafora", "Ser derramado como libação", "Entregar a própria vida como oferta, ao serviço da fé da comunidade."],
+      ["3:7–8", "metafora", "Contar como perda o que era lucro", "Reavaliar os privilégios anteriores perante o valor de conhecer Cristo."],
+      ["3:12–14", "metafora", "Prosseguir para o alvo", "Perseverar em direcção ao chamamento de Deus, como um atleta numa corrida."],
+      ["4:1", "metafora", "Minha alegria e coroa", "Designar os crentes como motivo de alegria e honra para Paulo."]
+    ]],
+    ["COL", "Colossenses", [
+      ["1:13", "metafora", "Tirar do poder das trevas", "Libertar de um domínio hostil e transferir para o reino do Filho."],
+      ["1:18", "metafora", "Cristo é a cabeça do corpo", "Cristo ocupa a posição de primazia e direcção em relação à igreja."],
+      ["2:6–7", "metafora", "Andar, enraizar-se e edificar-se em Cristo", "Manter uma vida coerente com Cristo, firme e em crescimento."],
+      ["2:14", "metafora", "Cravar na cruz o escrito de dívida", "Figurar a remoção do documento ou registo que acusava os devedores."],
+      ["3:5", "metafora", "Fazer morrer os membros terrenos", "Abandonar as práticas pecaminosas que o versículo passa a enumerar."],
+      ["3:12–14", "metafora", "Revestir-se de compaixão e amor", "Adoptar essas virtudes como traço reconhecível da própria conduta."],
+      ["4:6", "metafora", "Palavra temperada com sal", "Falar com graça e discernimento, de modo ajustado a cada pessoa."]
+    ]],
+    ["1TH", "1 Tessalonicenses", [
+      ["1:9", "metafora", "Voltar dos ídolos para Deus", "Mudar de lealdade religiosa para servir o Deus vivo."],
+      ["2:7,11", "comparacao", "Como mãe que cuida e como pai que exorta", "Descrever o cuidado terno e a instrução pessoal dos missionários."],
+      ["2:19", "metafora", "Coroa de alegria ou de glória", "A comunidade fiel é motivo de honra e alegria na vinda de Cristo."],
+      ["4:13–16", "eufemismo", "Os que dormem", "Os crentes que morreram, no contexto da promessa de ressurreição."],
+      ["5:2", "comparacao", "O dia do Senhor como ladrão de noite", "A chegada do dia do Senhor será inesperada."],
+      ["5:5", "idiomatismo", "Filhos da luz e filhos do dia", "Pessoas cuja pertença à luz se deve manifestar em vigilância e sobriedade."],
+      ["5:8", "metafora", "Couraça da fé e capacete da esperança", "A fé, o amor e a esperança protegem o crente chamado à sobriedade."],
+      ["5:19", "metafora", "Não apagar o Espírito", "Não sufocar a acção do Espírito. O contexto imediato menciona as profecias."]
+    ]],
+    ["2TH", "2 Tessalonicenses", [
+      ["2:2", "metafora", "Ser abalado no entendimento", "Perder a firmeza de juízo perante mensagens perturbadoras acerca do dia do Senhor."],
+      ["2:8", "metonimia", "O sopro da boca do Senhor", "A força do Senhor que elimina o iníquo quando se manifesta."],
+      ["2:15", "metafora", "Ficar firme e conservar as tradições", "Permanecer constante no ensino recebido dos apóstolos."],
+      ["3:1", "personificacao", "Que a palavra do Senhor corra", "Que a mensagem se difunda depressa e seja acolhida com honra."],
+      ["3:5", "metafora", "Dirigir os corações", "Orientar interiormente a comunidade para o amor de Deus e a perseverança de Cristo."],
+      ["3:6,11", "idiomatismo", "Andar desordenadamente", "Viver de forma indisciplinada. O contexto menciona quem se intromete na vida alheia sem trabalhar."]
+    ]],
+    ["1TI", "1 Timóteo", [
+      ["1:18–19", "metafora", "Combater o bom combate e naufragar na fé", "Perseverar na fé e na boa consciência. Abandoná-las pode arruinar a vida espiritual."],
+      ["3:15", "metafora", "Coluna e sustentáculo da verdade", "A igreja tem a responsabilidade de sustentar e dar visibilidade à verdade."],
+      ["4:2", "metafora", "Consciência cauterizada", "Retrato de uma consciência gravemente marcada, frequentemente entendido como insensibilidade moral."],
+      ["5:18", "proverbio", "Não amordaçar o boi que debulha", "Quem trabalha tem direito a participar dos frutos do seu trabalho. Paulo aplica o princípio ao sustento dos que servem."],
+      ["5:22", "gesto", "Não impor precipitadamente as mãos", "Ser prudente antes de confirmar publicamente alguém. O contexto trata dos responsáveis da comunidade."],
+      ["6:10", "metafora", "O amor ao dinheiro é raiz de males", "A avareza alimenta muitos males e pode afastar da fé."],
+      ["6:12", "metafora", "Combater o bom combate da fé", "Perseverar activamente na fidelidade e apropriar-se da vida eterna."]
+    ]],
+    ["2TI", "2 Timóteo", [
+      ["1:6", "metafora", "Reavivar a chama do dom de Deus", "Voltar a exercer com vigor o dom recebido."],
+      ["2:3–6", "comparacao", "Soldado, atleta e lavrador", "Ilustrar dedicação, disciplina e trabalho paciente no serviço cristão."],
+      ["2:17", "comparacao", "A palavra deles alastra como gangrena", "O ensino nocivo espalha-se e causa dano à comunidade."],
+      ["2:20–21", "metafora", "Vaso para honra", "Pessoa purificada e preparada para serviço útil ao Senhor."],
+      ["4:3", "idiomatismo", "Ter comichão nos ouvidos", "Procurar activamente mestres que digam o que se deseja ouvir."],
+      ["4:6", "metafora", "Ser derramado como libação", "Paulo descreve a proximidade da morte como a entrega final da sua vida."],
+      ["4:7–8", "metafora", "Acabar a corrida e receber a coroa", "Completar a missão com fidelidade e aguardar a recompensa do justo Juiz."]
+    ]],
+    ["TIT", "Tito", [
+      ["1:11", "idiomatismo", "Tapar a boca", "Fazer cessar o ensino enganador que desordena famílias inteiras."],
+      ["1:13", "metafora", "Ser são na fé", "Ter uma fé íntegra e saudável, no contexto da correcção pastoral."],
+      ["2:10", "metafora", "Adornar a doutrina de Deus", "Tornar visível o valor do ensino pela conduta fiel."],
+      ["2:14", "metafora", "Resgatar de toda a iniquidade", "Libertar da condição de sujeição ao pecado e formar um povo zeloso de boas obras."],
+      ["3:5–6", "metafora", "Lavagem do novo nascimento e Espírito derramado", "Figurar a purificação e renovação concedidas por Deus mediante o Espírito."]
+    ]],
+    ["PHM", "Filémon", [
+      ["1:7,20", "idiomatismo", "Reanimar as entranhas", "Dar alívio e encorajamento ao íntimo da pessoa. Muitas traduções usam coração."],
+      ["1:10", "metafora", "Meu filho que gerei nas prisões", "Paulo chama Onésimo filho espiritual, no contexto da sua prisão."],
+      ["1:11", "idiomatismo", "Antes inútil, agora útil", "Jogo verbal com o nome de Onésimo, associado ao sentido de útil."],
+      ["1:12", "metonimia", "Enviá-lo é enviar o meu próprio coração", "Exprimir o afecto profundo de Paulo por Onésimo."],
+      ["1:18–19", "metafora", "Lança-o na minha conta", "Paulo assume pessoalmente a compensação por eventual dano ou dívida de Onésimo."]
+    ]],
+    ["HEB", "Hebreus", [
+      ["2:9", "idiomatismo", "Provar a morte", "Experimentar plenamente a morte. O texto diz que Jesus o fez por todos."],
+      ["3:8,15 e 4:7", "metafora", "Endurecer o coração", "Tornar-se resistente à voz de Deus, como na advertência retomada do Salmo 95."],
+      ["4:12", "comparacao", "Mais cortante do que espada de dois gumes", "A palavra de Deus penetra profundamente e discerne pensamentos e intenções."],
+      ["6:19–20", "metafora", "Âncora da alma", "A esperança é firme porque está ligada à entrada de Jesus na presença de Deus."],
+      ["10:22", "metafora", "Coração aspergido e corpo lavado", "Figurar a purificação da consciência e a preparação para se aproximar de Deus."],
+      ["10:31", "idiomatismo", "Cair nas mãos do Deus vivo", "Ficar sujeito ao seu juízo, no contexto da advertência contra a rejeição deliberada."],
+      ["12:1–2", "metafora", "Correr com perseverança a corrida", "Prosseguir na fé, libertando-se de impedimentos e fixando a atenção em Jesus."],
+      ["12:12–13", "idiomatismo", "Fortalecer as mãos caídas e os joelhos vacilantes", "Recuperar firmeza e fortalecer quem está debilitado."],
+      ["12:15", "metafora", "Raiz de amargura", "Mal que nasce no meio da comunidade, se espalha e contamina muitos."],
+      ["13:15", "metafora", "Sacrifício de louvor, fruto dos lábios", "Oferecer louvor a Deus pela confissão e gratidão expressas em palavras."]
+    ]],
+    ["JAS", "Tiago", [
+      ["1:6", "comparacao", "Como onda do mar levada pelo vento", "Descrever a instabilidade de quem pede com uma disposição dividida."],
+      ["1:8 e 4:8", "idiomatismo", "Ter ânimo dobre", "Ter a lealdade ou a disposição interior dividida."],
+      ["1:26", "metafora", "Refrear a língua", "Controlar o que se diz."],
+      ["3:3–6", "metafora", "Freio, leme e fogo", "Imagens do efeito desproporcionado da fala, capaz de dirigir ou incendiar a vida comum."],
+      ["4:8", "metonimia", "Lavar as mãos e purificar o coração", "Corrigir tanto a conduta exterior como as intenções interiores."],
+      ["4:14", "comparacao", "A vida é como vapor", "A existência humana é breve e não está sob o controlo de quem planeia."],
+      ["5:20", "metafora", "Cobrir multidão de pecados", "Associar o resgate de quem se desviou ao perdão de muitos pecados."]
+    ]],
+    ["1PE", "1 Pedro", [
+      ["1:13", "idiomatismo", "Cingir os lombos do entendimento", "Preparar e disciplinar a mente para agir, como quem prende a túnica antes de se mover."],
+      ["2:2", "comparacao", "Desejar leite como crianças recém-nascidas", "Desejar o alimento espiritual que promove crescimento."],
+      ["2:4–5", "metafora", "Pedras vivas de uma casa espiritual", "Cristo e os crentes são figurados como elementos vivos na edificação da comunidade espiritual."],
+      ["2:9", "metafora", "Chamados das trevas para a luz", "Passar da condição anterior para a vida que glorifica a acção salvadora de Deus."],
+      ["4:8", "metafora", "O amor cobre multidão de pecados", "O amor favorece o perdão e impede que as ofensas se multipliquem em conflito."],
+      ["5:1–4", "metafora", "Apascentar o rebanho de Deus", "Cuidar da comunidade com solicitude em vez de domínio ou interesse próprio."],
+      ["5:7", "metafora", "Lançar sobre Deus a ansiedade", "Entregar-lhe as preocupações na confiança de que Ele cuida dos crentes."],
+      ["5:8", "comparacao", "Como leão a rugir", "Retratar o adversário como predador que procura uma oportunidade de destruir."]
+    ]],
+    ["2PE", "2 Pedro", [
+      ["1:13–14", "metafora", "Deixar o meu tabernáculo", "Morrer, deixando a condição corporal presente figurada como tenda."],
+      ["1:19", "metafora", "Lâmpada que brilha num lugar escuro", "A palavra profética oferece orientação enquanto se aguarda o pleno esclarecimento."],
+      ["2:14", "metafora", "Coração exercitado na avareza", "Ter desenvolvido e praticado a cobiça como um hábito."],
+      ["2:17", "metafora", "Fontes sem água", "Retratar falsos mestres como fontes incapazes de fornecer o que prometem."],
+      ["2:22", "proverbio", "Voltar ao vómito ou à lama", "Regressar deliberadamente a padrões de vida abandonados."],
+      ["3:8", "comparacao", "Um dia como mil anos", "A passagem relativiza a percepção humana do tempo diante de Deus. A comparação funciona nos dois sentidos."],
+      ["3:10", "comparacao", "O dia do Senhor virá como ladrão", "O dia chegará de modo inesperado."],
+      ["3:16", "metafora", "Torcer as Escrituras", "Distorcer o seu sentido, com consequências graves para quem o faz."]
+    ]],
+    ["1JN", "1 João", [
+      ["1:6–7", "metafora", "Andar nas trevas ou na luz", "Viver de modo contrário à verdade de Deus ou coerente com ela."],
+      ["2:16", "metonimia", "Desejos dos olhos", "Cobiça suscitada por aquilo que se vê."],
+      ["2:27", "metafora", "A unção permanece em vós", "Imagem da capacitação recebida de Deus para permanecer no verdadeiro ensino."],
+      ["3:9", "metafora", "A semente de Deus permanece nele", "A vida recebida de Deus continua activa na pessoa que nasceu dele."],
+      ["3:14", "metafora", "Passar da morte para a vida", "Mudança de condição evidenciada no amor aos irmãos."],
+      ["3:17", "idiomatismo", "Fechar as entranhas ao irmão", "Recusar compaixão e auxílio perante uma necessidade que se reconhece."],
+      ["4:1", "metonimia", "Provar os espíritos", "Discernir a origem e a autenticidade das mensagens apresentadas pelos que se dizem profetas."]
+    ]],
+    ["2JN", "2 João", [
+      ["1:4,6", "metafora", "Andar na verdade e no mandamento", "Fazer da verdade e do mandamento do amor a orientação da conduta."],
+      ["1:9", "metafora", "Ir adiante e não permanecer no ensino", "Ultrapassar ou abandonar os limites do ensino de Cristo. Algumas tradições textuais usam a ideia de transgredir."],
+      ["1:10–11", "gesto", "Receber em casa e saudar", "No contexto dos mestres itinerantes mencionados, acolher e apoiar quem propaga um ensino rejeitado na carta."],
+      ["1:12", "idiomatismo", "Falar boca a boca", "Conversar pessoalmente, face a face."]
+    ]],
+    ["3JN", "3 João", [
+      ["1:3–4", "metafora", "Andar na verdade", "Viver de forma coerente com a verdade professada."],
+      ["1:8", "metonimia", "Ser cooperador da verdade", "Participar na obra da mensagem verdadeira apoiando os que a levam a outros."],
+      ["1:9", "idiomatismo", "Gostar de ser o primeiro", "Procurar preeminência sobre os outros na comunidade, como Diótrefes."],
+      ["1:11", "metafora", "Ver a Deus", "Conhecer Deus de modo efectivo, condição que a carta relaciona com a prática do bem."],
+      ["1:14", "idiomatismo", "Falar boca a boca", "Conversar pessoalmente. Algumas edições numeram separadamente a saudação final."]
+    ]],
+    ["JUD", "Judas", [
+      ["1:3", "metafora", "Lutar pela fé", "Defender activamente a fé confiada à comunidade."],
+      ["1:11", "metafora", "Seguir o caminho de Caim", "Imitar um padrão de conduta condenado, associado na carta a outros exemplos de desvio."],
+      ["1:12", "metafora", "Nuvens sem água e árvores sem fruto", "Retratar pessoas que aparentam prometer benefício, mas que deixam a comunidade sem sustento."],
+      ["1:13", "metafora", "Ondas bravias e estrelas errantes", "Retratar a conduta vergonhosa e sem rumo dos perturbadores da comunidade."],
+      ["1:20", "metafora", "Edificar-se sobre a santíssima fé", "Fortalecer a vida espiritual comum sobre a fé recebida."],
+      ["1:23", "metafora", "Arrancar do fogo", "Resgatar com urgência quem se encontra em perigo espiritual."],
+      ["1:23", "metafora", "A roupa manchada pela carne", "Imagem de contaminação moral que acompanha a advertência para exercer misericórdia com cautela."]
+    ]],
+    ["REV", "Apocalipse", [
+      ["1:8 e 22:13", "merismo", "Alfa e Ómega", "A primeira e a última letras do alfabeto grego exprimem a totalidade entre princípio e fim."],
+      ["1:18", "metafora", "Ter as chaves da morte e da morada dos mortos", "Ter autoridade sobre a morte e o domínio dos mortos."],
+      ["1:20", "simbolo", "Estrelas e candeeiros", "A visão identifica as estrelas com os anjos das igrejas e os candeeiros com as próprias igrejas."],
+      ["2:5", "simbolo", "Remover o candeeiro", "Advertir a comunidade da perda do lugar que o candeeiro representa, caso persista sem arrependimento."],
+      ["2:10", "metafora", "Coroa da vida", "A vida concedida como recompensa da fidelidade até à morte."],
+      ["3:5", "simbolo", "Vestes brancas e livro da vida", "Imagens do reconhecimento e da pertença dos vencedores perante Deus."],
+      ["3:15–16", "metafora", "Ser morno e ser vomitado", "O estado da comunidade de Laodiceia é figurado pela temperatura da bebida e pela reacção de rejeição."],
+      ["3:20", "metafora", "Estar à porta e bater", "Cristo pede acolhimento e promete comunhão a quem lhe abre."],
+      ["5:5–6", "simbolo", "Leão de Judá e Cordeiro que foi morto", "As duas imagens identificam aquele que venceu. A visão apresenta-o como Cordeiro sacrificado."],
+      ["7:14", "simbolo", "Lavar as vestes no sangue do Cordeiro", "Imagem paradoxal da purificação dos que vêm da grande tribulação, fundamentada na morte de Cristo."],
+      ["12:9", "simbolo", "Dragão e serpente antiga", "A própria visão identifica essas figuras com o Diabo e Satanás."],
+      ["13:16–17", "simbolo", "Marca na mão direita ou na testa", "Na visão, sinal exigido pelo poder da besta e ligado à participação económica. A relação com a adoração é explícita em 14:9."],
+      ["14:7", "idiomatismo", "Temer a Deus e dar-lhe glória", "Reconhecer com reverência a autoridade divina e honrá-lo diante do anúncio do juízo."],
+      ["14:10", "metafora", "Beber do vinho da ira de Deus", "Sofrer o juízo divino, em continuidade com a imagem profética da taça."],
+      ["14:14–20", "simbolo", "Ceifa e lagar", "Imagens visionárias da colheita e do lagar aplicadas ao desfecho do juízo."],
+      ["20:14 e 21:8", "simbolo", "Segunda morte", "A visão identifica-a com o lago de fogo e com o juízo final."],
+      ["21:4", "metafora", "Enxugar toda a lágrima", "Figurar o fim do luto, do sofrimento e da morte na nova criação."],
+      ["22:1–2", "simbolo", "Rio da água da vida e árvore da vida", "Imagens da vida oferecida por Deus e da restauração na cidade santa."]
+    ]]
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "name": "quickverse",
+  "version": "1.1.0",
+  "description": "QuickVerse - aplicativo moderno para estudo bíblico rápido com leitor integrado",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dev": "electron . --dev",
+    "build": "electron-builder --publish never",
+    "build:win": "electron-builder --win --publish never",
+    "build:mac": "electron-builder --mac --publish never",
+    "build:linux": "electron-builder --linux --publish never",
+    "postinstall": "node scripts/ensure-sqlite3-binding.js",
+    "commentary": "node scripts/build-commentary.js \"COMENTÁRIO/EDIÇÃO REVISADA\" \"COMENTÁRIO/EDIÇÃO CONSOLIDADA\"",
+    "update:content": "node scripts/make-update.js"
+  },
+  "homepage": "https://github.com/arqomes/quickverse",
+  "author": "Seu Nome",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "auto-launch": "^5.0.5",
+    "electron-updater": "^6.3.9",
+    "pdfjs-dist": "4.10.38",
+    "sherpa-onnx-node": "1.13.8",
+    "sqlite3": "^5.1.7"
+  },
+  "build": {
+    "appId": "com.quickverse.bible",
+    "productName": "QuickVerse",
+    "npmRebuild": false,
+    "asarUnpack": [
+      "**/node_modules/sqlite3/**",
+      "**/node_modules/sherpa-onnx-*/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "database",
+        "to": "bibles",
+        "filter": [
+          "*.sqlite"
+        ]
+      },
+      {
+        "from": "build/quickword-app.ico",
+        "to": "quickword-app.ico"
+      },
+      {
+        "from": "build/quickverse-app.ico",
+        "to": "quickverse-app.ico"
+      },
+      {
+        "from": "tts",
+        "to": "tts"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/quickverse-app.ico"
+    },
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "icon": "build/icons",
+      "category": "Education",
+      "executableName": "quickverse",
+      "maintainer": "QuickVerse"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh",
+      "artifactName": "QuickVerse-Setup-${version}.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "arqomes",
+      "repo": "quickverse",
+      "releaseType": "release"
+    }
+  },
+  "quickverseBuildNote": "Para gerar o instalador: npm install && npm run build:win"
+}

@@ -1,0 +1,111 @@
+{
+  "_info": "Sinais do QuickWord. type: 'alert' (❗ texto mal compreendido) ou 'tip' (💡 cultura/idiomatismo). book = id do catálogo (book-catalog.js). Para 'alert' use common (leitura comum) e meaning (o que o autor quer dizer); para 'tip' use text. status 'draft' mostra o aviso 'Rascunho — por rever'; mude para 'reviewed' depois de rever. Pode acrescentar sinais próprios em %APPDATA%/QuickVerse/quickword-signs.json com o mesmo formato.",
+  "signs": [
+    {
+      "id": "fp-4-13",
+      "type": "alert",
+      "book": "filipenses",
+      "chapter": 4,
+      "verse": 13,
+      "status": "draft",
+      "title": { "pt": "Força para qualquer circunstância", "en": "Strength for any circumstance", "es": "Fuerza para cualquier circunstancia" },
+      "common": {
+        "pt": "Lido como promessa de que, com Cristo, se consegue alcançar qualquer objetivo pessoal.",
+        "en": "Read as a promise that, with Christ, one can achieve any personal goal.",
+        "es": "Leído como promesa de que, con Cristo, se puede lograr cualquier meta personal."
+      },
+      "meaning": {
+        "pt": "Nos vv. 11-12, Paulo fala de contentamento: aprendeu a viver tanto na fartura como na necessidade. \"Tudo posso\" refere-se a suportar qualquer situação pela força de Cristo, não a conquistar o que se deseja.",
+        "en": "In vv. 11-12 Paul speaks of contentment: he has learned to live in plenty and in want. \"I can do all things\" means enduring any situation through Christ's strength, not achieving whatever one wants.",
+        "es": "En los vv. 11-12 Pablo habla de contentamiento: aprendió a vivir en abundancia y en necesidad. \"Todo lo puedo\" se refiere a soportar cualquier situación por la fuerza de Cristo, no a conseguir lo que uno desea."
+      },
+      "refs": ["Filipenses 4:11-12"]
+    },
+    {
+      "id": "jr-29-11",
+      "type": "alert",
+      "book": "jeremias",
+      "chapter": 29,
+      "verse": 11,
+      "status": "draft",
+      "title": { "pt": "Uma promessa aos exilados", "en": "A promise to the exiles", "es": "Una promesa a los exiliados" },
+      "common": {
+        "pt": "Lido como garantia individual de prosperidade e sucesso imediatos.",
+        "en": "Read as an individual guarantee of immediate prosperity and success.",
+        "es": "Leído como garantía individual de prosperidad y éxito inmediatos."
+      },
+      "meaning": {
+        "pt": "É uma carta aos judeus exilados na Babilônia (v. 1). Deus promete restaurar o povo depois de setenta anos (v. 10); antes disso, manda-os construir casas e procurar o bem da cidade onde estão (vv. 5-7).",
+        "en": "It is a letter to the Jews exiled in Babylon (v. 1). God promises to restore the people after seventy years (v. 10); meanwhile they are told to build houses and seek the welfare of the city (vv. 5-7).",
+        "es": "Es una carta a los judíos exiliados en Babilonia (v. 1). Dios promete restaurar al pueblo después de setenta años (v. 10); mientras tanto, les manda edificar casas y procurar el bien de la ciudad (vv. 5-7)."
+      },
+      "refs": ["Jeremias 29:1", "Jeremias 29:4-10"]
+    },
+    {
+      "id": "mt-7-1",
+      "type": "alert",
+      "book": "mateus",
+      "chapter": 7,
+      "verse": 1,
+      "status": "draft",
+      "title": { "pt": "\"Não julgueis\"", "en": "\"Judge not\"", "es": "\"No juzguéis\"" },
+      "common": {
+        "pt": "Lido como proibição de qualquer avaliação moral sobre o comportamento de outros.",
+        "en": "Read as a ban on any moral evaluation of other people's behavior.",
+        "es": "Leído como prohibición de toda evaluación moral sobre la conducta de otros."
+      },
+      "meaning": {
+        "pt": "Jesus condena o julgamento hipócrita e severo. O v. 5 manda tirar primeiro a trave do próprio olho para depois ajudar o irmão, e o v. 6 e os vv. 15-20 pedem discernimento.",
+        "en": "Jesus condemns hypocritical, harsh judgment. Verse 5 says to remove the log from your own eye first and then help your brother, and v. 6 and vv. 15-20 call for discernment.",
+        "es": "Jesús condena el juicio hipócrita y severo. El v. 5 manda sacar primero la viga del propio ojo para luego ayudar al hermano, y el v. 6 y los vv. 15-20 piden discernimiento."
+      },
+      "refs": ["Mateus 7:5", "Mateus 7:15-20"]
+    },
+    {
+      "id": "mt-6-22",
+      "type": "tip",
+      "book": "mateus",
+      "chapter": 6,
+      "verse": 22,
+      "verseEnd": 23,
+      "status": "draft",
+      "title": { "pt": "\"Olho bom\" e \"olho mau\"", "en": "\"Good eye\" and \"bad eye\"", "es": "\"Ojo bueno\" y \"ojo malo\"" },
+      "text": {
+        "pt": "Expressão idiomática judaica: o \"olho bom\" indica generosidade e o \"olho mau\", avareza (cf. Dt 15:9; Pv 22:9). Por isso o texto está entre os versículos sobre tesouros (vv. 19-21) e sobre servir a Deus ou ao dinheiro (v. 24).",
+        "en": "A Jewish idiom: a \"good eye\" means generosity and a \"bad eye\" means stinginess (cf. Deut 15:9; Prov 22:9). That is why it sits between the verses on treasures (vv. 19-21) and on serving God or money (v. 24).",
+        "es": "Expresión idiomática judía: el \"ojo bueno\" indica generosidad y el \"ojo malo\", avaricia (cf. Dt 15:9; Pr 22:9). Por eso el texto está entre los versículos sobre tesoros (vv. 19-21) y sobre servir a Dios o al dinero (v. 24)."
+      },
+      "refs": ["Deuteronômio 15:9", "Provérbios 22:9", "Mateus 6:19-24"]
+    },
+    {
+      "id": "lc-14-26",
+      "type": "tip",
+      "book": "lucas",
+      "chapter": 14,
+      "verse": 26,
+      "status": "draft",
+      "title": { "pt": "\"Odiar\" como comparação", "en": "\"Hate\" as a comparison", "es": "\"Aborrecer\" como comparación" },
+      "text": {
+        "pt": "Em linguagem semítica, \"amar\" e \"odiar\" exprimem preferência: amar menos. O paralelo em Mateus 10:37 diz \"quem ama o pai ou a mãe mais do que a mim\".",
+        "en": "In Semitic idiom, \"love\" and \"hate\" express preference: to love less. The parallel in Matthew 10:37 says \"whoever loves father or mother more than me\".",
+        "es": "En lenguaje semítico, \"amar\" y \"aborrecer\" expresan preferencia: amar menos. El paralelo en Mateo 10:37 dice \"el que ama a padre o madre más que a mí\"."
+      },
+      "refs": ["Mateus 10:37", "Gênesis 29:30-31"]
+    },
+    {
+      "id": "1pe-1-13",
+      "type": "tip",
+      "book": "1-pedro",
+      "chapter": 1,
+      "verse": 13,
+      "status": "draft",
+      "title": { "pt": "\"Cingir os lombos\"", "en": "\"Gird up the loins\"", "es": "\"Ceñir los lomos\"" },
+      "text": {
+        "pt": "Quem usava túnica comprida prendia-a à cintura para correr, trabalhar ou combater. A imagem significa estar pronto para agir (cf. Êx 12:11; Lc 12:35).",
+        "en": "People wearing long tunics tucked them into the belt to run, work or fight. The image means being ready for action (cf. Exod 12:11; Luke 12:35).",
+        "es": "Quien vestía túnica larga la sujetaba a la cintura para correr, trabajar o combatir. La imagen significa estar listo para actuar (cf. Éx 12:11; Lc 12:35)."
+      },
+      "refs": ["Êxodo 12:11", "Lucas 12:35"]
+    }
+  ]
+}
