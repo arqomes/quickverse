@@ -15,9 +15,11 @@ const escapeHtml = (value = '') => String(value).replace(/[&<>"]/g, (char) => {
  * @param {() => Promise<BrowserWindow>} deps.ensureMainWindow
  * @param {(key: string, vars?: object) => string} deps.translate  textos no idioma atual
  * @param {(resolution: object) => object} deps.buildVersePayload
+ * @param {(result: { ok: boolean, reference?: string }) => void} [deps.onResult]  avisado a cada uso
  */
-function register({ getModulo1Window, dbManager, ensureMainWindow, translate, buildVersePayload }) {
+function register({ getModulo1Window, dbManager, ensureMainWindow, translate, buildVersePayload, onResult }) {
   const tr = typeof translate === 'function' ? translate : (key) => key;
+  const report = (result) => { try { onResult?.(result); } catch (error) { console.error('[SHORTCUT] onResult:', error); } };
   console.log('[SHORTCUTS] Registrando atalhos globais...');
 
   const registered = globalShortcut.register('Control+Alt+A', async () => {
@@ -54,11 +56,13 @@ function register({ getModulo1Window, dbManager, ensureMainWindow, translate, bu
               raw: clipboardText
             });
           }
+          report({ ok: false });
           console.log('==========================================\n');
           return;
         }
 
         console.log('[SHORTCUT] Referência inválida.');
+        report({ ok: false });
         if (revealWindow(mainWindow, 'retorno de erro')) {
           mainWindow.webContents.send('update-verse', {
             reference: tr('errors.notFoundTitle'),
@@ -74,6 +78,7 @@ function register({ getModulo1Window, dbManager, ensureMainWindow, translate, bu
 
       if (!resolution.ok || !resolution.text) {
         console.log('[DATABASE] Nenhum resultado encontrado.');
+        report({ ok: false });
         if (revealWindow(mainWindow, 'retorno de referencia nao encontrada')) {
           const versesLabel = parsed.segments.length
             ? parsed.segments.map((seg) => (seg.start === seg.end ? `${seg.start}` : `${seg.start}-${seg.end}`)).join(', ')
@@ -100,6 +105,7 @@ function register({ getModulo1Window, dbManager, ensureMainWindow, translate, bu
           : { reference: resolution.reference, text: resolution.text, isChapter: !!resolution.isChapter };
         mainWindow.webContents.send('update-verse', payload);
       }
+      report({ ok: true, reference: resolution.reference });
 
       console.log('==========================================\n');
     } catch (error) {

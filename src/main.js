@@ -218,19 +218,13 @@ app.whenReady().then(async () => {
       console.log(`[I18N] Idioma definido pelo sistema: ${config.language}`);
     }
 
-    // ========== JANELA DE BOAS-VINDAS (PRIMEIRA EXECUÇÃO) ==========
-    if (config.firstRun) {
-      console.log('🎉 Primeira execução detectada! Mostrando janela de boas-vindas...');
-      welcomeWindow = new WelcomeWindow(config);
-      welcomeWindow.create();
-      
-      // Marcar como não sendo mais primeira execução
+    // Primeira execução: a janela de boas-vindas abre mais abaixo, depois da base
+    // da Bíblia e do atalho Ctrl+Alt+A (que ela ensina a experimentar)
+    const showWelcome = !!config.firstRun;
+    if (showWelcome) {
       config.firstRun = false;
       ConfigManager.save(config);
-      
-      console.log('✅ Flag firstRun atualizado para false');
     }
-    // ================================================================
     
     // Configurar auto-launch
     if (config.autoLaunch) {
@@ -254,11 +248,21 @@ app.whenReady().then(async () => {
       dbManager,
       ensureMainWindow,
       translate: tr,
-      buildVersePayload
+      buildVersePayload,
+      // O exercício das boas-vindas mostra se o atalho funcionou
+      onResult: (result) => welcomeWindow?.notifyTried(result)
     });
     
     // Criar ícone de bandeja
     createTray();
+
+    // ========== JANELA DE BOAS-VINDAS (PRIMEIRA EXECUÇÃO) ==========
+    // Painel das primeiras configurações (idioma, versão, tema) + exercício do atalho
+    if (showWelcome) {
+      console.log('🎉 Primeira execução detectada! Mostrando janela de boas-vindas...');
+      welcomeWindow = new WelcomeWindow(() => config);
+      welcomeWindow.create();
+    }
 
     // Arranque pelo atalho do QuickWord
     if (wantsQuickWord(process.argv)) {
@@ -371,6 +375,7 @@ ipcMain.handle('update-config', async (event, rawUpdates) => {
     if (settingsWindow?.window && !settingsWindow.window.isDestroyed()) {
       settingsWindow.reload();
     }
+    welcomeWindow?.reload();
   }
 
   refreshTrayMenu();
