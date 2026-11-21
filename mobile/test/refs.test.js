@@ -58,3 +58,32 @@ test('não confunde palavras comuns com livros', () => {
   assert.deepStrictEqual(findReferences('os 3 discípulos foram em 2 barcos às 10:30').map((r) => r.bookId), []);
   assert.deepStrictEqual(findReferences('capítulo 21 Romanos 3:23').map((r) => label(r.bookId, r.chapter, r.verses)), ['Romanos 3:23']);
 });
+
+test('número colado ao livro e outras formas que o desktop aceita', () => {
+  const { findReferences } = mod.exports;
+  const one = (text) => findReferences(text).map((r) => label(r.bookId, r.chapter, r.verses)).join(' | ');
+  // Tudo o que o parser do desktop entende sozinho, a consulta de fora também tem de achar
+  ['2Co 13:13', '2 Co 13:13', '2Co13:13', 'IICo 13:13', 'II Co 13.13', '2ª Co 13:13', '2 Cor. 13:13', '2Corintios 13:13',
+    '1º Reis 5:1', 'Primeira Coríntios 13:4', '1Jo 1:9', '3Jo 4', 'Jd 3', 'Jo 3,16', 'Jo 3:16,18', 'Jo 3.16-18', 'Sl 23',
+    'Ap. 12:17', 'Mt 5:3–12', 'I Pe 5:7', '1Pe5.7', 'Isaías 53:5', 'Is 53:5', '2Tm 3:16', 'Lc 1:1-4,10', '1Tes 5:17'
+  ].forEach((text) => {
+    const expected = parse(text);
+    assert.ok(expected, text);
+    assert.strictEqual(one(text), label(expected.bookId, expected.chapter, expected.verses), text);
+  });
+  assert.strictEqual(one('2Co.13:13'), '2 Coríntios 13:13');
+  assert.strictEqual(one('2a Co 13:13'), '2 Coríntios 13:13');
+  assert.strictEqual(one('Jo 3:16b-17a'), 'João 3:16-17');
+  assert.strictEqual(one('Atos dos Apóstolos 2:38'), 'Atos 2:38');
+  assert.strictEqual(one('Jo 3:16, 4:1'), 'João 3:16 | João 4:1');
+  assert.strictEqual(one('A graça do Senhor (2Co 13:13) e também 1Jo 4:8, 2Tm 3:16-17; Ap 14:6-12.'),
+    '2 Coríntios 13:13 | 1 João 4:8 | 2 Timóteo 3:16-17 | Apocalipse 14:6-12');
+  assert.strictEqual(one('Leia Sl 23. 1 Pe 5:7 também ajuda.'), 'Salmos 23 | 1 Pedro 5:7');
+});
+
+test('números soltos não viram referências', () => {
+  const { findReferences } = mod.exports;
+  ['no dia 3 de maio de 2024 às 14.30', 'Na 2 fila, se 3 forem, as 4 saem', 'tenho 2 Corolla 2015 e 1 casa 3',
+    'versão 2.1 do app', 'preço 3,50 e 2,99', 'em 2 semanas 3 dias', 'os 3', 'em 2', 'Mais 15 pessoas, total 120'
+  ].forEach((text) => assert.deepStrictEqual(findReferences(text), [], text));
+});
