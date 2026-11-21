@@ -4,4 +4,7 @@
     <string name="title_activity_main">QuickVerse</string>
     <string name="package_name">com.quickverse.bible</string>
     <string name="custom_url_scheme">com.quickverse.bible</string>
+    <string name="lookup_tile">Consultar versículo</string>
+    <string name="lookup_shortcut_short">Consultar copiado</string>
+    <string name="lookup_shortcut_long">Consultar o que copiei</string>
 </resources>

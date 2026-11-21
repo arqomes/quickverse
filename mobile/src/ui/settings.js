@@ -9,6 +9,7 @@ import * as speech from '../core/speech';
 import * as reminders from '../core/reminders';
 import { reminderSheet } from './plans';
 import { XREF_ATTRIBUTION } from '../core/xrefs';
+import { requestTile } from './lookup';
 
 export const APP_VERSION = '1.0.0';
 
@@ -45,6 +46,9 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
       el('h2', { class: 'section-title', text: 'Bíblia' }),
       row('Versão do leitor', `${s.version} — ${bible.getVersion(s.version)?.name || ''}`, () => versionSheet()),
       row('Versões na comparação', `${s.compare.length} escolhidas`, () => compareSheet()),
+
+      el('h2', { class: 'section-title', text: 'Consultar de outros apps' }),
+      action('search', 'Como consultar um versículo de fora', 'Navegador, PDF, documentos e mensagens', () => lookupHelp()),
 
       el('h2', { class: 'section-title', text: 'Devocional' }),
       row('Devocional ao longo do dia', reminders.prefs().enabled ? `A cada ${reminders.prefs().every} h, das ${reminders.prefs().from}h às ${reminders.prefs().to}h` : 'Desligado', () => reminderSheet({ onDone: () => render() })),
@@ -128,6 +132,29 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
       title: 'Exemplo de voz',
       items: speech.itemsFrom('João, capítulo 3, versículo 16. Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.')
     });
+  }
+
+  function lookupHelp() {
+    openSheet({
+      title: 'Consultar de outros apps',
+      content: (sheetBody) => sheetBody.append(
+        el('p', { class: 'muted', text: 'Como o Ctrl+Alt+A do QuickVerse no computador: veja o versículo sem sair do que está lendo.' }),
+        helpItem('1', 'Copiar e tocar no bloco', 'Copie a referência (ex.: “Jo 3:16” ou um parágrafo com várias) em qualquer app, desça a cortina do Android e toque em “Consultar versículo”. Na primeira vez, adicione o bloco: cortina › lápis (editar) › arraste “Consultar versículo”.'),
+        el('button', { class: 'btn primary block', onclick: async () => {
+          const result = await requestTile();
+          if (!result.supported) toast('Neste Android, adicione pela cortina › lápis (editar)');
+          else if (result.code === 1 || result.code === 2) toast('Bloco “Consultar versículo” na cortina');
+        } }, [icon('plus', 18), el('span', { text: 'Pôr o bloco na cortina' })]),
+        helpItem('2', 'Selecionar o texto', 'Selecione a referência e, no menu que aparece, toque em “QuickVerse”. Se não aparecer, toque em ⋮ (mais opções) nesse menu.'),
+        helpItem('3', 'Compartilhar', 'No app de origem, Compartilhar › QuickVerse.'),
+        helpItem('4', 'Atalho do ícone', 'Toque longo no ícone do QuickVerse › “Consultar o que copiei”.'),
+        helpItem('5', 'Dentro do app', 'Na aba Buscar, o botão da prancheta consulta o que estiver copiado.')
+      )
+    });
+  }
+
+  function helpItem(number, title, text) {
+    return el('div', { class: 'help-item' }, [el('span', { class: 'help-number', text: number }), el('div', {}, [el('b', { text: title }), el('p', { class: 'muted small', text })])]);
   }
 
   function row(title, value, onclick) {

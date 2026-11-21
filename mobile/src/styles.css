@@ -1174,3 +1174,7 @@ body:has(.page.open) .player { bottom: calc(var(--safe-bottom) + 10px); }
 .form-grid.three > :first-child { grid-column: auto; }
 
 .warn { color: var(--coral); }
+
+.help-item { display: flex; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.help-item p { margin: 3px 0 0; line-height: 1.45; }
+.help-number { width: 26px; height: 26px; border-radius: 13px; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }

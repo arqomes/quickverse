@@ -24,6 +24,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- Atalho do ícone e bloco dos Ajustes rápidos: consultar o que está copiado -->
+            <intent-filter>
+                <action android:name="com.quickverse.bible.LOOKUP_CLIPBOARD" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- ... e "Compartilhar" -> QuickVerse -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -31,6 +37,18 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Bloco "Consultar versículo" nos Ajustes rápidos -->
+        <service
+            android:name=".LookupTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_quickverse"
+            android:label="@string/lookup_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

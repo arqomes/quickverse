@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toque longo no ícone do QuickVerse -> "Consultar o que copiei" -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="lookup_clipboard"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/lookup_shortcut_short"
+        android:shortcutLongLabel="@string/lookup_shortcut_long">
+        <intent
+            android:action="com.quickverse.bible.LOOKUP_CLIPBOARD"
+            android:targetPackage="com.quickverse.bible"
+            android:targetClass="com.quickverse.bible.MainActivity" />
+    </shortcut>
+</shortcuts>

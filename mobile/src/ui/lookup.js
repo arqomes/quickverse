@@ -7,7 +7,7 @@ import { el, clear, icon, openSheet, toast, verseNodes } from './dom';
 import * as bible from '../core/bible';
 import * as data from '../core/data';
 import { findReferences, label } from '../core/refs';
-import { copy } from '../core/native';
+import { copy, paste } from '../core/native';
 import { addToSheet, citation } from './actions';
 import * as speech from '../core/speech';
 
@@ -20,6 +20,13 @@ export function startLookup(app) {
   const take = async () => {
     try {
       const { text, source } = await Lookup.takePending();
+      if (source === 'clipboard') {
+        // Bloco dos Ajustes rápidos ou atalho do ícone: o que estiver copiado
+        const copied = await clipboardWhenFocused();
+        if (copied) showLookup(copied, { app, fromOutside: true, source });
+        else toast('Copie primeiro um texto com a referência (ex.: Jo 3:16) e toque de novo');
+        return;
+      }
       if (text) showLookup(text, { app, fromOutside: true, source });
     } catch (error) {
       console.error(error);
@@ -27,6 +34,15 @@ export function startLookup(app) {
   };
   Lookup.addListener('text', () => take());
   take();
+}
+
+/** O Android só deixa ler a área de transferência com o app em primeiro plano e com foco */
+async function clipboardWhenFocused() {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  for (let i = 0; i < 15 && !document.hasFocus(); i += 1) await wait(100);
+  let text = (await paste()).trim();
+  if (!text) { await wait(500); text = (await paste()).trim(); }
+  return text;
 }
 
 /** Folha com as referências do texto (também usada pelo botão "Colar e consultar" da busca) */
@@ -85,4 +101,15 @@ export function showLookup(text, { app, fromOutside = false } = {}) {
       draw();
     }
   });
+}
+
+/** Pôr o bloco "Consultar versículo" na cortina do Android (pede confirmação ao usuário) */
+export async function requestTile() {
+  if (!native) return { supported: false };
+  try {
+    return await Lookup.requestTile();
+  } catch (error) {
+    console.error(error);
+    return { supported: false };
+  }
 }
