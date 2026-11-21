@@ -9,7 +9,7 @@ import * as speech from '../core/speech';
 import * as reminders from '../core/reminders';
 import { reminderSheet } from './plans';
 import { XREF_ATTRIBUTION } from '../core/xrefs';
-import { requestTile } from './lookup';
+import { requestTile, setAutoLookup } from './lookup';
 
 export const APP_VERSION = '1.0.0';
 
@@ -48,6 +48,7 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
       row('Versões na comparação', `${s.compare.length} escolhidas`, () => compareSheet()),
 
       el('h2', { class: 'section-title', text: 'Consultar de outros apps' }),
+      toggle('Consultar o que copiei ao abrir o app', 'Copiou “Jo 3:16” noutro app? Ao voltar ao QuickVerse, o versículo aparece sozinho', s.lookupClipboard !== false, (v) => { data.setSettings({ lookupClipboard: v }); setAutoLookup(v); }),
       action('search', 'Como consultar um versículo de fora', 'Navegador, PDF, documentos e mensagens', () => lookupHelp()),
 
       el('h2', { class: 'section-title', text: 'Devocional' }),
@@ -139,6 +140,7 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
       title: 'Consultar de outros apps',
       content: (sheetBody) => sheetBody.append(
         el('p', { class: 'muted', text: 'Como o Ctrl+Alt+A do QuickVerse no computador: veja o versículo sem sair do que está lendo.' }),
+        helpItem('★', 'Copiar e abrir o QuickVerse', 'O mais simples: copie a referência (ou um parágrafo com várias) e abra ou volte ao QuickVerse. Os versículos aparecem sozinhos.'),
         helpItem('1', 'Copiar e tocar no bloco', 'Copie a referência (ex.: “Jo 3:16” ou um parágrafo com várias) em qualquer app, desça a cortina do Android e toque em “Consultar versículo”. Na primeira vez, adicione o bloco: cortina › lápis (editar) › arraste “Consultar versículo”.'),
         el('button', { class: 'btn primary block', onclick: async () => {
           const result = await requestTile();

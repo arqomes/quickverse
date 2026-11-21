@@ -7,7 +7,7 @@ import { el, clear, icon, openSheet, toast, verseNodes } from './dom';
 import * as bible from '../core/bible';
 import * as data from '../core/data';
 import { findReferences, label } from '../core/refs';
-import { copy, paste } from '../core/native';
+import { copy } from '../core/native';
 import { addToSheet, citation } from './actions';
 import * as speech from '../core/speech';
 
@@ -17,17 +17,18 @@ const native = Capacitor.isNativePlatform();
 /** Liga a consulta: texto à espera ao abrir o app e o que chegar depois */
 export function startLookup(app) {
   if (!native) return;
+  setAutoLookup(data.settings().lookupClipboard !== false);
   const take = async () => {
     try {
       const { text, source } = await Lookup.takePending();
-      if (source === 'clipboard') {
-        // Bloco dos Ajustes rápidos ou atalho do ícone: o que estiver copiado
-        const copied = await clipboardWhenFocused();
-        if (copied) showLookup(copied, { app, fromOutside: true, source });
-        else toast('Copie primeiro um texto com a referência (ex.: Jo 3:16) e toque de novo');
+      if (source === 'clipboard' && !text) {
+        toast('Copie primeiro um texto com a referência (ex.: Jo 3:16) e toque de novo');
         return;
       }
-      if (text) showLookup(text, { app, fromOutside: true, source });
+      if (!text) return;
+      // Copiou noutro app e voltou ao QuickVerse (como o Ctrl+Alt+A): só se houver referências
+      if (source === 'copied' && (!findReferences(text).length || document.querySelector('.lookup-sheet'))) return;
+      showLookup(text, { app, fromOutside: true, source });
     } catch (error) {
       console.error(error);
     }
@@ -36,13 +37,9 @@ export function startLookup(app) {
   take();
 }
 
-/** O Android só deixa ler a área de transferência com o app em primeiro plano e com foco */
-async function clipboardWhenFocused() {
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  for (let i = 0; i < 15 && !document.hasFocus(); i += 1) await wait(100);
-  let text = (await paste()).trim();
-  if (!text) { await wait(500); text = (await paste()).trim(); }
-  return text;
+/** Consultar sozinho o que foi copiado ao voltar ao app (o Android lê-o quando a janela ganha o foco) */
+export function setAutoLookup(enabled) {
+  if (native) Lookup.setAuto({ enabled }).catch(() => {});
 }
 
 /** Folha com as referências do texto (também usada pelo botão "Colar e consultar" da busca) */

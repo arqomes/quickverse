@@ -21,4 +21,11 @@ public class MainActivity extends BridgeActivity {
         setIntent(intent);
         LookupPlugin.handle(intent);
     }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // Só com o foco o Android deixa ler o que foi copiado noutro app
+        if (hasFocus) LookupPlugin.onFocus(this);
+    }
 }
