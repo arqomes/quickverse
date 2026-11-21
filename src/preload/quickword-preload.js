@@ -108,6 +108,8 @@ contextBridge.exposeInMainWorld('qw', {
   // navegador deixava a página sem foco de teclado no Windows
   confirm: (message) => ipcRenderer.invoke('confirm-dialog', { message }),
   onNavigate: (callback) => ipcRenderer.on('qw-navigate', (_event, target) => callback(target)),
+  // "Inserir versículo" escolhido no menu do botão direito do editor
+  onInsertVerse: (callback) => ipcRenderer.on('qw-insert-verse', (_event, point) => callback(point)),
   // "Adicionar a…" vindo do botão direito do QuickVerse
   onExternalAdd: (callback) => ipcRenderer.on('qw-external-add', (_event, request) => callback(request)),
   externalAddDone: (requestId, result) => ipcRenderer.send('qw-external-add-done', { requestId, result }),

@@ -144,9 +144,9 @@ class QuickWordWindow {
     }
 
     const texts = {
-      pt: { add: 'Adicionar ao dicionário', none: 'Sem sugestões', cut: 'Cortar', copy: 'Copiar', paste: 'Colar', all: 'Selecionar tudo' },
-      en: { add: 'Add to dictionary', none: 'No suggestions', cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select all' },
-      es: { add: 'Añadir al diccionario', none: 'Sin sugerencias', cut: 'Cortar', copy: 'Copiar', paste: 'Pegar', all: 'Seleccionar todo' }
+      pt: { add: 'Adicionar ao dicionário', none: 'Sem sugestões', cut: 'Cortar', copy: 'Copiar', paste: 'Colar', all: 'Selecionar tudo', verse: 'Inserir versículo…' },
+      en: { add: 'Add to dictionary', none: 'No suggestions', cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select all', verse: 'Insert verse…' },
+      es: { add: 'Añadir al diccionario', none: 'Sin sugerencias', cut: 'Cortar', copy: 'Copiar', paste: 'Pegar', all: 'Seleccionar todo', verse: 'Insertar versículo…' }
     };
     contents.on('context-menu', (_event, params) => {
       if (!params.isEditable) return;
@@ -158,6 +158,11 @@ class QuickWordWindow {
         });
         if (!params.dictionarySuggestions.length) items.push({ label: tr.none, enabled: false });
         items.push({ label: tr.add, click: () => contents.session.addWordToSpellCheckerDictionary(params.misspelledWord) });
+        items.push({ type: 'separator' });
+      }
+      // Só no texto do editor (contenteditable), não nos campos de formulário
+      if (params.formControlType === 'none') {
+        items.push({ label: tr.verse, click: () => contents.send('qw-insert-verse', { x: params.x, y: params.y }) });
         items.push({ type: 'separator' });
       }
       items.push(

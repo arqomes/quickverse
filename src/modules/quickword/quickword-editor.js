@@ -140,6 +140,10 @@
     const main = () => document.getElementById('editor-main');
     const content = () => document.getElementById('editor-content');
 
+    // "Inserir versículo" do menu do botão direito (vem do processo principal)
+    let openVerseAt = null;
+    api.onInsertVerse?.(({ x, y } = {}) => openVerseAt?.(x, y));
+
     // ---------- leitor (voz) ----------
     const reader = {
       items: [], index: 0, token: 0, playing: false, paused: false,
@@ -521,17 +525,39 @@
         updateCount();
         scheduleSave();
       });
+      box.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        box.classList.add('hidden');
+        content()?.focus();
+      });
+      const saveRange = () => {
+        const selection = window.getSelection();
+        savedRange = selection.rangeCount && content()?.contains(selection.anchorNode) ? selection.getRangeAt(0).cloneRange() : null;
+      };
       wrap.appendChild(el('button', {
         class: 'tool-btn', type: 'button', title: t('qw.editor.insertVerseTitle'),
         onmousedown: (event) => event.preventDefault(),
         onclick: () => {
-          const selection = window.getSelection();
-          savedRange = selection.rangeCount && content().contains(selection.anchorNode) ? selection.getRangeAt(0).cloneRange() : null;
+          saveRange();
+          box.classList.remove('at-cursor');
+          box.style.left = box.style.top = '';
           box.classList.toggle('hidden');
           if (!box.classList.contains('hidden')) input.focus();
         }
       }, [window.QWIcons.svg('book'), t('qw.editor.insertVerse')]));
       wrap.appendChild(box);
+      // Botão direito no texto: a mesma caixa, aberta junto ao rato
+      openVerseAt = (x, y) => {
+        if (!wrap.isConnected) return;
+        saveRange();
+        box.classList.add('at-cursor');
+        box.classList.remove('hidden');
+        const { width, height } = box.getBoundingClientRect();
+        box.style.left = `${Math.max(8, Math.min(x, window.innerWidth - width - 8))}px`;
+        box.style.top = `${Math.max(8, Math.min(y + 4, window.innerHeight - height - 8))}px`;
+        input.focus();
+      };
       return wrap;
     }
 
