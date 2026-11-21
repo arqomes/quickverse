@@ -47,6 +47,31 @@
 
   function create(ctx) {
     const { api, el, t, toast, getBoot, getState, saveState, bookName, formatRef, plain } = ctx;
+
+    /** Realça os termos (palavras inteiras, sem acentos nem maiúsculas) no texto */
+    function highlight(text, terms) {
+      let norm = '';
+      const map = [];
+      for (let i = 0; i < text.length; i += 1) {
+        const piece = text[i].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        for (let j = 0; j < piece.length; j += 1) { norm += piece[j]; map.push(i); }
+      }
+      const ranges = [];
+      terms.filter(Boolean).forEach((term) => {
+        const re = new RegExp(`(?<![\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu');
+        for (const m of norm.matchAll(re)) ranges.push([map[m.index], map[m.index + m[0].length - 1] + 1]);
+      });
+      ranges.sort((a, b) => a[0] - b[0]);
+      const nodes = [];
+      let cursor = 0;
+      ranges.forEach(([start, end]) => {
+        if (start < cursor) return;
+        nodes.push(text.slice(cursor, start), el('mark', { text: text.slice(start, end) }));
+        cursor = end;
+      });
+      nodes.push(text.slice(cursor));
+      return nodes;
+    }
     const $ = (id) => document.getElementById(id);
 
     let built = false;
@@ -63,6 +88,10 @@
     let blank = false;
     let clearText = false;
     const bgCache = new Map();
+    // Caixa de procura: 'ref' (referência) ou 'words' (palavras no texto)
+    let mode = 'ref';
+    // Última pesquisa por palavras: { query, params, outcome, book, byBookCache }
+    let search = null;
 
     const books = () => getBoot().books;
     const prefs = () => ({ ...DEFAULT_STYLE, ...(getState().projection || {}) });
@@ -155,6 +184,18 @@
       document.querySelectorAll('.pj-verse').forEach((node) => {
         node.classList.toggle('selected', deck.slides[previewIndex]?.verse === Number(node.dataset.verse) && deck.bookId === view.bookId && deck.chapter === view.chapter);
       });
+      markResults();
+    }
+
+    /** Resultados da pesquisa: marca o que está na pré-visualização e no ecrã */
+    function markResults() {
+      const keyOf = (d, i) => (d && d.slides[i] ? `${d.bookId}|${d.chapter}|${d.slides[i].verse}` : '');
+      const selected = keyOf(deck, previewIndex);
+      const live = liveIndex >= 0 ? keyOf(liveDeck, liveIndex) : '';
+      document.querySelectorAll('.pj-result').forEach((node) => {
+        node.classList.toggle('selected', node.dataset.key === selected);
+        node.classList.toggle('live', node.dataset.key === live);
+      });
     }
 
     function renderLiveInfo() {
@@ -172,17 +213,19 @@
       document.querySelectorAll('.pj-verse').forEach((node) => {
         node.classList.toggle('live', !!slide && liveDeck.bookId === view.bookId && liveDeck.chapter === view.chapter && liveDeck.slides[liveIndex]?.verse === Number(node.dataset.verse));
       });
+      markResults();
     }
 
-    /** Seleciona (pré-visualização) um versículo; live: projeta logo */
-    async function select(bookId, chapter, verse = 1, { live = false, history = true, verseEnd = null } = {}) {
+    /** Seleciona (pré-visualização) um versículo; live: projeta logo.
+     *  navigate: false mantém a lista atual (ex.: resultados da pesquisa) */
+    async function select(bookId, chapter, verse = 1, { live = false, history = true, verseEnd = null, navigate = true } = {}) {
       const d = await loadDeck(bookId, chapter);
       if (!d.slides.length) { toast(t('qw.bible.notInVersion')); return; }
       const index = Math.max(0, d.slides.findIndex((s) => s.verse >= (verse || 1)));
       previewIndex = index;
-      if (view.level !== 'verses' || view.bookId !== bookId || view.chapter !== chapter) await showVerses(bookId, chapter);
+      if (navigate && (view.level !== 'verses' || view.bookId !== bookId || view.chapter !== chapter)) await showVerses(bookId, chapter);
       renderPreview();
-      $(`pj-v-${d.slides[index].verse}`)?.scrollIntoView({ block: 'nearest' });
+      if (navigate) $(`pj-v-${d.slides[index].verse}`)?.scrollIntoView({ block: 'nearest' });
       if (live) project({ history, verseEnd });
     }
 
@@ -252,6 +295,11 @@
       box.innerHTML = '';
       const add = (text, onclick) => box.appendChild(el('button', { class: 'pj-crumb', text, onclick }));
       add(t('qw.proj.books'), () => showBooks());
+      if (view.level === 'search' && search) {
+        box.appendChild(el('span', { class: 'pj-crumb-sep', text: '›' }));
+        add(t('qw.proj.searchCrumb', { query: search.query }), () => showResults());
+        return;
+      }
       if (view.bookId) { box.appendChild(el('span', { class: 'pj-crumb-sep', text: '›' })); add(bookName(view.bookId), () => showChapters(view.bookId)); }
       if (view.chapter) { box.appendChild(el('span', { class: 'pj-crumb-sep', text: '›' })); add(String(view.chapter), () => showVerses(view.bookId, view.chapter)); }
     }
@@ -326,6 +374,122 @@
       renderLiveInfo();
     }
 
+    // ---------- pesquisa por palavras ----------
+    async function runWordSearch(text) {
+      const query = text.trim();
+      if (!query) return;
+      // Entre aspas: procura a frase exata
+      const phrase = /^["“«].+["”»]$/.test(query);
+      // Palavras inteiras: "do" não deve apanhar "todos" ou "dor"
+      const params = { query: phrase ? query.slice(1, -1) : query, version: version(), scope: 'all', mode: phrase ? 'phrase' : 'all', wholeWord: true };
+      view = { level: 'search', bookId: null, chapter: null };
+      search = { query, params, outcome: null, book: null, byBook: new Map() };
+      crumbs();
+      const box = $('pj-browser');
+      box.replaceChildren(el('p', { class: 'muted pj-hint', text: t('qw.loading') }));
+      const current = search;
+      const outcome = await api.search(params);
+      if (search !== current) return;   // entretanto fez-se outra pesquisa
+      if (outcome.type === 'reference') {
+        // Algo como "Rm 8:28" escrito no modo palavras: vai direto ao versículo
+        const r = outcome.reference;
+        await select(r.bookId, r.chapter || 1, r.verse || 1, { live: !!r.verse && prefs().liveOnEnter, verseEnd: r.verseEnd, history: !!r.verse });
+        return;
+      }
+      search.outcome = outcome;
+      showResults();
+    }
+
+    async function pickResultBook(id) {
+      const s = search;
+      if (!s?.outcome) return;
+      s.book = id;
+      const truncated = s.outcome.total > s.outcome.results.length;
+      if (id && truncated && !s.byBook.has(id)) {
+        const inBook = await api.search({ ...s.params, scope: id });
+        if (search !== s) return;
+        s.byBook.set(id, inBook.type === 'results' ? inBook : { total: 0, results: [] });
+      }
+      showResults();
+    }
+
+    function showResults() {
+      if (!search) { showBooks(); return; }
+      view = { level: 'search', bookId: null, chapter: null };
+      crumbs();
+      const box = $('pj-browser');
+      box.innerHTML = '';
+      const { outcome, book } = search;
+      if (!outcome) { box.appendChild(el('p', { class: 'muted pj-hint', text: t('qw.loading') })); return; }
+      if (!outcome.total) {
+        box.appendChild(el('div', { class: 'pj-noresults' }, [
+          el('p', { text: t('qw.search.none') }),
+          el('p', { class: 'muted small', text: t('qw.proj.wordsTip') })
+        ]));
+        return;
+      }
+      const inBook = book ? search.byBook.get(book) : null;
+      const shown = inBook ? inBook.results : outcome.results.filter((r) => !book || r.bookId === book);
+      const available = book ? (outcome.byBook[book] || shown.length) : outcome.total;
+      box.appendChild(el('div', { class: 'pj-grid-title' }, [
+        el('h2', { text: `“${search.query.replace(/^["“«]|["”»]$/g, '')}”` }),
+        el('span', { class: 'muted', text: available > shown.length ? t('qw.search.resultsLimited', { total: available, shown: shown.length }) : t('qw.search.results', { total: available }) })
+      ]));
+      // Filtro por livro (com os livros pela ordem da Bíblia)
+      const ids = Object.keys(outcome.byBook);
+      if (ids.length > 1) {
+        const order = new Map(books().map((b, i) => [b.id, i]));
+        ids.sort((a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99));
+        const chip = (id, label, count) => el('button', {
+          class: `pj-chip${(book || null) === id ? ' active' : ''}`, title: id ? bookName(id) : '',
+          onclick: () => pickResultBook(id)
+        }, [el('span', { text: label }), el('b', { text: String(count) })]);
+        box.appendChild(el('div', { class: 'pj-chips' }, [
+          chip(null, t('qw.search.allBooks'), outcome.total),
+          ...ids.map((id) => chip(id, books().find((b) => b.id === id)?.short || bookName(id), outcome.byBook[id]))
+        ]));
+      }
+      box.appendChild(el('p', { class: 'muted small pj-hint', text: t('qw.proj.versesHint') }));
+      const terms = outcome.terms || [];
+      box.appendChild(el('div', { class: 'pj-results' }, shown.map((r) => {
+        const text = plain(r.text);
+        return el('div', {
+          class: 'pj-result', 'data-key': `${r.bookId}|${r.chapter}|${r.verse}`, tabindex: '0',
+          onclick: () => select(r.bookId, r.chapter, r.verse, { history: false, navigate: false }),
+          ondblclick: () => select(r.bookId, r.chapter, r.verse, { live: true, navigate: false }),
+          onkeydown: (event) => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); select(r.bookId, r.chapter, r.verse, { live: true, navigate: false }); } }
+        }, [
+          el('div', { class: 'pj-result-head' }, [
+            el('span', { class: 'pj-result-ref', text: `${bookName(r.bookId)} ${r.chapter}:${r.verse}` }),
+            el('button', {
+              class: 'pj-result-open', text: t('qw.proj.openChapter'), title: t('qw.proj.openChapter'),
+              onclick: (event) => { event.stopPropagation(); select(r.bookId, r.chapter, r.verse, { history: false }); }
+            })
+          ]),
+          el('div', { class: 'pj-result-text' }, highlight(text, terms))
+        ]);
+      })));
+      markResults();
+    }
+
+    function setMode(next, { focus = true } = {}) {
+      mode = next;
+      document.querySelectorAll('.pj-mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      const input = $('pj-ref');
+      if (input) {
+        input.placeholder = t(mode === 'words' ? 'qw.proj.wordsPlaceholder' : 'qw.proj.refPlaceholder');
+        if (focus) { input.focus(); input.select(); }
+      }
+      if (mode === 'ref' && view.level === 'books') showBooks(input?.value || '');
+    }
+
+    function submit() {
+      const text = $('pj-ref').value.trim();
+      if (!text) return;
+      if (mode === 'words') { $('pj-ref').select(); runWordSearch(text); return; }
+      submitReference();
+    }
+
     // ---------- referência escrita ----------
     async function submitReference() {
       const input = $('pj-ref');
@@ -347,6 +511,13 @@
       const f = fold(text);
       const book = books().find((b) => fold(b.short) === f) || books().find((b) => fold(b.name).startsWith(f));
       if (book) { input.select(); showChapters(book.id); return; }
+      // Não é referência nem livro: procura as palavras no texto
+      if (/\p{L}{2,}/u.test(text)) {
+        setMode('words', { focus: false });
+        input.select();
+        runWordSearch(text);
+        return;
+      }
       toast(t('qw.bible.notFound', { ref: text }));
     }
 
@@ -459,6 +630,7 @@
         deck = { key: null, slides: [] };
         if (view.level === 'verses') await showVerses(view.bookId, view.chapter);
         else if (view.level === 'chapters') await showChapters(view.bookId);
+        else if (view.level === 'search' && search) await runWordSearch(search.query);
         if (liveDeck && liveIndex >= 0) {
           const verse = liveDeck.slides[liveIndex].verse;
           liveDeck = await loadDeck(liveDeck.bookId, liveDeck.chapter);
@@ -466,14 +638,26 @@
           sendLive();
         }
       });
-      const refInput = el('input', { type: 'text', id: 'pj-ref', autocomplete: 'off', placeholder: t('qw.proj.refPlaceholder') });
+      const refInput = el('input', { type: 'text', id: 'pj-ref', autocomplete: 'off', spellcheck: 'false', placeholder: t('qw.proj.refPlaceholder') });
       refInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') { event.preventDefault(); submitReference(); }
-        if (event.key === 'Escape') { refInput.value = ''; if (view.level === 'books') showBooks(); }
+        if (event.key === 'Enter') { event.preventDefault(); submit(); }
+        if (event.key === 'Escape') {
+          refInput.value = '';
+          if (view.level === 'books' || view.level === 'search') { search = null; showBooks(); }
+        }
+        // Tab alterna entre referência e palavras (sem sair da caixa)
+        if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.altKey) {
+          event.preventDefault();
+          setMode(mode === 'ref' ? 'words' : 'ref');
+        }
       });
       // Escrever o início de um nome destaca os livros na tabela
       refInput.addEventListener('input', () => {
-        if (view.level === 'books' && !/\d.*\s*\d/.test(refInput.value)) showBooks(/^\d?\s*[^\d\s:]*$/.test(refInput.value.trim()) ? refInput.value : '');
+        if (mode === 'ref' && view.level === 'books' && !/\d.*\s*\d/.test(refInput.value)) showBooks(/^\d?\s*[^\d\s:]*$/.test(refInput.value.trim()) ? refInput.value : '');
+      });
+      const modeBtn = (value, label, icon) => el('button', {
+        type: 'button', class: `pj-mode-btn${mode === value ? ' active' : ''}`, 'data-mode': value, icon, text: label,
+        title: t('qw.proj.modeTitle'), onclick: () => setMode(value)
       });
       const display = el('select', { id: 'pj-display', title: t('qw.proj.screenTitle') });
       display.addEventListener('change', () => {
@@ -482,9 +666,48 @@
         else renderDisplays();
       });
 
+      // Em cima: pré-visualização · comandos · no ecrã. Em baixo: procura e livros.
+      // À direita, a toda a altura: histórico e aparência (com scroll próprio, para
+      // nunca empurrar os palcos).
+      const monitor = (label, refId, stageId, live = false) => el('div', { class: `pj-monitor${live ? ' live' : ''}` }, [
+        el('div', { class: 'pj-stage-head' }, [
+          el('span', { class: 'pj-stage-label' }, [
+            el('span', { class: `eyebrow${live ? ' pj-live-label' : ''}`, text: label }),
+            live ? el('span', { class: 'pj-status', id: 'pj-status' }) : null
+          ]),
+          el('span', { class: 'muted small pj-stage-ref' }, [
+            el('span', { id: refId }),
+            live ? el('span', { class: 'pj-pos', id: 'pj-live-pos' }) : null
+          ])
+        ]),
+        el('div', { class: `pj-stage-box${live ? ' live' : ''}` }, [el('div', { id: stageId })])
+      ]);
+
       root.replaceChildren(el('div', { class: 'pj-layout' }, [
+        el('div', { class: 'pj-top' }, [
+          monitor(t('qw.proj.preview'), 'pj-preview-ref', 'pj-preview-stage'),
+          el('div', { class: 'pj-console' }, [
+            el('div', { class: 'pj-screen' }, [display]),
+            el('button', { class: 'btn btn-ghost pj-open', id: 'pj-open', onclick: toggleProjection }),
+            el('p', { class: 'pj-warn small hidden', id: 'pj-same-screen', text: t('qw.proj.sameScreen') }),
+            el('button', { class: 'btn pj-go', id: 'pj-go', icon: 'play', text: t('qw.proj.project'), title: t('qw.proj.projectTitle'), onclick: () => project() }),
+            el('div', { class: 'pj-controls' }, [
+              el('button', { class: 'btn btn-ghost pj-prev', id: 'pj-prev', icon: 'chevronLeft', title: t('qw.proj.prevTitle'), onclick: () => step(-1) }),
+              el('button', { class: 'btn pj-next', id: 'pj-next', title: t('qw.proj.nextTitle'), onclick: () => step(1) }, [t('qw.proj.next'), window.QWIcons.svg('chevronRight')])
+            ]),
+            el('div', { class: 'pj-toggles' }, [
+              el('button', { class: 'btn btn-ghost', id: 'pj-clear', title: t('qw.proj.clearTitle'), text: t('qw.proj.clear'), onclick: () => { clearText = !clearText; sendLive(); } }),
+              el('button', { class: 'btn btn-ghost', id: 'pj-black', title: t('qw.proj.blackTitle'), text: t('qw.proj.black'), onclick: () => { blank = !blank; sendLive(); } })
+            ])
+          ]),
+          monitor(t('qw.proj.live'), 'pj-live-ref', 'pj-live-stage', true)
+        ]),
         el('div', { class: 'pj-main' }, [
-          el('form', { class: 'pj-bar', onsubmit: (event) => { event.preventDefault(); submitReference(); } }, [
+          el('form', { class: 'pj-bar', onsubmit: (event) => { event.preventDefault(); submit(); } }, [
+            el('div', { class: 'pj-mode', role: 'group' }, [
+              modeBtn('ref', t('qw.proj.modeRef'), 'book'),
+              modeBtn('words', t('qw.proj.modeWords'), 'fileText')
+            ]),
             refInput,
             el('button', { class: 'btn', type: 'submit', icon: 'search', text: t('qw.proj.find') }),
             versionSelect
@@ -493,24 +716,6 @@
           el('div', { class: 'pj-browser', id: 'pj-browser' })
         ]),
         el('aside', { class: 'pj-side', id: 'pj-side' }, [
-          el('div', { class: 'pj-screen' }, [
-            el('span', { class: 'pj-status', id: 'pj-status' }),
-            display,
-            el('button', { class: 'btn pj-open', id: 'pj-open', onclick: toggleProjection })
-          ]),
-          el('p', { class: 'pj-warn small hidden', id: 'pj-same-screen', text: t('qw.proj.sameScreen') }),
-          el('div', { class: 'pj-stage-head' }, [el('span', { class: 'eyebrow', text: t('qw.proj.preview') }), el('span', { class: 'muted small', id: 'pj-preview-ref' })]),
-          el('div', { class: 'pj-stage-box' }, [el('div', { id: 'pj-preview-stage' })]),
-          el('button', { class: 'btn pj-go', id: 'pj-go', icon: 'play', text: t('qw.proj.project'), title: t('qw.proj.projectTitle'), onclick: () => project() }),
-          el('div', { class: 'pj-stage-head' }, [el('span', { class: 'eyebrow pj-live-label', text: t('qw.proj.live') }), el('span', { class: 'muted small', id: 'pj-live-ref' })]),
-          el('div', { class: 'pj-stage-box live' }, [el('div', { id: 'pj-live-stage' })]),
-          el('div', { class: 'pj-controls' }, [
-            el('button', { class: 'btn btn-ghost', id: 'pj-prev', icon: 'chevronLeft', title: t('qw.proj.prevTitle'), onclick: () => step(-1) }),
-            el('span', { class: 'muted small pj-pos', id: 'pj-live-pos' }),
-            el('button', { class: 'btn pj-next', id: 'pj-next', title: t('qw.proj.nextTitle'), onclick: () => step(1) }, [t('qw.proj.next'), window.QWIcons.svg('chevronRight')]),
-            el('button', { class: 'btn btn-ghost', id: 'pj-clear', title: t('qw.proj.clearTitle'), text: t('qw.proj.clear'), onclick: () => { clearText = !clearText; sendLive(); } }),
-            el('button', { class: 'btn btn-ghost', id: 'pj-black', title: t('qw.proj.blackTitle'), text: t('qw.proj.black'), onclick: () => { blank = !blank; sendLive(); } })
-          ]),
           el('div', { class: 'pj-tabs' }, [
             el('button', { class: 'pj-tab active', 'data-tab': 'history', text: t('qw.proj.history'), onclick: () => tab('history') }),
             el('button', { class: 'pj-tab', 'data-tab': 'appearance', text: t('qw.proj.appearance'), onclick: () => tab('appearance') })
@@ -519,6 +724,11 @@
           el('div', { class: 'pj-tab-body hidden', id: 'pj-appearance' })
         ])
       ]));
+      // Os palcos mudam de tamanho com a janela: voltar a ajustar a letra
+      if (window.ResizeObserver) {
+        const observer = new ResizeObserver((entries) => entries.forEach((entry) => window.QWStage.refit(entry.target)));
+        ['pj-preview-stage', 'pj-live-stage'].forEach((id) => observer.observe($(id)));
+      }
       built = true;
     }
 
