@@ -1,6 +1,6 @@
 {
   "name": "quickverse",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "QuickVerse - aplicativo moderno para estudo bíblico rápido com leitor integrado",
   "main": "src/main.js",
   "scripts": {

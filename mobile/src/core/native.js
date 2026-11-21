@@ -15,6 +15,16 @@ export async function copy(text) {
   await Clipboard.write({ string: text });
 }
 
+/** Texto da área de transferência (consulta: copiar a referência noutro app e colar aqui) */
+export async function paste() {
+  try {
+    const { value, type } = await Clipboard.read();
+    return /^text/.test(type || 'text/plain') ? String(value || '') : '';
+  } catch (error) {
+    return '';
+  }
+}
+
 export async function shareText(text, title = 'QuickVerse') {
   try {
     if (isNative || navigator.share) {

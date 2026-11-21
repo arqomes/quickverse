@@ -44,3 +44,17 @@ test('rótulo no formato do desktop', () => {
   assert.strictEqual(label('joao', 3, [16, 17]), 'João 3:16-17');
   assert.strictEqual(label('daniel', 1), 'Daniel 1');
 });
+
+test('acha várias referências num texto livre (consulta de fora)', () => {
+  const { findReferences } = mod.exports;
+  const found = findReferences('Como diz Jo 3:16 e também Rm 8:28; 12:1-2, além de 1 Coríntios 13:4-7 e o Salmo 23.');
+  assert.deepStrictEqual(found.map((r) => label(r.bookId, r.chapter, r.verses)), [
+    'João 3:16', 'Romanos 8:28', 'Romanos 12:1-2', '1 Coríntios 13:4-7', 'Salmos 23'
+  ]);
+});
+
+test('não confunde palavras comuns com livros', () => {
+  const { findReferences } = mod.exports;
+  assert.deepStrictEqual(findReferences('os 3 discípulos foram em 2 barcos às 10:30').map((r) => r.bookId), []);
+  assert.deepStrictEqual(findReferences('capítulo 21 Romanos 3:23').map((r) => label(r.bookId, r.chapter, r.verses)), ['Romanos 3:23']);
+});

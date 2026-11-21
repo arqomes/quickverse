@@ -6,6 +6,7 @@
 import * as storage from './storage';
 import { getVersion, BIBLE_VERSIONS } from './bible';
 import SermonRefs from '../../../src/shared/utils/sermon-refs';
+import { BOOKS } from './refs';
 
 export const BLOCK_TYPES = ['intro', 'point', 'text', 'illustration', 'application', 'conclusion', 'note'];
 export const THEME_COLORS = ['orange', 'blue', 'green', 'purple', 'red', 'teal', 'yellow', 'gray'];
@@ -21,7 +22,7 @@ const DEFAULT_SETTINGS = {
   scrollY: 0
 };
 
-const FILES = ['settings', 'history', 'favorites', 'highlights', 'sermons', 'themes', 'documents'];
+const FILES = ['settings', 'history', 'favorites', 'highlights', 'sermons', 'themes', 'documents', 'plans'];
 
 export const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -45,7 +46,8 @@ export async function init() {
     storage.load('highlights', {}),
     storage.load('sermons', []),
     storage.load('themes', []),
-    storage.load('documents', [])
+    storage.load('documents', []),
+    storage.load('plans', [])
   ]);
   const settings = { ...DEFAULT_SETTINGS, ...storage.get('settings') };
   if (!getVersion(settings.version)) settings.version = DEFAULT_SETTINGS.version;
@@ -205,6 +207,36 @@ export const sermons = collection('sermons', sanitizeSermon);
 export const themes = collection('themes', sanitizeTheme);
 export const documents = collection('documents', sanitizeDocument);
 
+// ---------- planos de leitura (mesmos campos do plan-store.js do desktop) ----------
+const PLAN_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const BOOK_IDS = new Set(BOOKS.map((book) => book.id));
+
+export function sanitizePlan(raw, existing = null) {
+  const days = (Array.isArray(raw?.days) ? raw.days : []).slice(0, 1500).map((day) => (
+    (Array.isArray(day) ? day : []).slice(0, 20)
+      .filter((reading) => BOOK_IDS.has(reading?.bookId))
+      .map((reading) => ({
+        bookId: reading.bookId,
+        from: Math.max(1, parseInt(reading.from, 10) || 1),
+        to: Math.max(1, parseInt(reading.to, 10) || parseInt(reading.from, 10) || 1)
+      }))
+  ));
+  const done = [...new Set((Array.isArray(raw?.done) ? raw.done : [])
+    .filter((key) => typeof key === 'string' && /^\d+\.\d+$/.test(key)))];
+  return {
+    id: existing?.id || (typeof raw?.id === 'string' && raw.id) || uuid(),
+    name: str(raw?.name, 200),
+    templateId: str(raw?.templateId, 40),
+    startDate: PLAN_DATE.test(raw?.startDate) ? raw.startDate : today(),
+    days,
+    done,
+    createdAt: existing?.createdAt || str(raw?.createdAt, 40) || now(),
+    updatedAt: now()
+  };
+}
+
+export const plans = collection('plans', sanitizePlan);
+
 export const BLOCK_LABELS = {
   intro: 'Introdução', point: 'Ponto', text: 'Texto', illustration: 'Ilustração',
   application: 'Aplicação', conclusion: 'Conclusão', note: 'Nota'
@@ -298,7 +330,7 @@ export function addTo({ kind, id, blockId, ref, version, verses }) {
 const SHARE_FORMAT = 'quickword-share';
 
 export function shareFile(kind, id) {
-  const store = kind === 'sermon' ? sermons : kind === 'theme' ? themes : null;
+  const store = kind === 'sermon' ? sermons : kind === 'theme' ? themes : kind === 'plan' ? plans : null;
   const item = store?.get(id);
   if (!item) return null;
   const { id: _id, createdAt, updatedAt, ...data } = item;
@@ -308,7 +340,7 @@ export function shareFile(kind, id) {
   };
 }
 
-/** Lê um .qwshare; os planos de leitura do desktop ainda não existem no mobile */
+/** Lê um .qwshare (sermão, estudo ou plano de leitura, como no desktop) */
 export function importShare(text) {
   let payload;
   try {
@@ -318,8 +350,7 @@ export function importShare(text) {
   }
   if (payload?.format === 'quickverse-backup') return importBackup(payload);
   if (payload?.format !== SHARE_FORMAT || !payload.data || typeof payload.data !== 'object') return { ok: false, reason: 'invalid' };
-  if (payload.kind === 'plan') return { ok: false, reason: 'plan' };
-  const store = payload.kind === 'sermon' ? sermons : payload.kind === 'theme' ? themes : null;
+  const store = payload.kind === 'sermon' ? sermons : payload.kind === 'theme' ? themes : payload.kind === 'plan' ? plans : null;
   if (!store) return { ok: false, reason: 'invalid' };
   const { id: _id, createdAt, updatedAt, ...data } = payload.data;
   const item = store.save(data);
@@ -333,8 +364,8 @@ export function backupJson() {
 function importBackup(payload) {
   const data = payload.data || {};
   let count = 0;
-  ['sermons', 'themes', 'documents'].forEach((name) => {
-    const store = { sermons, themes, documents }[name];
+  ['sermons', 'themes', 'documents', 'plans'].forEach((name) => {
+    const store = { sermons, themes, documents, plans }[name];
     (Array.isArray(data[name]) ? data[name] : []).forEach((item) => {
       if (!store.get(item?.id)) { store.save(item); count += 1; }
     });

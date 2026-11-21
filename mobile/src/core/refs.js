@@ -64,3 +64,39 @@ export function label(bookId, chapter, verses = []) {
   const range = verses.length ? `:${compactVerses(verses)}` : '';
   return `${bookName(bookId)} ${chapter}${range}`;
 }
+
+/**
+ * Todas as referências num texto livre (artigo, PDF, mensagem): "Leia Jo 3:16 e Rm 8:28; 12:1-2".
+ * Uma referência sem livro a seguir a ";" ("12:1-2") continua o livro anterior.
+ * Só o capítulo ("Salmos 23") conta quando o nome do livro tem 3 letras ou mais
+ * (evita "os 3 discípulos" = Oseias 3).
+ * Devolve [{ bookId, chapter, verses, text }] sem repetidos.
+ */
+export function findReferences(text) {
+  const source = String(text || '').replace(/\s+/g, ' ').replace(/[–—]/g, '-');
+  const found = [];
+  const seen = new Set();
+  const add = (parsed, raw) => {
+    if (!parsed) return;
+    const key = `${parsed.bookId}|${parsed.chapter}|${parsed.verses.join(',')}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    found.push({ ...parsed, text: raw.trim() });
+  };
+  const pattern = /(?:(?<![\dA-Za-zÀ-ÿ])([1-3]|I{1,3})\s*\.?\s*)?(?<![\dA-Za-zÀ-ÿ])([A-Za-zÀ-ÿ]{2,}\.?(?:\s+(?:dos|de|da|do)\s+[A-Za-zÀ-ÿ]+)?)\s*(\d{1,3})(?:\s*[:.]\s*(\d{1,3}(?:\s*-\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?!\s*:)(?:\s*-\s*\d{1,3})?)*))?((?:\s*;\s*\d{1,3}\s*:\s*\d{1,3}(?:\s*-\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?!\s*:)(?:\s*-\s*\d{1,3})?)*)*)/g;
+  let match;
+  while ((match = pattern.exec(source))) {
+    const [, number, name, chapter, verses, more] = match;
+    const book = `${number ? `${number} ` : ''}${name.replace(/\.$/, '')}`;
+    const parsed = !verses && name.replace(/\.$/, '').length < 3 ? null
+      : parse(`${book} ${chapter}${verses ? `:${verses.replace(/\s+/g, '')}` : ''}`);
+    // Não era referência ("de 1 Coríntios"): tentar de novo a partir do carácter seguinte
+    if (!parsed) { pattern.lastIndex = match.index + 1; continue; }
+    add(parsed, `${book} ${chapter}${verses ? `:${verses}` : ''}`);
+    // Continuações do mesmo livro: "; 12:1-2"
+    (more || '').split(';').map((part) => part.trim()).filter(Boolean).forEach((part) => {
+      add(parse(`${book} ${part.replace(/\s+/g, '')}`), `${book} ${part}`);
+    });
+  }
+  return found;
+}

@@ -8,6 +8,7 @@ import { label, parse, bookName } from '../core/refs';
 import { chapterCommentary } from '../core/commentary';
 import { copy, shareText } from '../core/native';
 import * as speech from '../core/speech';
+import { xrefLabel, xrefVerses, XREF_ATTRIBUTION } from '../core/xrefs';
 
 let app = null;   // { goTo, switchTab, openSermon, openTheme, openDocument }
 export function bindApp(api) { app = api; }
@@ -135,6 +136,44 @@ export async function commentarySheet(bookId, chapter, verse) {
         if (button && (button.dataset.on === '1') !== mine) render();
       });
       render();
+    }
+  });
+}
+
+// ---------- referências cruzadas ----------
+
+/** Todas as referências de um versículo, com o texto de cada uma (na versão do leitor) */
+export async function xrefSheet(bookId, chapter, verse, list, focusIndex = null) {
+  const versionId = data.settings().version;
+  const [source] = await bible.getVerses(versionId, bookId, chapter, [verse]).catch(() => []);
+  openSheet({
+    title: `Referências · ${bookName(bookId)} ${chapter}:${verse}`,
+    tall: true,
+    content: (body, sheet) => {
+      if (source) body.appendChild(el('blockquote', { class: 'xref-source' }, verseNodes(source.text)));
+      body.appendChild(el('p', { class: 'muted small', text: `${list.length} ${list.length === 1 ? 'referência' : 'referências'}, da mais votada para a menos votada. Toque para abrir.` }));
+      const items = list.map((x, index) => {
+        const text = el('p', { class: 'xref-text muted', text: '…' });
+        const item = el('button', {
+          class: `xref-item${index === focusIndex ? ' focus' : ''}`,
+          onclick: () => { sheet.close(); app.goTo({ bookId: x.bookId, chapter: x.chapter, verses: xrefVerses(x) }); }
+        }, [el('b', { text: xrefLabel(x, true) }), text]);
+        body.appendChild(item);
+        return { x, text };
+      });
+      body.appendChild(el('p', { class: 'muted small attribution', text: XREF_ATTRIBUTION }));
+      // Texto aos poucos (os mais votados primeiro), sem bloquear a folha
+      (async () => {
+        for (const { x, text } of items) {
+          if (sheet.closed) return;
+          const verses = await bible.getVerses(versionId, x.bookId, x.chapter, xrefVerses(x)).catch(() => []);
+          clear(text);
+          text.classList.remove('muted');
+          if (!verses.length) { text.textContent = `Não está em ${versionId}.`; text.classList.add('muted'); continue; }
+          verses.forEach((v) => text.append(...(verses.length > 1 ? [el('sup', { text: v.verse })] : []), ...verseNodes(v.text), ' '));
+        }
+      })();
+      if (focusIndex !== null) requestAnimationFrame(() => body.querySelector('.xref-item.focus')?.scrollIntoView({ block: 'center' }));
     }
   });
 }

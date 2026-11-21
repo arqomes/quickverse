@@ -98,6 +98,67 @@ function buildCommentaries() {
   return commentaries.map((c) => `${c.book} (${Object.keys(c.chapters).length} cap.)`).join(', ');
 }
 
+/**
+ * Referências cruzadas (OpenBible.info, CC BY): database/crossrefs.sqlite do desktop,
+ * um ficheiro por livro em www/data/xrefs/<livro>.json:
+ * { capítulo: { versículo: [[livro, cap, vers, capFim, versFim], ...] } }, pela ordem de relevância.
+ * Os livros vão pelo número de ordem (1 = Gênesis … 66 = Apocalipse).
+ */
+function buildCrossrefs() {
+  const file = path.join(ROOT, 'database', 'crossrefs.sqlite');
+  if (!fs.existsSync(file)) return 'sem crossrefs.sqlite';
+  const db = new DatabaseSync(file, { readOnly: true });
+  const byOrder = new Map(BOOKS.map((book) => [book.order, book.id]));
+  const dir = path.join(OUT, 'xrefs');
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const rows = db.prepare('SELECT book, chapter, verse, to_book, to_chapter, to_verse, to_end_chapter, to_end_verse, votes FROM xref ORDER BY book, chapter, verse, rank').all();
+  const books = new Map();
+  // Pontuação de "versículo marcante" (devocional): votos das passagens que apontam para ele,
+  // mais um quarto dos votos das que ele cita. João 3:16, Salmo 23:1 e Romanos 8:28 ficam no topo.
+  const score = new Map();
+  const addScore = (order, chapter, verse, value) => {
+    const key = `${order}|${chapter}|${verse}`;
+    score.set(key, (score.get(key) || 0) + value);
+  };
+  rows.forEach((r) => {
+    const weight = Math.max(0, r.votes || 0);
+    addScore(r.book, r.chapter, r.verse, weight / 4);
+    const endChapter = r.to_end_chapter || r.to_chapter;
+    const endVerse = endChapter === r.to_chapter ? Math.min(r.to_end_verse || r.to_verse, r.to_verse + 5) : r.to_verse;
+    for (let v = r.to_verse; v <= endVerse; v += 1) addScore(r.to_book, r.to_chapter, v, weight);
+  });
+  rows.forEach((r) => {
+    const id = byOrder.get(r.book);
+    if (!id || !byOrder.has(r.to_book)) return;
+    const book = books.get(id) || books.set(id, {}).get(id);
+    const chapter = book[r.chapter] || (book[r.chapter] = {});
+    const list = chapter[r.verse] || (chapter[r.verse] = []);
+    const entry = [r.to_book, r.to_chapter, r.to_verse];
+    const endChapter = r.to_end_chapter || r.to_chapter;
+    const endVerse = r.to_end_verse || r.to_verse;
+    if (endChapter !== r.to_chapter || endVerse !== r.to_verse) entry.push(endChapter, endVerse);
+    list.push(entry);
+  });
+  db.close();
+  // "s": { capítulo: { versículo: pontuação } }
+  score.forEach((value, key) => {
+    const [order, chapter, verse] = key.split('|').map(Number);
+    const id = byOrder.get(order);
+    if (!id || value < 1) return;
+    const book = books.get(id) || books.set(id, {}).get(id);
+    const s = book.s || (book.s = {});
+    (s[chapter] || (s[chapter] = {}))[verse] = Math.round(value);
+  });
+  let bytes = 0;
+  books.forEach((data, id) => {
+    const json = JSON.stringify(data);
+    bytes += json.length;
+    fs.writeFileSync(path.join(dir, `${id}.json`), json);
+  });
+  return `${rows.length} referências, ${books.size} livros, ${(bytes / 1048576).toFixed(1)} MB`;
+}
+
 function main() {
   const only = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
   fs.mkdirSync(OUT, { recursive: true });
@@ -107,6 +168,7 @@ function main() {
     if (result) console.log(`  ${result.id}: ${result.books} livros, ${result.mb} MB`);
   });
   console.log(`Comentários: ${buildCommentaries()}`);
+  console.log(`Referências cruzadas: ${buildCrossrefs()}`);
 }
 
 main();

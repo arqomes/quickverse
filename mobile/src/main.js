@@ -11,6 +11,8 @@ import { bindApp } from './ui/actions';
 import { loadCommentaries } from './core/commentary';
 import { createSabbath } from './ui/sabbath';
 import { mountPlayer } from './ui/player';
+import { startLookup } from './ui/lookup';
+import * as reminders from './core/reminders';
 
 const TABS = [
   ['read', 'Ler', 'book'],
@@ -75,7 +77,8 @@ async function start() {
   }
 
   const reader = createReader(views.read);
-  const search = createSearch(views.search, { goTo });
+  const lookupApp = { goTo, searchWords: (text) => { while (hasLayers()) backLayer(); show('search'); search.searchWords(text); } };
+  const search = createSearch(views.search, { goTo, app: lookupApp });
   const study = createStudy(views.study, { goTo });
   const saved = createSaved(views.saved, { goTo });
   // Escola Sabatina: módulo próprio (como a secção do desktop); o cartão da aba Estudo abre-a
@@ -105,6 +108,16 @@ async function start() {
   });
 
   mountPlayer();
+  startLookup(lookupApp);
+  // Lembretes do plano: tocar abre o versículo; reagendar ao abrir e ao voltar ao app
+  reminders.onOpen((extra) => goTo({ bookId: extra.bookId, chapter: extra.chapter, verses: [extra.verse] }));
+  reminders.start();
+  let lastSchedule = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || Date.now() - lastSchedule < 60 * 60 * 1000) return;
+    lastSchedule = Date.now();
+    reminders.schedule();
+  });
   await reader.start();
   loadCommentaries();
   native.hideSplash();

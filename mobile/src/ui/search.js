@@ -4,8 +4,10 @@ import { el, clear, icon, segmented, emptyState, plainVerse } from './dom';
 import * as bible from '../core/bible';
 import * as data from '../core/data';
 import { parse, label, bookName, BOOK_BY_ID } from '../core/refs';
+import { paste } from '../core/native';
+import { showLookup } from './lookup';
 
-export function createSearch(root, { goTo }) {
+export function createSearch(root, { goTo, app = { goTo } }) {
   const opts = { mode: 'all', scope: 'all' };
   const input = el('input', {
     class: 'search-input', type: 'search', placeholder: 'Referência ou palavras (ex.: jo 3 16, graça)',
@@ -20,7 +22,13 @@ export function createSearch(root, { goTo }) {
 
   root.append(
     el('header', { class: 'top-bar search-bar' }, [
-      el('div', { class: 'search-box' }, [icon('search', 20), input])
+      el('div', { class: 'search-box' }, [icon('search', 20), input]),
+      // Como o Ctrl+Alt+A do desktop: copiar a referência noutro app e consultar aqui
+      el('button', { class: 'icon-btn', 'aria-label': 'Colar e consultar', title: 'Colar e consultar', onclick: async () => {
+        const text = (await paste()).trim();
+        if (!text) return;
+        showLookup(text, { app });
+      } }, [icon('clipboard')])
     ]),
     el('div', { class: 'scroll' }, [preview, filters, results])
   );
@@ -138,6 +146,8 @@ export function createSearch(root, { goTo }) {
 
   return {
     focus: () => setTimeout(() => input.focus(), 80),
+    /** Pesquisar estas palavras (vindo da consulta sem referências) */
+    searchWords: (text) => { input.value = text; clear(preview); runWords(); },
     refresh: () => { if (!input.value.trim()) { clear(results); showRecent(); } }
   };
 }

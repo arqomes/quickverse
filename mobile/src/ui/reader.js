@@ -8,6 +8,8 @@ import { chapterCommentary, loadCommentaries } from '../core/commentary';
 import * as actions from './actions';
 import * as speech from '../core/speech';
 import { openCard } from './card';
+import { chapterXrefs, xrefLabel } from '../core/xrefs';
+import { noteReading } from '../core/reminders';
 
 export function createReader(root) {
   const state = {
@@ -52,6 +54,7 @@ export function createReader(root) {
       favButton,
       el('button', { class: 'act', onclick: () => { const v = selectedList(); actions.compareSheet(state.bookId, state.chapter, v); } }, [icon('layers'), el('span', { text: 'Comparar' })]),
       commentButton,
+      el('button', { class: 'act', onclick: () => openSelectedXrefs() }, [icon('link'), el('span', { text: 'Referências' })]),
       el('button', { class: 'act', onclick: () => { const v = selectedList(); clearSelection(); listen({ only: v }); } }, [icon('sound'), el('span', { text: 'Ouvir' })]),
       el('button', { class: 'act', onclick: () => { const v = selectedList(); clearSelection(); openCard(state.bookId, state.chapter, v); } }, [icon('image'), el('span', { text: 'Cartão' })]),
       el('button', { class: 'act accent', onclick: () => { const v = selectedList(); actions.addToSheet(state.bookId, state.chapter, v); clearSelection(); } }, [icon('plus'), el('span', { text: 'Adicionar a…' })])
@@ -102,14 +105,21 @@ export function createReader(root) {
       if (ticket === state.loading) renderError();
       return;
     }
-    const commentary = await chapterCommentary(state.bookId, state.chapter);
+    const [commentary, xrefs] = await Promise.all([
+      chapterCommentary(state.bookId, state.chapter),
+      chapterXrefs(state.bookId, state.chapter).catch(() => ({}))
+    ]);
     if (ticket !== state.loading) return;
 
     state.verses = chapterVerses;
     state.commentary = commentary;
+    state.xrefs = xrefs || {};
     bookButton.firstChild.textContent = `${bookName(state.bookId)} ${state.chapter}`;
     data.setSettings({ last: { bookId: state.bookId, chapter: state.chapter } });
-    if (!missing) data.addHistory({ bookId: state.bookId, chapter: state.chapter, version: versionId });
+    if (!missing) {
+      data.addHistory({ bookId: state.bookId, chapter: state.chapter, version: versionId });
+      noteReading(state.bookId, state.chapter);
+    }
 
     if (verses.length) state.target = new Set(verses.map(Number));
     else if (!keepScroll) state.target = new Set();
@@ -256,6 +266,7 @@ export function createReader(root) {
       }, [
         el('sup', { class: 'vn', text: verse }),
         ...verseNodes(text),
+        xrefLine(verse, settings),
         commented[String(verse)] ? el('button', {
           class: 'cm', 'aria-label': `Comentário do versículo ${verse}`,
           onclick: (e) => { e.stopPropagation(); actions.commentarySheet(state.bookId, state.chapter, verse); }
@@ -470,6 +481,28 @@ export function createReader(root) {
     load({ keepScroll: true });
   }
 
+  // Referências cruzadas debaixo do versículo (como no QuickWord do desktop): as 3 mais votadas e "+N"
+  const XREF_INLINE = 3;
+  function xrefLine(verse, settings) {
+    const list = state.xrefs?.[String(verse)];
+    if (settings.xrefs === false || settings.flow || !list?.length) return null;
+    const shown = list.slice(0, XREF_INLINE);
+    const open = (index) => (event) => { event.stopPropagation(); actions.xrefSheet(state.bookId, state.chapter, verse, list, index); };
+    return el('span', { class: 'xrefs' }, [
+      ...shown.map((x, i) => el('button', { class: 'xref', text: xrefLabel(x), onclick: open(i) })),
+      list.length > shown.length ? el('button', { class: 'xref more', text: `+${list.length - shown.length}`, onclick: open(null) }) : null
+    ]);
+  }
+
+  async function openSelectedXrefs() {
+    const [verse] = selectedList();
+    if (!verse) return;
+    const list = state.xrefs?.[String(verse)] || [];
+    if (!list.length) { toast('Sem referências cruzadas para este versículo'); return; }
+    clearSelection();
+    actions.xrefSheet(state.bookId, state.chapter, verse, list, null);
+  }
+
   function textSheet() {
     openSheet({
       title: 'Texto',
@@ -482,9 +515,12 @@ export function createReader(root) {
         });
         const flow = el('input', { type: 'checkbox', checked: settings.flow });
         flow.addEventListener('change', () => { data.setSettings({ flow: flow.checked }); render(); });
+        const xrefs = el('input', { type: 'checkbox', checked: settings.xrefs !== false });
+        xrefs.addEventListener('change', () => { data.setSettings({ xrefs: xrefs.checked }); render(); });
         body.append(
           el('label', { class: 'setting' }, [el('span', { text: 'Tamanho' }), el('div', { class: 'range-row' }, [el('small', { text: 'A' }), size, el('b', { text: 'A' })])]),
-          el('label', { class: 'setting row' }, [el('span', { text: 'Texto corrido (sem quebra entre versículos)' }), flow])
+          el('label', { class: 'setting row' }, [el('span', { text: 'Texto corrido (sem quebra entre versículos)' }), flow]),
+          el('label', { class: 'setting row' }, [el('span', { text: 'Referências cruzadas debaixo de cada versículo' }), xrefs])
         );
       }
     });

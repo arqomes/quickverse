@@ -8,6 +8,7 @@ import { bookName } from '../core/refs';
 import { openSermon, openTheme, openDocument, htmlToText, THEME_COLOR_HEX } from './editors';
 import { pickTextFile } from '../core/native';
 import { openSabbath, todaySummary } from './sabbath';
+import { renderPlans, newPlanSheet, todayCard } from './plans';
 
 export function createStudy(root, { goTo }) {
   let section = 'sermons';
@@ -20,6 +21,13 @@ export function createStudy(root, { goTo }) {
     el('div', { class: 'card-main' }, [el('b', { text: 'Escola Sabatina' }), ssText]),
     icon('right', 18)
   ]);
+  // Plano de leitura: cartão com a leitura de hoje
+  const planSlot = el('div', { class: 'plan-slot' });
+  const refreshPlan = () => {
+    clear(planSlot);
+    const card = todayCard({ goTo, onChange: () => render() });
+    if (card) planSlot.appendChild(card);
+  };
   let ssLoaded = 0;
   const refreshSabbath = () => {
     if (Date.now() - ssLoaded < 30 * 60 * 1000) return;
@@ -35,17 +43,19 @@ export function createStudy(root, { goTo }) {
       el('button', { class: 'icon-btn', icon: 'import', 'aria-label': 'Importar .qwshare', title: 'Importar .qwshare', onclick: () => importFile() })
     ]),
     el('div', { class: 'tab-strip' }, [segmented([
-      ['sermons', 'Sermões'], ['themes', 'Estudos'], ['docs', 'Documentos'], ['commentaries', 'Comentários']
+      ['sermons', 'Sermões'], ['themes', 'Estudos'], ['plans', 'Planos'], ['docs', 'Documentos'], ['commentaries', 'Comentários']
     ], section, (value) => { section = value; render(); })]),
-    el('div', { class: 'scroll' }, [el('div', { class: 'ss-card-wrap' }, [ssCard]), list]),
+    el('div', { class: 'scroll' }, [el('div', { class: 'ss-card-wrap' }, [ssCard, planSlot]), list]),
     fab
   );
 
   function render() {
     clear(list);
     refreshSabbath();
+    refreshPlan();
     fab.hidden = section === 'commentaries';
-    if (section === 'sermons') renderSermons();
+    if (section === 'plans') renderPlans(list, { goTo, onChange: () => render() });
+    else if (section === 'sermons') renderSermons();
     else if (section === 'themes') renderThemes();
     else if (section === 'docs') renderDocs();
     else renderCommentaries();
@@ -129,6 +139,7 @@ export function createStudy(root, { goTo }) {
   }
 
   function createNew() {
+    if (section === 'plans') { newPlanSheet({ goTo, onChange: () => render() }); return; }
     if (section === 'sermons') openSermon(data.newSermon().id, render);
     else if (section === 'themes') openTheme(data.themes.save({ name: '', refs: [], version: data.settings().version }).id, render);
     else if (section === 'docs') openDocument(data.documents.save({ title: '', html: '' }).id, render);
@@ -141,15 +152,18 @@ export function createStudy(root, { goTo }) {
     if (file.error) return toast('Arquivo grande demais');
     const result = data.importShare(file.text);
     if (!result.ok) {
-      toast(result.reason === 'plan' ? 'Planos de leitura ainda não existem no celular' : 'Arquivo inválido');
+      toast('Arquivo inválido');
       return;
     }
     if (result.kind === 'backup') { toast(`Backup restaurado (${result.count} itens novos)`); render(); return; }
-    section = result.kind === 'sermon' ? 'sermons' : 'themes';
-    root.querySelectorAll('.tab-strip button').forEach((b, i) => b.classList.toggle('active', i === (section === 'sermons' ? 0 : 1)));
+    section = { sermon: 'sermons', theme: 'themes', plan: 'plans' }[result.kind];
+    const order = ['sermons', 'themes', 'plans', 'docs', 'commentaries'];
+    root.querySelectorAll('.tab-strip button').forEach((b, i) => b.classList.toggle('active', order[i] === section));
     render();
     toast(`Importado: “${result.name || 'sem título'}”`);
-    if (result.kind === 'sermon') openSermon(result.id, render); else openTheme(result.id, render);
+    if (result.kind === 'sermon') openSermon(result.id, render);
+    else if (result.kind === 'theme') openTheme(result.id, render);
+    else import('./plans').then((m) => m.openPlan(result.id, { goTo, onChange: () => render() }));
   }
 
   render();

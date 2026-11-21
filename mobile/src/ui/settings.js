@@ -6,6 +6,9 @@ import * as bible from '../core/bible';
 import { shareFile, pickTextFile } from '../core/native';
 import { openSupport } from './support';
 import * as speech from '../core/speech';
+import * as reminders from '../core/reminders';
+import { reminderSheet } from './plans';
+import { XREF_ATTRIBUTION } from '../core/xrefs';
 
 export const APP_VERSION = '1.0.0';
 
@@ -42,6 +45,9 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
       el('h2', { class: 'section-title', text: 'Bíblia' }),
       row('Versão do leitor', `${s.version} — ${bible.getVersion(s.version)?.name || ''}`, () => versionSheet()),
       row('Versões na comparação', `${s.compare.length} escolhidas`, () => compareSheet()),
+
+      el('h2', { class: 'section-title', text: 'Devocional' }),
+      row('Devocional ao longo do dia', reminders.prefs().enabled ? `A cada ${reminders.prefs().every} h, das ${reminders.prefs().from}h às ${reminders.prefs().to}h` : 'Desligado', () => reminderSheet({ onDone: () => render() })),
 
       el('h2', { class: 'section-title', text: 'Leitura em voz alta' }),
       row('Voz', voiceLabel(), () => voiceSheet()),
@@ -192,9 +198,14 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
     openSheet({
       title: 'Versões e licenças',
       tall: true,
-      content: (sheetBody) => bible.BIBLE_VERSIONS.forEach((v) => sheetBody.appendChild(el('div', { class: 'license' }, [
-        el('b', { text: `${v.id} — ${v.name}` }), el('p', { class: 'muted small', text: v.attribution })
-      ])))
+      content: (sheetBody) => {
+        bible.BIBLE_VERSIONS.forEach((v) => sheetBody.appendChild(el('div', { class: 'license' }, [
+          el('b', { text: `${v.id} — ${v.name}` }), el('p', { class: 'muted small', text: v.attribution })
+        ])));
+        sheetBody.appendChild(el('div', { class: 'license' }, [
+          el('b', { text: 'Referências cruzadas' }), el('p', { class: 'muted small', text: XREF_ATTRIBUTION })
+        ]));
+      }
     });
   }
 
