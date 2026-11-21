@@ -100,6 +100,27 @@ export function showLookup(text, { app, fromOutside = false } = {}) {
   });
 }
 
+/** Botão flutuante por cima dos outros apps: { supported, enabled, permitted } */
+export async function bubbleStatus() {
+  if (!native) return { enabled: false, permitted: false, supported: false };
+  try {
+    return { supported: true, ...(await Lookup.bubbleStatus()) };
+  } catch (error) {
+    return { enabled: false, permitted: false, supported: false };
+  }
+}
+
+/** Liga/desliga o botão flutuante; sem a permissão, o Android abre a página onde ela se dá */
+export async function setBubble(enabled) {
+  if (!native) return { enabled: false, permitted: false, supported: false };
+  try {
+    return { supported: true, ...(await Lookup.setBubble({ enabled })) };
+  } catch (error) {
+    console.error(error);
+    return { enabled: false, permitted: false, supported: false };
+  }
+}
+
 /** Pôr o bloco "Consultar versículo" na cortina do Android (pede confirmação ao usuário) */
 export async function requestTile() {
   if (!native) return { supported: false };

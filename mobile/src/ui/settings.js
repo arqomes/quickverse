@@ -9,7 +9,7 @@ import * as speech from '../core/speech';
 import * as reminders from '../core/reminders';
 import { reminderSheet } from './plans';
 import { XREF_ATTRIBUTION } from '../core/xrefs';
-import { requestTile, setAutoLookup } from './lookup';
+import { requestTile, setAutoLookup, bubbleStatus, setBubble } from './lookup';
 
 export const APP_VERSION = '1.0.0';
 
@@ -49,6 +49,7 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
 
       el('h2', { class: 'section-title', text: 'Consultar de outros apps' }),
       toggle('Consultar o que copiei ao abrir o app', 'Copiou “Jo 3:16” noutro app? Ao voltar ao QuickVerse, o versículo aparece sozinho', s.lookupClipboard !== false, (v) => { data.setSettings({ lookupClipboard: v }); setAutoLookup(v); }),
+      bubbleToggle(),
       action('search', 'Como consultar um versículo de fora', 'Navegador, PDF, documentos e mensagens', () => lookupHelp()),
 
       el('h2', { class: 'section-title', text: 'Devocional' }),
@@ -141,6 +142,7 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
       content: (sheetBody) => sheetBody.append(
         el('p', { class: 'muted', text: 'Como o Ctrl+Alt+A do QuickVerse no computador: veja o versículo sem sair do que está lendo.' }),
         helpItem('★', 'Copiar e abrir o QuickVerse', 'O mais simples: copie a referência (ou um parágrafo com várias) e abra ou volte ao QuickVerse. Os versículos aparecem sozinhos.'),
+        helpItem('●', 'Botão flutuante', 'O mais parecido com o Ctrl+Alt+A: ligue “Botão flutuante” em Ajustes. Fica um botão do QuickVerse por cima dos outros apps — copie a referência e toque nele. Arraste-o para onde não atrapalhe.'),
         helpItem('1', 'Copiar e tocar no bloco', 'Copie a referência (ex.: “Jo 3:16” ou um parágrafo com várias) em qualquer app, desça a cortina do Android e toque em “Consultar versículo”. Na primeira vez, adicione o bloco: cortina › lápis (editar) › arraste “Consultar versículo”.'),
         el('button', { class: 'btn primary block', onclick: async () => {
           const result = await requestTile();
@@ -153,6 +155,33 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
         helpItem('5', 'Dentro do app', 'Na aba Buscar, o botão da prancheta consulta o que estiver copiado.')
       )
     });
+  }
+
+  /** Botão flutuante da consulta: o estado verdadeiro (opção + permissão) vem do Android */
+  function bubbleToggle() {
+    const input = el('input', { type: 'checkbox', class: 'switch' });
+    const hint = el('small', { class: 'muted block', text: 'Um botão do QuickVerse por cima dos outros apps: copie a referência e toque nele' });
+    const show = (status) => {
+      input.checked = !!(status.enabled && status.permitted);
+      hint.textContent = status.enabled && !status.permitted
+        ? 'Falta autorizar “Sobrepor a outras apps” para o QuickVerse: ligue de novo para abrir a página'
+        : 'Um botão do QuickVerse por cima dos outros apps: copie a referência e toque nele';
+    };
+    bubbleStatus().then(show);
+    // Ao voltar da página da permissão do Android, o interruptor mostra o estado novo
+    const refresh = () => {
+      if (!input.isConnected) document.removeEventListener('visibilitychange', refresh);
+      else if (!document.hidden) bubbleStatus().then(show);
+    };
+    document.addEventListener('visibilitychange', refresh);
+    input.addEventListener('change', async () => {
+      const status = await setBubble(input.checked);
+      show(status);
+      if (!status.supported) toast('Só no aplicativo Android');
+      else if (status.enabled && !status.permitted) toast('Autorize o QuickVerse a aparecer por cima e volte ao app');
+      else if (status.enabled) toast('Botão ligado: aparece quando você sair do QuickVerse');
+    });
+    return el('label', { class: 'setting-row' }, [el('span', {}, ['Botão flutuante', hint]), input]);
   }
 
   function helpItem(number, title, text) {

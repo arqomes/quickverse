@@ -7,4 +7,8 @@
     <string name="lookup_tile">Consultar versículo</string>
     <string name="lookup_shortcut_short">Consultar copiado</string>
     <string name="lookup_shortcut_long">Consultar o que copiei</string>
+    <string name="lookup_bubble_channel">Botão flutuante da consulta</string>
+    <string name="lookup_bubble_title">Consultar versículo copiado</string>
+    <string name="lookup_bubble_text">Copie a referência e toque aqui ou no botão flutuante</string>
+    <string name="lookup_bubble_hide">Esconder o botão</string>
 </resources>

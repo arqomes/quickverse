@@ -9,7 +9,9 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Icon;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.util.Log;
 
 import com.getcapacitor.JSObject;
@@ -156,6 +158,38 @@ public class LookupPlugin extends Plugin {
                 call.resolve(result);
             }
         );
+    }
+
+    /** Botão flutuante por cima dos outros apps: { enabled, permitted } */
+    @PluginMethod
+    public void bubbleStatus(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("enabled", FloatingLookupService.enabled(getContext()));
+        result.put("permitted", FloatingLookupService.permitted(getContext()));
+        call.resolve(result);
+    }
+
+    /**
+     * Liga ou desliga o botão flutuante. Sem a permissão "Sobrepor a outras apps", abre a
+     * página do Android onde a pessoa a dá; o botão aparece quando ela volta ao app.
+     */
+    @PluginMethod
+    public void setBubble(PluginCall call) {
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        FloatingLookupService.setEnabled(getContext(), enabled);
+        boolean permitted = FloatingLookupService.permitted(getContext());
+        if (enabled && !permitted && Build.VERSION.SDK_INT >= 23) {
+            try {
+                getActivity().startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getContext().getPackageName())));
+            } catch (Exception error) {
+                Log.w(TAG, "overlay settings", error);
+            }
+        }
+        JSObject result = new JSObject();
+        result.put("enabled", enabled);
+        result.put("permitted", permitted);
+        call.resolve(result);
     }
 
     /** Voltar ao app de onde veio o texto (o QuickVerse fica em segundo plano) */
