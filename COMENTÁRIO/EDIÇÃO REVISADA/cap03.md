@@ -8,59 +8,59 @@ Nabucodonosor ergue uma imagem de ouro na planície de Dura. O texto descreve su
 
 O capítulo retoma a imagem do sonho de Daniel 2 e transforma a visão em prova pública de lealdade. Stefanovic observa que a sequência de decreto, adoração e ameaça mortal prepara o leitor para a questão que reaparece em Apocalipse 13. A história não trata apenas de coragem individual: pergunta quem tem autoridade para exigir culto. [Stefanovic, pp. 119–123, 146–147.]
 
+A altura e a largura da imagem são apresentadas em proporções que podem sugerir uma estrutura elevada sobre um pedestal. Stefanovic considera provável que ela fosse uma construção revestida de ouro, prática conhecida na fabricação de imagens cultuais. A relação com a cabeça de ouro de Daniel 2 torna expressiva a imagem inteiramente dourada: a ordem do rei enfatiza a permanência de seu poder. [Stefanovic, pp. 123–125.]
+
 ## Daniel 3:2
 
 O rei convoca autoridades de várias categorias para a dedicação da imagem. A reunião transforma a cerimônia em assunto de Estado, envolvendo representantes da administração imperial. Religião e autoridade política aparecem estreitamente ligadas. [Stefanovic, pp. 122–129.]
 
-A altura e a largura da imagem são apresentadas em proporções que podem sugerir uma estrutura elevada sobre um pedestal. Stefanovic considera provável que ela fosse uma construção revestida de ouro, prática conhecida na fabricação de imagens cultuais. A relação com a cabeça de ouro de Daniel 2 torna expressiva a imagem inteiramente dourada: a ordem do rei enfatiza a permanência de seu poder. [Stefanovic, pp. 123–125.]
+A lista de oficiais dá à cerimônia alcance imperial. Stefanovic entende a convocação como juramento público de lealdade que unia administração, política e culto. Entre os participantes estão os três jovens, já colocados em cargos de governo no fim do capítulo anterior; Daniel não é mencionado. [Stefanovic, pp. 122–126.]
 
 ## Daniel 3:3
 
 As autoridades se reúnem diante da imagem que o rei levantou. A repetição dos cargos destaca o caráter público e abrangente da cerimônia. A cena prepara o contraste entre a obediência coletiva e a decisão dos três jovens. [Stefanovic, pp. 124–129.]
 
-A lista de oficiais dá à cerimônia alcance imperial. Stefanovic entende a convocação como juramento público de lealdade que unia administração, política e culto. Entre os participantes estão os três jovens, já colocados em cargos de governo no fim do capítulo anterior; Daniel não é mencionado. [Stefanovic, pp. 122–126.]
+A repetição dos títulos de 3:2 cria solenidade e insiste que todas as autoridades devem comparecer. A cerimônia é cuidadosamente organizada: imagem, convocação, proclamação e música. Essa ordem administrativa contrasta com a fidelidade dos três, que se recusará a obedecer quando o decreto invadir a esfera do culto. [Stefanovic, pp. 123–126.]
 
 ## Daniel 3:4
 
 O arauto dirige a ordem a povos, nações e línguas. A linguagem de abrangência universal reforça a pretensão do decreto imperial. A diversidade dos destinatários contrasta com a uniformidade de comportamento exigida. [Stefanovic, pp. 124–129.]
 
-A repetição dos títulos de 3:2 cria solenidade e insiste que todas as autoridades devem comparecer. A cerimônia é cuidadosamente organizada: imagem, convocação, proclamação e música. Essa ordem administrativa contrasta com a fidelidade dos três, que se recusará a obedecer quando o decreto invadir a esfera do culto. [Stefanovic, pp. 123–126.]
+A proclamação dirige-se a povos, nações e línguas, fórmula que apresenta o império como universal. O decreto exige que a população participe no mesmo gesto. Em Daniel, a universalidade reivindicada pelos reis é temporária; a visão do capítulo 2 reserva o domínio permanente ao reino de Deus. [Stefanovic, pp. 124–127.]
 
 ## Daniel 3:5
 
 Ao som dos instrumentos, todos devem prostrar-se e adorar a imagem. O ato exigido não é apenas presença cívica, pois o texto o descreve como adoração. A música funciona como sinal coletivo para a obediência. [Stefanovic, pp. 125–129.]
 
-A proclamação dirige-se a povos, nações e línguas, fórmula que apresenta o império como universal. O decreto exige que a população participe no mesmo gesto. Em Daniel, a universalidade reivindicada pelos reis é temporária; a visão do capítulo 2 reserva o domínio permanente ao reino de Deus. [Stefanovic, pp. 124–127.]
+A música sinaliza o momento em que todos devem prostrar-se. Stefanovic nota a variedade de instrumentos e a força ritual do som coletivo: a cerimônia transforma a obediência num ato sincronizado. A questão dos jovens não é a música em si, mas o culto que ela convoca. [Stefanovic, pp. 125–127.]
 
 ## Daniel 3:6
 
 Quem não se prostrar será lançado numa fornalha de fogo. A ameaça transforma a cerimônia em imposição sob pena de morte. O capítulo coloca a fidelidade religiosa diante de uma coação política concreta. [Stefanovic, pp. 125–129.]
 
-A música sinaliza o momento em que todos devem prostrar-se. Stefanovic nota a variedade de instrumentos e a força ritual do som coletivo: a cerimônia transforma a obediência num ato sincronizado. A questão dos jovens não é a música em si, mas o culto que ela convoca. [Stefanovic, pp. 125–127.]
+A pena é imediata e pública. O forno ardente, comum em uma região onde tijolos eram produzidos em fornos, torna o decreto uma ameaça plausível e visível. O rei tenta fazer da coerção o fundamento da unidade política. O contraste com o livramento posterior mostra os limites dessa autoridade. [Stefanovic, pp. 126–128.]
 
 ## Daniel 3:7
 
 Ao ouvir a música, os povos se prostram diante da imagem. A repetição dos instrumentos e dos destinatários acentua a conformidade pública. A narrativa logo revelará uma exceção que provoca denúncia. [Stefanovic, pp. 126–129.]
 
-A pena é imediata e pública. O forno ardente, comum em uma região onde tijolos eram produzidos em fornos, torna o decreto uma ameaça plausível e visível. O rei tenta fazer da coerção o fundamento da unidade política. O contraste com o livramento posterior mostra os limites dessa autoridade. [Stefanovic, pp. 126–128.]
+A multidão se prostra no mesmo instante, indicando que a obediência requerida é automática. A narrativa comprime os povos e autoridades num só gesto, antes de focalizar a exceção dos três judeus. A repetição da fórmula musical dá ritmo à cena e aumenta a pressão sobre quem permanece de pé. [Stefanovic, pp. 126–129.]
 
 ## Daniel 3:8
 
 Alguns caldeus se aproximam para acusar os judeus. O contexto sugere hostilidade, mas o texto não apresenta todos os motivos pessoais dos acusadores. A denúncia converte a recusa dos jovens em processo perante o rei. [Stefanovic, pp. 129–131.]
 
-A multidão se prostra no mesmo instante, indicando que a obediência requerida é automática. A narrativa comprime os povos e autoridades num só gesto, antes de focalizar a exceção dos três judeus. A repetição da fórmula musical dá ritmo à cena e aumenta a pressão sobre quem permanece de pé. [Stefanovic, pp. 126–129.]
+Os caldeus apresentam uma denúncia ao rei. A expressão de acusação e a repetição “naquele tempo” ligam a ação dos informantes ao momento em que a cerimônia deveria produzir unanimidade. Stefanovic observa a ironia de que funcionários do império observam atentamente os judeus e transformam sua fidelidade em causa política. [Stefanovic, pp. 129–132.]
 
 ## Daniel 3:9
 
 A saudação respeitosa ao rei precede a acusação. A forma cortês contrasta com a gravidade da denúncia que vem em seguida. Os acusadores invocam a autoridade do próprio decreto real. [Stefanovic, pp. 129–131.]
 
-Os caldeus apresentam uma denúncia ao rei. A expressão de acusação e a repetição “naquele tempo” ligam a ação dos informantes ao momento em que a cerimônia deveria produzir unanimidade. Stefanovic observa a ironia de que funcionários do império observam atentamente os judeus e transformam sua fidelidade em causa política. [Stefanovic, pp. 129–132.]
+A saudação formal reconhece a autoridade do rei antes de contestar sua ordem. A estratégia dos acusadores é apresentar a recusa dos jovens como afronta pessoal ao soberano, não como uma questão de consciência religiosa. [Stefanovic, pp. 129–132.]
 
 ## Daniel 3:10
 
 Os acusadores recordam a ordem para que todos adorem ao som dos instrumentos. A repetição faz a acusação parecer uma simples aplicação da norma. O leitor sabe, porém, que a norma coloca a lealdade a Deus em conflito com a exigência da corte. [Stefanovic, pp. 129–131.]
-
-A saudação formal reconhece a autoridade do rei antes de contestar sua ordem. A estratégia dos acusadores é apresentar a recusa dos jovens como afronta pessoal ao soberano, não como uma questão de consciência religiosa. [Stefanovic, pp. 129–132.]
 
 ## Daniel 3:11
 

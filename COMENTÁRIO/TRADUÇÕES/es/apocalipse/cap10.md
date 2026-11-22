@@ -1,0 +1,47 @@
+# Apocalipsis 10 — Comentario versículo a versículo
+
+Comentario versículo a versículo preparado a partir de Ranko Stefanovic, *A Revelação de Jesus Cristo*; Jon Paulien, *The Facebook Commentary on Revelation*; A. S. Mello, *A Verdade sobre as Profecias do Apocalipse*; y Stephen Bohr, *As Sete Trombetas*. Las páginas citadas remiten a los PDF de la carpeta de estudio. La redacción es propia; las interpretaciones específicas se atribuyen a cada autor, incluso cuando divergen entre sí.
+
+## Apocalipsis 10:1
+
+El sexto ángel ya tocó, y el lector espera la séptima trompeta; en lugar de ella surge otro personaje. El adjetivo *ischyros*, “fuerte”, y el término “otro” distinguen a ese mensajero de los siete ángeles de las trompetas y lo acercan al ángel fuerte de 5:2, que pregonaba en el cielo. La nube, el arco iris sobre la cabeza, el rostro como el sol y los pies como columnas de fuego componen una escena de teofanía: nube y arco iris rodean el trono (4:3), el rostro recuerda la transfiguración y los pies evocan Daniel 10:6. Su identidad es discutida. Paulien lo toma como símbolo de Cristo ejerciendo autoridad; Stefanovic reconoce el lenguaje divino, pero vacila en identificarlo con Cristo, porque el Apocalipsis nunca llama ángel a Cristo; Mello lee en el ángel al propio movimiento religioso que él representa, cuya fuerza viene de Dios. [Stefanovic, pp. 186–187; Paulien, pp. 1–5; Mello, pp. 251–252.]
+
+## Apocalipsis 10:2
+
+En la mano del ángel hay un *biblaridion*, diminutivo que designa un rollo pequeño, distinto del *biblion* sellado de 5:1. El participio “abierto” es perfecto pasivo: el rollo ya estaba abierto antes de que el ángel descendiera, probable pasiva divina que atribuye la apertura a Dios. Al poner el pie derecho sobre el mar y el izquierdo sobre la tierra, el mensajero reivindica el conjunto del mundo creado, y la escena anticipa a las dos bestias que subirán del mar y de la tierra (13:1, 11). Mello identifica el librito con Daniel, el único libro que se mandó sellar hasta el tiempo del fin (Dn 12:4); Stefanovic acepta la conexión con la parte sellada de Daniel, pero observa que el contenido del rollo es más amplio, pues abarca lo que va del 12 al 22. [Stefanovic, pp. 187–188; Paulien, p. 5; Mello, p. 252.]
+
+## Apocalipsis 10:3
+
+El clamor del ángel es comparado al rugido del león, imagen que los profetas usan para la voz de Dios cuando anuncia un juicio inminente (Am 3:8; Jl 3:16; Jer 25:30). El texto no registra lo que dice: interesa el tono, la autoridad de quien habla en nombre de Dios. Enseguida, los siete truenos “emitieron sus voces”. El artículo definido sugiere que la expresión era familiar para los lectores, y el Salmo 29 ofrece el trasfondo, con la voz de YHWH tronando siete veces sobre las aguas. El número siete indica plenitud: no falta ninguna palabra divina. Para Paulien, si el ángel representa a Cristo, los truenos afirman su divinidad, pues el trueno acompaña la presencia de Dios y el trono (4:5; 8:5). [Stefanovic, pp. 188–189; Paulien, p. 5.]
+
+## Apocalipsis 10:4
+
+Juan se dispone a escribir lo que oyó, y una voz del cielo se lo impide: “Sella las cosas que los siete truenos han dicho, y no las escribas.” La orden invierte la de 22:10, donde se le prohíbe sellar, porque el tiempo está cerca. El contraste es deliberado: hay cosas reveladas para la obediencia del pueblo y cosas que permanecen en el secreto de Dios (Dt 29:29), como las palabras inefables oídas por Pablo (2 Co 12:4). Paulien observa que esa voz es un personaje distinto del ángel y que reaparece en el v. 8. El contenido de los truenos quedó oculto, y por eso los intentos de llenarlo son conjetura. Bohr lee en el episodio un aviso de que no se daría ninguna luz adicional antes de que los mensajes de 1840–1844 cumplieran su obra. [Stefanovic, p. 190; Paulien, pp. 5–9; Bohr, p. 7.]
+
+## Apocalipsis 10:5
+
+El ángel levanta su mano derecha al cielo. El gesto es el del juramento solemne, conocido en el mundo antiguo y atestiguado en la Biblia (Gn 14:22; Dt 32:40; Ez 20:15). El modelo literario inmediato es Daniel 12:5–7, donde el varón vestido de lino alza las manos y jura por el que vive por los siglos acerca del “tiempo, tiempos y la mitad de un tiempo”. Paulien cuenta ocho palabras en común y llama a ese paralelo uno de los más fuertes del libro. Hay una diferencia de detalle: en Daniel se alzan las dos manos; aquí, solo la derecha, lo que sugiere que el rollo está en la izquierda. El juramento no es una fórmula decorativa: compromete al propio Dios con el plazo que anuncia. [Stefanovic, p. 190; Paulien, p. 9.]
+
+## Apocalipsis 10:6
+
+El juramento se hace por el que vive por los siglos de los siglos y creó el cielo, la tierra, el mar y las cosas que están en ellos, fórmula que hace eco de Éxodo 20:11 y del Salmo 146:6. Paulien nota que el verbo aquí es *ktizō*, “crear”, y no *poieō*, como en 14:7; por eso el paralelo con el mandamiento del sábado es menos decisivo en este versículo. El contenido jurado es *chronos ouketi estai*, literalmente “el tiempo no será más”. La frase admite lecturas diferentes: fin de la historia, comienzo de la eternidad o fin del tiempo profético. Stefanovic distingue *kairos*, el momento fijado, de *chronos*, la duración, y observa que los dos términos se superponen en el uso corriente. Mello entiende que cesó el tiempo profético, y no la historia, lectura que sitúa el cumplimiento en 1844. [Stefanovic, p. 188; Paulien, p. 9; Mello, p. 256.]
+
+## Apocalipsis 10:7
+
+“En los días de la voz del séptimo ángel… el misterio de Dios se consumará.” El misterio, en el lenguaje bíblico, es el propósito divino acerca del futuro, revelado a los profetas y no descubierto por la sabiduría humana (Dn 2:27–29; Am 3:7; Ro 16:25–26). El anuncio no es vago: el fin de los plazos coincide con el toque de la séptima trompeta. Aquí los autores divergen de modo significativo. Paulien sostiene que el versículo separa el cierre de las profecías de Daniel del comienzo de la séptima trompeta, de modo que el juicio de 11:15–18 no puede colocarse antes del cierre de la gracia. Bohr lee lo contrario: en 10:7 la puerta se cierra cuando la trompeta está por sonar, y 11:15 describe el fin de su sonido. Mello aplica el cumplimiento al período abierto en 1844. [Stefanovic, pp. 190–196; Paulien, pp. 9–11; Bohr, p. 12; Mello, p. 256.]
+
+## Apocalipsis 10:8
+
+La misma voz del cielo vuelve a hablar, ahora para ordenar una acción: “Ve y toma el librito que está abierto en la mano del ángel.” Hasta aquí Juan observaba; a partir de aquí participa de la visión, y Paulien señala ese cambio como un rasgo nuevo en el libro. El verbo “toma” pide iniciativa: Juan debe acercarse y pedir. El rollo sigue en manos del ángel, y la orden presupone que el mensaje no es propiedad del profeta, sino un don recibido. La escena recuerda a Ezequiel, a quien se le entregó un rollo escrito (Ez 2:9–3:3). La orden de comer vendrá del propio ángel, en el versículo siguiente, y no de la voz. [Stefanovic, pp. 190–196; Paulien, p. 11.]
+
+## Apocalipsis 10:9
+
+Juan va al ángel y le pide el librito. La respuesta trae dos mitades: “Toma, y cómelo”; en la boca será dulce como la miel, en el vientre amargo. La imagen viene de Ezequiel 2–3, donde el rollo lleno de lamentos es comido y se vuelve dulce en la boca; viene también de Jeremías 15:16, donde la palabra del Señor es alegría del corazón, seguida de la amargura del escarnio (Jer 20:7–8). Comer significa asimilar: el mensaje tiene que pasar al interior del mensajero antes de ser anunciado. La miel indica que la palabra de Dios es buena en sí misma; la amargura no está en el contenido, sino en el efecto que produce. Paulien observa que en Ezequiel el rollo es dulce y es la misión la que se vuelve amarga; en Apocalipsis, la amargura alcanza el propio vientre. [Stefanovic, pp. 190–196; Paulien, p. 11.]
+
+## Apocalipsis 10:10
+
+El relato pasa al cumplimiento: Juan toma, come, y la experiencia corresponde al anuncio. Dulce en la boca, amargo en el vientre. En la lectura historicista adventista, la dulzura es la alegría del anuncio de la segunda venida y la amargura es el chasco de 1844, cuando el cálculo de los 2.300 días se cumplió sin que Cristo apareciera. Mello desarrolla esa aplicación y ve en el versículo la experiencia de los que esperaban al Señor. Paulien prefiere extraer del texto una lección más amplia: la demora del fin es dolorosa, pero no significa que Dios haya perdido el control, pues la profecía ya preveía la espera. Stefanovic acentúa el aspecto profético: antes del triunfo final, la iglesia pasa por la prueba, y el mensaje que consuela fue también el que hirió. [Mello, p. 256; Paulien, p. 11; Stefanovic, pp. 190–196.]
+
+## Apocalipsis 10:11
+
+“Es necesario que profetices otra vez.” El verbo *dei*, “es necesario”, está en posición enfática: la tarea no es opción, es compulsión divina. El “otra vez” indica una reanudación después de la amargura, y el objeto de la profecía es universal: pueblos, naciones, lenguas y reyes, lista que recuerda Daniel 3–7 y anticipa 14:6. La preposición *epi* con dativo puede significar “acerca de” o “contra”; el contexto favorece la primera, sin excluir la segunda. Mello lee aquí el llamado a un nuevo movimiento mundial después de 1844, que retoma el clamor de la venida de Cristo sin fijar una nueva fecha. Paulien ve en el versículo una bisagra: cierra la narración de 10:8–11 y prepara 11:1–13, donde se habla de profetizar y de testigos. [Mello, p. 256; Stefanovic, pp. 190–196; Paulien, p. 11.]

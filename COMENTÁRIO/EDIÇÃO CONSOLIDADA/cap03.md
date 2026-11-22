@@ -36,7 +36,7 @@ Os títulos são deliberados. “O Santo” designa Deus no Antigo Testamento (I
 
 ## Apocalipse 3:9
 
-A “sinagoga de Satanás” designa, para Stefanovic, os judeus que se opunham à igreja, como em Esmirna; para Mello, judeus espirituais, isto é, cristãos apóstatas que se diziam do povo de Deus sem o ser. Os autores divergem, e o texto permite ambas as leituras. O grego abre com um subjuntivo presente, “dou”, e a frase só se completa com o futuro “farei”; a construção é discutida, e os intérpretes divergem sobre se a prostração prometida é conversão ou reconhecimento público. O que fica claro é o verbo “amar”: Deus ama a igreja fraca e o mostra diante dos que a desprezavam. [Stefanovic, p. 80; Paulien, pp. 15–16; Mello, p. 100.]
+A “sinagoga de Satanás” designa, para Stefanovic, os judeus que se opunham à igreja, como em Esmirna; para Mello, judeus espirituais, isto é, cristãos apóstatas que se diziam do povo de Deus sem o ser. Os autores divergem, e o texto permite ambas as leituras. O grego abre com um verbo no presente, “dou”, e a frase só se completa com o futuro “farei”; a construção é discutida, e os intérpretes divergem sobre se a prostração prometida é conversão ou reconhecimento público. O que fica claro é o verbo “amar”: Deus ama a igreja fraca e o mostra diante dos que a desprezavam. [Stefanovic, p. 80; Paulien, pp. 15–16; Mello, p. 100.]
 
 ## Apocalipse 3:10
 
@@ -60,7 +60,7 @@ Laodiceia ficava no vale do Lico, entre Hierápolis e Colossos, num cruzamento d
 
 ## Apocalipse 3:15
 
-“Nem frio nem quente” era imagem familiar aos laodicenses. Hierápolis, a poucos quilômetros, tinha fontes termais; Colossos, água fria; Laodiceia, nenhuma fonte natural, recebia água por aqueduto, que chegava morna. O grego *psujros* diz gelado, e *zestos*, fervente. A aplicação é espiritual: a igreja não era zelosa nem decididamente indiferente. Paulien mostra que a metáfora admite duas leituras: se o critério é o fervor, quente é bom e frio é ruim; se o critério é a água, tanto a fria quanto a quente são úteis, e o problema é ser morna. Mello prefere a primeira e chega a dizer que há mais esperança para o frio. [Stefanovic, p. 88; Paulien, pp. 29–30; Mello, pp. 106–107.]
+“Nem frio nem quente” era imagem familiar aos laodicenses. Hierápolis, a poucos quilômetros, tinha fontes termais; Colossos, água fria; Laodiceia, nenhuma fonte natural, recebia água por aqueduto, que chegava morna. O grego *psychros* diz gelado, e *zestos*, fervente. A aplicação é espiritual: a igreja não era zelosa nem decididamente indiferente. Paulien mostra que a metáfora admite duas leituras: se o critério é o fervor, quente é bom e frio é ruim; se o critério é a água, tanto a fria quanto a quente são úteis, e o problema é ser morna. Mello prefere a primeira e chega a dizer que há mais esperança para o frio. [Stefanovic, p. 88; Paulien, pp. 29–30; Mello, pp. 106–107.]
 
 ## Apocalipse 3:16
 

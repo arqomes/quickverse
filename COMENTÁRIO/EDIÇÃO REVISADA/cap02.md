@@ -4,7 +4,7 @@ Comentário verso a verso em redação própria, em diálogo com Zdravko Stefano
 
 ## Daniel 2:1
 
-No segundo ano de Nabucodonosor, sonhos perturbam o rei. A relação cronológica com os três anos de treinamento de Daniel (1:5) depende da forma de contar os anos de reinado e do treinamento; O relato coloca o governante mais poderoso diante de um mistério que não consegue resolver sozinho. [Stefanovic, pp. 81–86.]
+No segundo ano de Nabucodonosor, sonhos perturbam o rei. A relação cronológica com os três anos de treinamento de Daniel (1:5) depende da forma de contar os anos de reinado e do treinamento. O relato coloca o governante mais poderoso diante de um mistério que não consegue resolver sozinho. [Stefanovic, pp. 81–86.]
 
 Este capítulo é ao mesmo tempo narrativa de corte e relato de sonho. Stefanovic observa que a tensão dramática — da ira do rei à sua gratidão — serve à afirmação central de que Deus revela mistérios e os reinos humanos são transitórios. Shea também lê a estátua como panorama profético que conduz do império contemporâneo de Daniel ao reino de Deus. [Stefanovic, pp. 80–83; Shea, cap. 2.]
 
@@ -214,9 +214,9 @@ A estátua é reduzida a pó, e a pedra cresce até encher a terra. Shea destaca
 
 ## Daniel 2:36
 
-Daniel termina de relatar o sonho e passa à sua interpretação diante do rei. O plural “diremos” pode ser lido à luz da participação dos companheiros na oração, A narrativa distingue a visão de sua explicação. [Stefanovic, pp. 103–106.]
+Daniel termina de relatar o sonho e passa à sua interpretação diante do rei. O plural “diremos” pode ser lido à luz da participação dos companheiros na oração. A narrativa distingue a visão de sua explicação. [Stefanovic, pp. 103–106.]
 
-Daniel distingue o relato do sonho de sua interpretação. O plural “diremos” pode refletir a oração conjunta dos amigos, A transição marca o início da explicação diante do rei. [Stefanovic, pp. 103–106.]
+Daniel distingue o relato do sonho de sua interpretação. O plural “diremos” pode refletir a oração conjunta dos amigos. A transição marca o início da explicação diante do rei. [Stefanovic, pp. 103–106.]
 
 ## Daniel 2:37
 
@@ -252,44 +252,44 @@ O ferro continua nos pés, mas misturado com barro. O reino é simultaneamente f
 
 Os dedos de ferro e barro representam força parcial e fragilidade parcial. A interpretação não exige que cada dedo receba uma identificação nacional específica. O contraste descreve a condição instável da fase final da imagem. [Stefanovic, pp. 104–108.]
 
-A mistura não se consolida, apesar de alianças humanas. Shea aplica a imagem à persistência da fragmentação política após Roma, sem afirmar que nenhuma cooperação jamais ocorra. A profecia salienta que os esforços não recriam a unidade duradoura do ferro. [Stefanovic, pp. 105–109; Shea, cap. 2.]
-
 ## Daniel 2:43
 
 A mistura não produz união duradoura, assim como ferro e barro não se unem. Stefanovic relaciona a imagem a tentativas humanas de união; a expressão sobre descendência humana admite discussão quanto aos mecanismos históricos específicos. O texto enfatiza a falta de coesão. [Stefanovic, pp. 105–108.]
 
-Nos dias desses reis, Deus estabelece um reino eterno. Shea lê a pedra como a intervenção final de Deus, não como mais um império humano na sequência. A promessa é escatológica: o reino divino encerra a ordem política representada pela estátua. [Stefanovic, pp. 105–110; Shea, cap. 2.]
+A mistura não se consolida, apesar de alianças humanas. Shea aplica a imagem à persistência da fragmentação política após Roma, sem afirmar que nenhuma cooperação jamais ocorra. A profecia salienta que os esforços não recriam a unidade duradoura do ferro. [Stefanovic, pp. 105–109; Shea, cap. 2.]
 
 ## Daniel 2:44
 
 Nos dias desses reis, o Deus do céu estabelecerá um reino que não será destruído nem entregue a outro povo. Ao contrário dos reinos anteriores, ele permanece para sempre. Na leitura cristã de Stefanovic, a consumação desse reino está ligada à intervenção definitiva de Cristo. [Stefanovic, pp. 105–109.]
 
-Daniel reafirma que a pedra e o sonho são confiáveis. A leitura cristã relaciona a pedra a Cristo, à luz de textos como Lucas 20:17–18 e 1 Pedro 2:4–8; a aplicação imediata do capítulo é o reino de Deus que destrói a imagem e permanece. [Stefanovic, pp. 107–110.]
+Nos dias desses reis, Deus estabelece um reino eterno. Shea lê a pedra como a intervenção final de Deus, não como mais um império humano na sequência. A promessa é escatológica: o reino divino encerra a ordem política representada pela estátua. [Stefanovic, pp. 105–110; Shea, cap. 2.]
 
 ## Daniel 2:45
 
 A pedra cortada sem mãos resume a origem divina e o caráter decisivo da ação que põe fim à estátua. Daniel afirma a certeza da revelação recebida. A interpretação cristã relaciona a pedra a Cristo e à manifestação final de seu reino, à luz de outras passagens bíblicas. [Stefanovic, pp. 105–110.]
 
-O rei se prostra diante de Daniel e ordena que lhe ofereçam presentes e incenso. Stefanovic observa que o gesto expressa grande reverência, mas a narrativa não informa se Daniel aceitou a oferta ritual. O ponto seguinte esclarece que o rei reconhece a fonte divina da revelação. [Stefanovic, pp. 110–113.]
+Daniel reafirma que a pedra e o sonho são confiáveis. A leitura cristã relaciona a pedra a Cristo, à luz de textos como Lucas 20:17–18 e 1 Pedro 2:4–8; a aplicação imediata do capítulo é o reino de Deus que destrói a imagem e permanece. [Stefanovic, pp. 107–110.]
 
 ## Daniel 2:46
 
-Nabucodonosor se prostra diante de Daniel e ordena uma oferta. O gesto expressa profunda reverência, A reação deve ser lida junto à declaração do rei no versículo seguinte. [Stefanovic, pp. 110–112.]
+Nabucodonosor se prostra diante de Daniel e ordena uma oferta. O gesto expressa profunda reverência. A reação deve ser lida junto à declaração do rei no versículo seguinte. [Stefanovic, pp. 110–112.]
 
-Nabucodonosor confessa que o Deus de Daniel é Deus dos deuses e Senhor dos reis, revelador de mistérios. Shea considera a reação um passo na compreensão do rei, não a prova de que já abandonara todo politeísmo. O capítulo 4 desenvolverá essa jornada. [Stefanovic, pp. 110–114; Shea, cap. 2.]
+O rei se prostra diante de Daniel e ordena que lhe ofereçam presentes e incenso. Stefanovic observa que o gesto expressa grande reverência, mas a narrativa não informa se Daniel aceitou a oferta ritual. O ponto seguinte esclarece que o rei reconhece a fonte divina da revelação. [Stefanovic, pp. 110–113.]
 
 ## Daniel 2:47
 
 O rei reconhece o Deus de Daniel como Deus dos deuses, Senhor dos reis e revelador de mistérios. Sua declaração responde diretamente à incapacidade confessada em 2:11. O episódio, por si só, não resolve todas as questões sobre a compreensão religiosa posterior do rei. [Stefanovic, pp. 110–112.]
 
-Daniel recebe posição e autoridade, mas seu êxito não é apresentado como triunfo isolado. A sabedoria recebida salva também os sábios e serve ao governo da província. A corte reconhece, ainda que parcialmente, o Deus que está por trás da revelação. [Stefanovic, pp. 110–114; Shea, cap. 2.]
+Nabucodonosor confessa que o Deus de Daniel é Deus dos deuses e Senhor dos reis, revelador de mistérios. Shea considera a reação um passo na compreensão do rei, não a prova de que já abandonara todo politeísmo. O capítulo 4 desenvolverá essa jornada. [Stefanovic, pp. 110–114; Shea, cap. 2.]
 
 ## Daniel 2:48
 
 Daniel recebe presentes e autoridade sobre a província da Babilônia e os sábios. A promoção inverte a ameaça que pesava sobre ele. A posição adquirida também prepara o cenário dos capítulos seguintes. [Stefanovic, pp. 110–113.]
 
-Daniel pede que seus companheiros sejam nomeados administradores, enquanto ele permanece na corte. Stefanovic vê uma preparação para Daniel 3: os três ocupam cargos que os tornarão alvo da exigência de adoração do rei. A história fecha a crise e abre a seguinte. [Stefanovic, pp. 111–114.]
+Daniel recebe posição e autoridade, mas seu êxito não é apresentado como triunfo isolado. A sabedoria recebida salva também os sábios e serve ao governo da província. A corte reconhece, ainda que parcialmente, o Deus que está por trás da revelação. [Stefanovic, pp. 110–114; Shea, cap. 2.]
 
 ## Daniel 2:49
 
 A nomeação dos três companheiros conclui a reversão iniciada com o decreto de morte. Daniel não esquece aqueles que participaram da oração, e eles passam a servir em cargos públicos. Stefanovic observa que essa promoção também prepara Daniel 3, em que os três serão confrontados com a ordem de adorar a imagem. [Stefanovic, pp. 111–114.]
+
+Daniel pede que seus companheiros sejam nomeados administradores, enquanto ele permanece na corte. Stefanovic vê uma preparação para Daniel 3: os três ocupam cargos que os tornarão alvo da exigência de adoração do rei. A história fecha a crise e abre a seguinte. [Stefanovic, pp. 111–114.]

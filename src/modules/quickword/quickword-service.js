@@ -89,12 +89,26 @@ function commentaryByBook() {
   return commentaryIndex;
 }
 
-/** Comentário verso a verso de um capítulo: { name, source, verses: { versículo: texto } } ou null */
-function chapterCommentary(bookId, chapter) {
+/**
+ * Comentário verso a verso de um capítulo: { name, source, verses: { versículo: texto }, language } ou null.
+ * O texto base é o português; havendo tradução para o idioma da interface (translations.en / .es),
+ * usa-se essa, versículo a versículo, e o português fica de reserva para o que faltar.
+ */
+function chapterCommentary(bookId, chapter, language = 'pt') {
   const commentary = commentaryByBook().get(bookId);
   const data = commentary?.chapters?.[chapter];
   if (!data || !Object.keys(data.verses || {}).length) return null;
-  return { name: commentary.name || '', source: data.source || '', verses: data.verses };
+  const translated = language !== 'pt' ? commentary.translations?.[language] : null;
+  const local = translated?.chapters?.[chapter];
+  if (!local || !Object.keys(local.verses || {}).length) {
+    return { name: commentary.name || '', source: data.source || '', verses: data.verses, language: 'pt' };
+  }
+  return {
+    name: translated.name || commentary.name || '',
+    source: local.source || data.source || '',
+    verses: { ...data.verses, ...local.verses },
+    language
+  };
 }
 
 function userSignsPath() {
@@ -505,7 +519,7 @@ function register({ getConfig, saveConfig, getWindow }) {
       favorites: chapterFavorites(bookId, chapterNumber),
       themeMarks: marks,
       themeInfo: info,
-      commentary: chapterCommentary(bookId, chapterNumber)
+      commentary: chapterCommentary(bookId, chapterNumber, lang())
     };
   });
 
@@ -959,22 +973,24 @@ function register({ getConfig, saveConfig, getWindow }) {
   ipcMain.handle('qw-commentary-document', (_event, { bookId, chapter } = {}) => {
     const book = BOOK_BY_ID.get(bookId);
     const number = Number(chapter);
-    const commentary = book && Number.isInteger(number) ? chapterCommentary(bookId, number) : null;
+    const commentary = book && Number.isInteger(number) ? chapterCommentary(bookId, number, lang()) : null;
     if (!commentary) return { ok: false };
-    const key = `${bookId}:${number}`;
+    // Um documento por capítulo e por língua (o português mantém a chave antiga)
+    const docLang = commentary.language;
+    const key = docLang === 'pt' ? `${bookId}:${number}` : `${bookId}:${number}:${docLang}`;
     const existing = documents.all().find((doc) => doc.sourceCommentary === key);
     if (existing) return { ok: true, id: existing.id, created: false };
     const { markdownToHtml } = require('./markdown-import');
     const verses = Object.keys(commentary.verses).map(Number).sort((a, b) => a - b);
     const markdown = [
       commentary.source,
-      ...verses.map((verse) => `## ${book.pt} ${number}:${verse}\n\n${commentary.verses[verse]}`)
+      ...verses.map((verse) => `## ${book[docLang]} ${number}:${verse}\n\n${commentary.verses[verse]}`)
     ].filter(Boolean).join('\n\n');
     const doc = documents.save({
-      title: `Comentário de ${book.pt} — capítulo ${number}`,
+      title: I18n.t(docLang, 'qw.commentary.docTitle', { book: book[docLang], chapter: number }),
       // A citação das fontes no fim do parágrafo ("[Stefanovic, pp. 43–46.]") vê-se, mas a voz não a lê
       html: markdownToHtml(markdown).replace(/\s*(\[[^\]<]{3,200}\])<\/p>/g, ' <span class="cite">$1</span></p>'),
-      language: 'pt',
+      language: docLang,
       sourceCommentary: key
     });
     return { ok: true, id: doc.id, created: true };

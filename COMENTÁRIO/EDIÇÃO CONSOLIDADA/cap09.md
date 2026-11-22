@@ -24,7 +24,7 @@ O tormento dura cinco meses e não mata. O prazo tem sido explicado de modos div
 
 ## Apocalipse 9:6
 
-A agonia chega ao ponto de fazer desejar a morte sem encontrá-la. A frase retoma Jó 3:20–21, onde o justo sofredor pede a morte, e antecipa Apocalipse 6:15–17, quando reis e poderosos pedem que os montes os escondam. Paulien observa que Jó não sabia o que o leitor sabe: a origem de sua angústia era Satanás, não Deus. A observação vale para a trombeta inteira, pois o destruidor não é o Senhor, mas a estrela caída. O texto descreve, portanto, sofrimento psíquico e espiritual, não uma praga agrícola. A recusa do arrependimento, declarada no fim do capítulo, mostra que nem o sofrimento nem o socorro produzem conversão por si. [Paulien, p. 10; Stefanovic, p. 178.]
+A agonia chega ao ponto de fazer desejar a morte sem encontrá-la. A frase retoma Jó 3:20–21, onde o justo sofredor pede a morte, e ecoa Apocalipse 6:15–17, quando reis e poderosos pedem que os montes os escondam. Paulien observa que Jó não sabia o que o leitor sabe: a origem de sua angústia era Satanás, não Deus. A observação vale para a trombeta inteira, pois o destruidor não é o Senhor, mas a estrela caída. O texto descreve, portanto, sofrimento psíquico e espiritual, não uma praga agrícola. A recusa do arrependimento, declarada no fim do capítulo, mostra que nem o sofrimento nem o socorro produzem conversão por si. [Paulien, p. 10; Stefanovic, p. 178.]
 
 ## Apocalipse 9:7
 
@@ -60,7 +60,7 @@ A ordem é soltar os quatro anjos presos junto ao grande rio Eufrates. No Antigo
 
 ## Apocalipse 9:15
 
-Os quatro anjos são soltos para matar a terça parte da humanidade, e o texto sublinha que estavam preparados para a hora, o dia, o mês e o ano. A formulação acumula unidades de tempo e sugere um momento preciso, não um acidente. O passivo *eluthēsan*, foram soltos, é outra passiva divina: a liberação acontece sob autoridade superior. Paulien adverte que a oração de finalidade não faz de Deus o autor do assassinato; o que se descreve é a retirada progressiva da restrição que continha o mal. Mello, na leitura historicista clássica, data o início do poderio otomano em 27 de julho de 1449; Bohr, na mesma tradição, situa o período da sexta trombeta entre 1844 e o encerramento da graça. [Paulien, p. 10; Mello, pp. 238–240; Bohr, p. 75.]
+Os quatro anjos são soltos para matar a terça parte da humanidade, e o texto sublinha que estavam preparados para a hora, o dia, o mês e o ano. A formulação acumula unidades de tempo e sugere um momento preciso, não um acidente. O passivo *eluthēsan*, foram soltos, é outra passiva divina: a liberação acontece sob autoridade superior. Paulien adverte que a oração de finalidade não faz de Deus o autor do assassinato; o que se descreve é a retirada progressiva da restrição que continha o mal. Mello, na leitura historicista clássica, data o início da supremacia otomana em 27 de julho de 1449, ao fim dos cento e cinquenta anos da quinta trombeta; Bohr, na mesma tradição, situa o período da sexta trombeta entre 1844 e o encerramento da graça. [Paulien, p. 10; Mello, pp. 238–240; Bohr, p. 75.]
 
 ## Apocalipse 9:16
 

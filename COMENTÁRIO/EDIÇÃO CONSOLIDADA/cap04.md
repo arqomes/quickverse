@@ -12,7 +12,7 @@ A fórmula *meta tauta*, “depois destas coisas”, sinaliza uma nova visão ma
 
 ## Apocalipse 4:3
 
-O ocupante do trono é descrito por brilho, não por forma: jaspe e sardônio, pedras cuja identificação exata os autores consideram problemática. Ambas figuram no peitoral do sumo sacerdote e nos fundamentos da Nova Jerusalém; como o jaspe e a cornalina abrem e fecham a lista do peitoral, ligada a Rúben, o primogênito, e a Benjamim, o caçula, alguns leem aí um sinal de totalidade. O arco-íris ao redor do trono, com aparência de esmeralda, retoma o sinal da aliança depois do dilúvio e o arco visto por Ezequiel na visão do carro. O conjunto não descreve um deus entre outros: comunica majestade, fidelidade à aliança e o esplendor de quem reina. [Stefanovic, p. 108; Paulien, pp. 27–28.]
+O ocupante do trono é descrito por brilho, não por forma: jaspe e sardônio (a cornalina), pedras cuja identificação exata os autores consideram problemática. Ambas figuram no peitoral do sumo sacerdote e nos fundamentos da Nova Jerusalém; como o jaspe e a cornalina abrem e fecham a lista do peitoral, ligada a Rúben, o primogênito, e a Benjamim, o caçula, alguns leem aí um sinal de totalidade. O arco-íris ao redor do trono, com aparência de esmeralda, retoma o sinal da aliança depois do dilúvio e o arco visto por Ezequiel na visão do carro. O conjunto não descreve um deus entre outros: comunica majestade, fidelidade à aliança e o esplendor de quem reina. [Stefanovic, p. 108; Paulien, pp. 27–28.]
 
 ## Apocalipse 4:4
 

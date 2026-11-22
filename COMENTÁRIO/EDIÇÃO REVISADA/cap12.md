@@ -78,4 +78,4 @@ Comentário verso a verso, em redação própria, com base em Zdravko Stefanovic
 
 **Stefanovic:** Daniel deve seguir até o fim, descansar e levantar-se para receber sua porção. Embora não retorne a Judá em vida, receberá sua herança na ressurreição. [Stefanovic, exposição de Daniel 12:13.]
 
-**Shea:** O descanso aponta para a morte; o levantar-se, para a ressurreição em que Daniel receberá sua herança. O livro termina afirmando que a esperança sobrevive ao exílio e à morte. [Shea, seção “A ascensão de Daniel”.]
+**Shea:** O descanso aponta para a morte; o levantar-se, para a ressurreição em que Daniel receberá sua herança. O livro termina afirmando que a esperança sobrevive ao exílio e à morte. [Shea, seção sobre o encerramento da visão.]

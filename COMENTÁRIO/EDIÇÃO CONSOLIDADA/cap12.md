@@ -16,7 +16,7 @@ João vê “outro sinal”: um grande dragão vermelho, com sete cabeças, dez 
 
 ## Apocalipse 12:4
 
-A cauda do dragão arrasta a terça parte das estrelas do céu e as lança sobre a terra. Isaías 9:14–15 identifica a cauda com o profeta que ensina mentiras, de modo que a queda dos anjos se dá por persuasão, não por força; Paulo trata do mesmo engano em 2 Coríntios 11:3, 14. O dragão se coloca diante da mulher para devorar o filho. A cena evoca Herodes, instrumento de Roma pagã que tentou matar o menino (Mateus 2:13–18), e Paulo a compara à hostilidade da serpente contra a descendência da mulher em Gênesis 3:15. O menino ainda não nasceu, e o dragão já espera: o conflito começa antes e fora da história humana. [Paulien, pp. 5, 12; Stefanovic, p. 221.]
+A cauda do dragão arrasta a terça parte das estrelas do céu e as lança sobre a terra. Isaías 9:14–15 identifica a cauda com o profeta que ensina mentiras, de modo que a queda dos anjos se dá por persuasão, não por força; Paulo trata do mesmo engano em 2 Coríntios 11:3, 14. O dragão se coloca diante da mulher para devorar o filho. A cena evoca Herodes, instrumento de Roma pagã que tentou matar o menino (Mateus 2:13–18), e Paulien a compara à hostilidade da serpente contra a descendência da mulher em Gênesis 3:15. O menino ainda não nasceu, e o dragão já espera: o conflito começa antes e fora da história humana. [Paulien, pp. 5, 12; Stefanovic, p. 221.]
 
 ## Apocalipse 12:5
 

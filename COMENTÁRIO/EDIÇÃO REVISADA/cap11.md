@@ -14,9 +14,9 @@ A lista não pretende, nessa leitura, enumerar todos os soberanos persas. Stefan
 
 ## Daniel 11:3
 
-Um rei poderoso se levantará e governará com grande autoridade. Pelo paralelo com Daniel 8:21, Gane o identifica com Alexandre, o Grande [Gane, pp. 3–4.]
+Um rei poderoso se levantará e governará com grande autoridade. Pelo paralelo com Daniel 8:21, Gane o identifica com Alexandre, o Grande. [Gane, pp. 3–4.]
 
-A ligação com Daniel 8 não depende de uma simples semelhança de força: ali o bode é explicitamente identificado com a Grécia e seu grande chifre com o primeiro rei (8:21). Para Stefanovic e Gane, a descrição de um domínio amplo seguido de divisão aponta para Alexandre [Stefanovic, p. 417; Gane, pp. 3–4.]
+A ligação com Daniel 8 não depende de uma simples semelhança de força: ali o bode é explicitamente identificado com a Grécia e seu grande chifre com o primeiro rei (8:21). Para Stefanovic e Gane, a descrição de um domínio amplo seguido de divisão aponta para Alexandre. [Stefanovic, p. 417; Gane, pp. 3–4.]
 
 ## Daniel 11:4
 
@@ -62,7 +62,7 @@ Shea identifica os filhos do rei do norte com Seleuco III e Antíoco III. Stefan
 
 ## Daniel 11:11
 
-O rei do sul reage com grande exército e derrota as forças do norte. Na leitura helenística, a batalha costuma ser associada a Ráfia
+O rei do sul reage com grande exército e derrota as forças do norte. Na leitura helenística, a batalha costuma ser associada a Ráfia.
 
 Na aplicação de Shea e Stefanovic, o sul é representado por Ptolomeu IV e o norte por Antíoco III, derrotado em Ráfia. O texto bíblico fala da vitória, mas os nomes da batalha e dos reis são fornecidos pela leitura histórica. [Shea, edição revisada, pp. 121–122; Stefanovic, p. 418.]
 
@@ -110,7 +110,7 @@ Para Gane, o comandante romano que detém Antíoco III é ligado à campanha que
 
 ## Daniel 11:19
 
-O rei se volta para as fortalezas de sua terra, tropeça e desaparece. Gane aplica o fim do versículo à morte de Antíoco III em 187 a.C.; [Gane, p. 4.]
+O rei se volta para as fortalezas de sua terra, tropeça e desaparece. Gane aplica o fim do versículo à morte de Antíoco III em 187 a.C. [Gane, p. 4.]
 
 Gane encerra aqui a história de Antíoco III; a aplicação romana apresentada por Stefanovic liga o fim do governante ao destino de Júlio César. A narrativa afirma o fim da carreira, enquanto o nome e o acontecimento são inferidos a partir da sequência que o intérprete adotou. [Gane, p. 4; Stefanovic, pp. 418–419.]
 
@@ -140,7 +140,7 @@ Shea inicia nesta passagem a fase papal de Roma e estende sua análise das Cruza
 
 ## Daniel 11:24
 
-O governante entra em regiões prósperas e distribui despojos, planejando ações contra fortalezas por certo tempo. Gane agrupa o versículo com a ascensão política do poder que ele identifica como papal; [Gane, pp. 7–9.]
+O governante entra em regiões prósperas e distribui despojos, planejando ações contra fortalezas por certo tempo. Gane agrupa o versículo com a ascensão política do poder que ele identifica como papal. [Gane, pp. 7–9.]
 
 Shea vê na distribuição de despojos um aspecto das motivações e recompensas das Cruzadas; Gane considera os versículos 23–24 parte do crescimento político anterior ao combate explicitamente introduzido no versículo 25. Ambos usam o quadro historicista, mas diferem na delimitação interna. [Shea, edição revisada, pp. 128–129; Gane, pp. 7–8.]
 
@@ -152,7 +152,7 @@ Shea, Stefanovic e Gane relacionam a seção às Cruzadas. A convergência não 
 
 ## Daniel 11:26
 
-Pessoas que comem a comida do rei contribuem para sua ruína, e seu exército é atingido. O versículo destaca fragilidade interna e derrota,
+Pessoas que comem a comida do rei contribuem para sua ruína, e seu exército é atingido. O versículo destaca fragilidade interna e derrota.
 
 ## Daniel 11:27
 
@@ -198,7 +198,7 @@ Os perseguidos recebem algum auxílio, mas outros se unem a eles com intenções
 
 Alguns sábios caem para que haja prova, purificação e refinamento até o tempo do fim. A passagem não ensina que toda vítima sofra por culpa pessoal; usa a imagem do refinamento em um contexto de perseguição.
 
-Gane relaciona a perseguição ao tempo, tempos e metade de um tempo de Daniel 12:7 e 7:25. Gane relaciona esse período à perseguição em 7:25 e 12:7, que ele identifica com a atuação do poder papal. [Gane, p. 8.]
+Gane relaciona a perseguição ao tempo, tempos e metade de um tempo de Daniel 7:25 e 12:7, período que ele identifica com a atuação do poder papal. [Gane, p. 8.]
 
 ## Daniel 11:36
 
@@ -250,6 +250,6 @@ Gane lê as notícias como gatilho de uma campanha religiosa final, cujo alvo se
 
 ## Daniel 11:45
 
-O rei arma suas tendas entre os mares e o glorioso monte santo, mas chega ao fim sem quem o socorra. Gane localiza o monte em Jerusalém e entende que o poder celestial encerra sua carreira; [Gane, pp. 10–11.]
+O rei arma suas tendas entre os mares e o glorioso monte santo, mas chega ao fim sem quem o socorra. Gane localiza o monte em Jerusalém e entende que o poder celestial encerra sua carreira. [Gane, pp. 10–11.]
 
-Gane entende o monte como o monte do templo em Jerusalém Stefanovic apresenta também a leitura de Maxwell, na qual o monte remete ao santuário e ao ministério de Cristo; Shea lê a batalha final em chave espiritual. Em comum, as leituras afirmam o fim do poder opressor, mas divergem quanto ao lugar e aos acontecimentos. [Gane, p. 10; Stefanovic, pp. 420–421; Shea, edição revisada, pp. 134–135.]
+Gane entende o monte como o monte do templo em Jerusalém. Stefanovic apresenta também a leitura de Maxwell, na qual o monte remete ao santuário e ao ministério de Cristo; Shea lê a batalha final em chave espiritual. Em comum, as leituras afirmam o fim do poder opressor, mas divergem quanto ao lugar e aos acontecimentos. [Gane, p. 10; Stefanovic, pp. 420–421; Shea, edição revisada, pp. 134–135.]
