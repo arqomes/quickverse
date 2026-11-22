@@ -620,6 +620,20 @@
       );
     }
 
+    // ---------- instruções ----------
+    // Cada secção: um título e uma lista (uma linha por passo); [Tecla] vira <kbd>
+    function renderHelp() {
+      const box = $('pj-help');
+      if (!box || box.childElementCount) return;
+      const line = (text) => el('li', {}, text.split(/(\[[^\]]+\])/).filter(Boolean).map((part) => (/^\[.+\]$/.test(part) ? el('kbd', { text: part.slice(1, -1) }) : part)));
+      ['project', 'esc', 'same'].forEach((key) => {
+        box.append(
+          el('div', { class: 'pj-field-title', text: t(`qw.proj.help.${key}Title`) }),
+          el(key === 'project' ? 'ol' : 'ul', { class: 'pj-help-list' }, t(`qw.proj.help.${key}`).split('\n').map(line))
+        );
+      });
+    }
+
     // ---------- construção da aba ----------
     function build() {
       const root = $('projection-view');
@@ -718,10 +732,12 @@
         el('aside', { class: 'pj-side', id: 'pj-side' }, [
           el('div', { class: 'pj-tabs' }, [
             el('button', { class: 'pj-tab active', 'data-tab': 'history', text: t('qw.proj.history'), onclick: () => tab('history') }),
-            el('button', { class: 'pj-tab', 'data-tab': 'appearance', text: t('qw.proj.appearance'), onclick: () => tab('appearance') })
+            el('button', { class: 'pj-tab', 'data-tab': 'appearance', text: t('qw.proj.appearance'), onclick: () => tab('appearance') }),
+            el('button', { class: 'pj-tab', 'data-tab': 'help', text: t('qw.proj.help'), onclick: () => tab('help') })
           ]),
           el('div', { class: 'pj-tab-body', id: 'pj-history' }),
-          el('div', { class: 'pj-tab-body hidden', id: 'pj-appearance' })
+          el('div', { class: 'pj-tab-body hidden', id: 'pj-appearance' }),
+          el('div', { class: 'pj-tab-body pj-help hidden', id: 'pj-help' })
         ])
       ]));
       // Os palcos mudam de tamanho com a janela: voltar a ajustar a letra
@@ -736,7 +752,9 @@
       document.querySelectorAll('.pj-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
       $('pj-history').classList.toggle('hidden', name !== 'history');
       $('pj-appearance').classList.toggle('hidden', name !== 'appearance');
+      $('pj-help').classList.toggle('hidden', name !== 'help');
       if (name === 'appearance') renderAppearance();
+      if (name === 'help') renderHelp();
     }
 
     // Atalhos (fora das caixas de texto): setas / PageDown / espaço, B = preto, Esc = só fundo

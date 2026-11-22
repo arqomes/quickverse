@@ -8,11 +8,12 @@
 const { ipcMain, BrowserWindow, screen, app } = require('electron');
 const path = require('path');
 
-function register({ getQuickWord }) {
+function register({ getQuickWord, t }) {
   let win = null;
   let displayId = null;
   let lastSlide = null;
   let ready = false;
+  let hint = null;   // aviso de como sair, quando a projeção tapa o QuickWord
 
   const isOpen = () => !!(win && !win.isDestroyed());
   const notify = () => getQuickWord()?.send('proj-status', status());
@@ -52,11 +53,27 @@ function register({ getQuickWord }) {
     win.setFullScreen(true);
   }
 
+  /** A projeção vai cobrir o ecrã onde está o QuickWord (um só monitor, ou escolha por engano)? */
+  function coversQuickWord(display) {
+    const qw = getQuickWord()?.window;
+    if (!qw || qw.isDestroyed()) return false;
+    return screen.getDisplayMatching(qw.getBounds()).id === display.id;
+  }
+
+  /** Sem roubar o foco: o técnico continua a trabalhar na janela do QuickWord.
+      Se a projeção tapar essa janela, recebe o foco (para o Esc a fechar) e ensina a sair. */
+  function reveal(display) {
+    const same = coversQuickWord(display);
+    if (same) { win.show(); win.focus(); } else win.showInactive();
+    hint = same ? (t ? t('qw.proj.exitHint') : 'Esc') : null;
+    if (ready) win.webContents.send('proj-hint', hint);
+  }
+
   function open(id) {
     const display = target(id);
     if (isOpen()) {
       place(display);
-      win.showInactive();
+      reveal(display);
       notify();
       return status();
     }
@@ -84,8 +101,7 @@ function register({ getQuickWord }) {
     win.setMenuBarVisibility(false);
     win.once('ready-to-show', () => {
       place(display);
-      // Sem roubar o foco: o técnico continua a trabalhar na janela do QuickWord
-      win.showInactive();
+      reveal(display);
     });
     win.on('closed', () => {
       win = null;
@@ -118,6 +134,7 @@ function register({ getQuickWord }) {
     if (!isOpen() || event.sender !== win.webContents) return;
     ready = true;
     if (lastSlide) win.webContents.send('proj-slide', lastSlide);
+    win.webContents.send('proj-hint', hint);
   });
 
   // Ligar/desligar um monitor: atualizar a lista na aba e não deixar a projeção perdida

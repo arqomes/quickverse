@@ -22,6 +22,24 @@
   // Com um só monitor a projeção cobre tudo: Esc ou duplo clique fecham-na
   window.addEventListener('keydown', (event) => { if (event.key === 'Escape') window.proj.close(); });
   window.addEventListener('dblclick', () => window.proj.close());
+  // Projeção por cima do QuickWord (um só monitor ou ecrã errado): aviso de como sair,
+  // ao abrir e sempre que o rato se mexe. Num ecrã à parte nunca aparece.
+  const hintBox = document.getElementById('exit-hint');
+  let hintText = null;
+  let hintTimer = null;
+  function showHint(ms) {
+    if (!hintText) return;
+    hintBox.textContent = hintText;
+    document.body.classList.add('hinting');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => document.body.classList.remove('hinting'), ms);
+  }
+  window.proj.onHint((text) => {
+    hintText = text || null;
+    if (hintText) showHint(8000);
+    else { clearTimeout(hintTimer); document.body.classList.remove('hinting'); }
+  });
+  window.addEventListener('mousemove', () => showHint(3000));
   // Ecrã preto até chegar o primeiro diapositivo
   window.QWStage.render(stage, { blank: true });
   window.proj.ready();

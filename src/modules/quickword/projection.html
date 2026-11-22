@@ -8,10 +8,19 @@
   <link rel="stylesheet" href="projection-stage.css">
   <style>
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+    body.hinting { cursor: default; }
+    #exit-hint {
+      position: fixed; left: 50%; bottom: 5vh; transform: translateX(-50%); z-index: 10;
+      padding: 12px 22px; border-radius: 999px; background: rgba(0,0,0,.78); color: #fff;
+      border: 1px solid rgba(255,255,255,.25); font: 600 18px 'Segoe UI', sans-serif; white-space: nowrap;
+      opacity: 0; transition: opacity .35s; pointer-events: none;
+    }
+    body.hinting #exit-hint { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="qws-stage fill" id="stage"></div>
+  <div id="exit-hint" role="status"></div>
   <script src="projection-stage.js"></script>
   <script src="projection-view.js"></script>
 </body>

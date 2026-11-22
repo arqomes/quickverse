@@ -132,7 +132,7 @@ const quickWordService = QuickWordService.register({
 });
 SabbathSchool.register();
 // Projeção na igreja: fecha junto com a janela do QuickWord (que a controla)
-const projection = Projection.register({ getQuickWord: () => quickword });
+const projection = Projection.register({ getQuickWord: () => quickword, t: tr });
 quickword.onClosed = () => projection.close();
 QuickWordTts.register({
   getConfig: () => config,
