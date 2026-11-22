@@ -458,10 +458,12 @@
       g.save();
       g.fillStyle = hexToRgba(frame.style === 'polaroid' ? '#555555' : tx.color, 0.6);
       g.font = `600 ${Math.round(min * 0.022)}px "Montserrat", "Segoe UI", sans-serif`;
-      g.textAlign = 'right';
+      // Alinhada com o texto (ao centro, por omissão) e sempre por dentro da moldura,
+      // para nunca ficar por cima das linhas nem dos cantos
+      g.textAlign = tx.align;
       g.textBaseline = 'bottom';
-      const bottom = frame.style === 'polaroid' ? h - used.bottom * 0.35 : h - Math.max(min * 0.04, used.bottom * 0.6);
-      g.fillText(BRAND, w - Math.max(min * 0.05, used.side + min * 0.02), bottom);
+      const bottom = frame.style === 'polaroid' ? h - used.bottom * 0.35 : h - Math.max(min * 0.04, used.bottom + min * 0.02);
+      g.fillText(BRAND, anchorX, bottom);
       g.restore();
     }
   }
