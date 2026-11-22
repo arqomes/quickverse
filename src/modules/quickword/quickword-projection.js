@@ -774,5 +774,5 @@
     return { open };
   }
 
-  window.QWProjection = { create };
+  window.QWProjection = { create, GROUPS, groupOf };
 })();

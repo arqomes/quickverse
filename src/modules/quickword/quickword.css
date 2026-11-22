@@ -121,7 +121,57 @@ option, optgroup { background: var(--bg-secondary); color: var(--text-primary); 
 .toolbar-group { display: flex; align-items: center; gap: 6px; }
 .toolbar-right { margin-left: auto; }
 .goto input { width: 230px; }
-#book-select { min-width: 150px; }
+.toolbar { position: relative; }
+/* Livro e capítulo: botões que abrem a grade (cores dos grupos = Projeção) */
+.ref-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px;
+  border: 1px solid var(--input-border, var(--border)); border-radius: 8px;
+  background: var(--input-bg, var(--surface)); cursor: pointer; font-weight: 600;
+}
+.ref-btn:hover, .ref-btn[aria-expanded="true"] { border-color: var(--input-focus, var(--accent)); }
+#book-btn { min-width: 150px; }
+#book-btn-name { flex: 1; text-align: left; white-space: nowrap; }
+.ref-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--pj-color); flex: 0 0 auto; display: inline-block; }
+.ref-caret { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-1px, -1px); opacity: .6; flex: 0 0 auto; }
+.bk-pop {
+  position: absolute; top: calc(100% - 6px); left: 20px; z-index: 60;
+  width: min(780px, calc(100% - 40px)); max-height: min(74vh, 640px);
+  display: flex; flex-direction: column;
+  background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(0,0,0,.45);
+}
+.bk-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--divider, var(--border)); }
+.bk-head input { flex: 1; min-width: 0; }
+.bk-head input.bk-filter-short { flex: 0 0 120px; margin-left: auto; }
+.bk-back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--accent); font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.bk-back:hover { background: var(--button-hover); }
+.bk-back .qi { width: 14px; height: 14px; }
+.bk-title { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; }
+.bk-body { overflow-y: auto; padding: 8px 12px 12px; }
+.bk-testament { margin-bottom: 10px; }
+.bk-testament .eyebrow { display: block; margin: 4px 2px 6px; }
+.bk-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 5px; }
+.bk-book {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  min-height: 46px; padding: 6px 8px; border-radius: 8px; cursor: pointer; text-align: left;
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--pj-color) 35%, transparent);
+  border-left: 3px solid var(--pj-color);
+  background: color-mix(in srgb, var(--pj-color) 13%, transparent);
+  transition: background .12s, opacity .15s;
+}
+.bk-book:hover { background: color-mix(in srgb, var(--pj-color) 30%, transparent); }
+.bk-book.dim { opacity: .2; }
+.bk-abbr { font-size: 15px; font-weight: 800; line-height: 1.1; color: color-mix(in srgb, var(--pj-color) 72%, var(--text-primary)); }
+.bk-name { font-size: 11px; line-height: 1.2; color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-book.current { background: color-mix(in srgb, var(--pj-color) 82%, #fff); border-color: color-mix(in srgb, var(--pj-color) 70%, #000); }
+.bk-book.current .bk-abbr { color: #111; }
+.bk-book.current .bk-name { color: rgba(17,17,17,.75); }
+.bk-numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 5px; padding-top: 4px; }
+.bk-number { padding: 9px 0; font-size: 15px; font-weight: 700; border-radius: 8px; border: 1px solid var(--divider, var(--border)); background: var(--qw-surface, var(--surface)); cursor: pointer; }
+.bk-number:hover { border-color: var(--accent); color: var(--accent); }
+.bk-number.current { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bk-number.dim { opacity: .2; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; color: var(--text-secondary); }
 
 .version-bar {

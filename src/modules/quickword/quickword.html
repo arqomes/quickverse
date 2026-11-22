@@ -40,9 +40,14 @@
         <header class="toolbar">
           <div class="toolbar-group">
             <button class="icon-btn" id="btn-prev" data-i18n-title="qw.bible.prev" title="" data-icon="chevronLeft"></button>
-            <select id="book-select" data-i18n-aria-label="qw.bible.book"></select>
-            <select id="chapter-select" data-i18n-aria-label="qw.bible.chapter"></select>
+            <button type="button" class="ref-btn" id="book-btn" data-i18n-aria-label="qw.bible.book" aria-haspopup="dialog" aria-expanded="false"><i class="ref-dot"></i><span id="book-btn-name"></span><i class="ref-caret"></i></button>
+            <button type="button" class="ref-btn" id="chapter-btn" data-i18n-aria-label="qw.bible.chapter" aria-haspopup="dialog" aria-expanded="false"><span id="chapter-btn-num"></span><i class="ref-caret"></i></button>
             <button class="icon-btn" id="btn-next" data-i18n-title="qw.bible.next" title="" data-icon="chevronRight"></button>
+          </div>
+          <!-- Grade dos livros e dos capítulos (mesma linguagem da Projeção) -->
+          <div class="bk-pop hidden" id="bk-pop" role="dialog">
+            <div class="bk-head" id="bk-head"></div>
+            <div class="bk-body" id="bk-body"></div>
           </div>
           <form class="toolbar-group goto" id="goto-form">
             <input type="text" id="goto-input" data-i18n-placeholder="qw.bible.goto" autocomplete="off">

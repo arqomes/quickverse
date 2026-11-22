@@ -216,28 +216,148 @@
   }
 
   // ---------- navegação ----------
-  function fillBookSelect() {
-    const select = $('book-select');
-    select.innerHTML = '';
-    const ot = el('optgroup', { label: currentLanguage === 'en' ? 'Old Testament' : currentLanguage === 'es' ? 'Antiguo Testamento' : 'Antigo Testamento' });
-    const nt = el('optgroup', { label: currentLanguage === 'en' ? 'New Testament' : currentLanguage === 'es' ? 'Nuevo Testamento' : 'Novo Testamento' });
-    books.forEach((book) => {
-      (book.testament === 'ot' ? ot : nt).appendChild(el('option', { value: book.id, text: book.name }));
-    });
-    select.append(ot, nt);
+  // Seletor de livro e capítulo: grade colorida por grupo, como na Projeção
+  let picker = null;          // { step: 'books' | 'chapters', bookId, fromBooks }
+  let pickerSizes = null;
+  let pickerSizesVersion = null;
+  const foldText = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '');
+  const groupColor = (bookId) => window.QWProjection.groupOf(books.findIndex((b) => b.id === bookId)).color;
+
+  function updateRefButtons() {
+    $('book-btn-name').textContent = booksById.get(state.bookId)?.name || '';
+    $('book-btn').style.setProperty('--pj-color', groupColor(state.bookId));
+    $('chapter-btn-num').textContent = String(state.chapter);
   }
 
-  function fillChapterSelect(count) {
-    const select = $('chapter-select');
-    select.innerHTML = '';
-    for (let i = 1; i <= Math.max(count, 1); i += 1) {
-      select.appendChild(el('option', { value: i, text: String(i) }));
+  async function chapterCountOf(bookId) {
+    if (passage && passage.bookId === bookId && passage.chapterCount) return passage.chapterCount;
+    const version = state.versions.find((id) => versionsById.has(id)) || boot.versions[0].id;
+    if (!pickerSizes || pickerSizesVersion !== version) {
+      pickerSizes = await api.chapterSizes(version);
+      pickerSizesVersion = version;
     }
-    select.value = String(state.chapter);
+    return (pickerSizes[bookId] || []).length || 1;
+  }
+
+  function closePicker() {
+    if (!picker) return;
+    picker = null;
+    $('bk-pop').classList.add('hidden');
+    $('book-btn').setAttribute('aria-expanded', 'false');
+    $('chapter-btn').setAttribute('aria-expanded', 'false');
+  }
+
+  function togglePicker(step) {
+    const wasOpen = picker && picker.step === step && picker.bookId === state.bookId;
+    closePicker();
+    if (wasOpen) return;
+    picker = { step, bookId: state.bookId, fromBooks: false };
+    $('bk-pop').classList.remove('hidden');
+    $(step === 'books' ? 'book-btn' : 'chapter-btn').setAttribute('aria-expanded', 'true');
+    renderPicker();
+  }
+
+  function pickBook(bookId) {
+    picker = { step: 'chapters', bookId, fromBooks: true };
+    renderPicker();
+  }
+
+  function pickerMatches(filter) {
+    const f = foldText(filter);
+    return books.filter((b) => !f || foldText(b.name).startsWith(f) || foldText(b.short).startsWith(f));
+  }
+
+  function renderPickerBooks(filter = '') {
+    const body = $('bk-body');
+    body.innerHTML = '';
+    const matches = new Set(pickerMatches(filter).map((b) => b.id));
+    const tile = (book) => el('button', {
+      class: `bk-book${matches.has(book.id) ? '' : ' dim'}${book.id === state.bookId ? ' current' : ''}`,
+      type: 'button', style: `--pj-color:${groupColor(book.id)}`, title: book.name, 'data-book': book.id,
+      onclick: () => pickBook(book.id)
+    }, [el('span', { class: 'bk-abbr', text: book.short }), el('span', { class: 'bk-name', text: book.name })]);
+    const section = (title, list) => el('div', { class: 'bk-testament' }, [
+      el('div', { class: 'eyebrow', text: title }),
+      el('div', { class: 'bk-books' }, list.map(tile))
+    ]);
+    body.append(
+      section(t('qw.proj.ot'), books.filter((b) => b.testament === 'ot')),
+      section(t('qw.proj.nt'), books.filter((b) => b.testament !== 'ot')),
+      el('div', { class: 'pj-legend' }, window.QWProjection.GROUPS.map((g) => el('span', { class: 'pj-legend-item', style: `--pj-color:${g.color}` }, [el('i'), t(`qw.proj.group.${g.key}`)])))
+    );
+    body.querySelector('.bk-book.current')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function renderPickerChapters() {
+    const { bookId } = picker;
+    const count = await chapterCountOf(bookId);
+    if (!picker || picker.step !== 'chapters' || picker.bookId !== bookId) return;
+    // Livro com um só capítulo: abre direto
+    if (count === 1 && picker.fromBooks) { goTo(bookId, 1); return; }
+    const body = $('bk-body');
+    body.innerHTML = '';
+    body.appendChild(el('div', { class: 'bk-numbers' }, Array.from({ length: count }, (_, i) => el('button', {
+      class: `bk-number${bookId === state.bookId && i + 1 === state.chapter ? ' current' : ''}`, type: 'button',
+      'data-chapter': i + 1, text: String(i + 1), onclick: () => goTo(bookId, i + 1)
+    }))));
+    $('bk-count').textContent = t('qw.proj.chapters', { count });
+    body.querySelector('.bk-number.current')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderPicker() {
+    const head = $('bk-head');
+    head.innerHTML = '';
+    const chapters = picker.step === 'chapters';
+    const input = el('input', {
+      type: 'text', id: 'bk-filter', autocomplete: 'off',
+      placeholder: t(chapters ? 'qw.bible.pickChapter' : 'qw.bible.pickBook'),
+      oninput: () => {
+        if (!picker) return;
+        if (picker.step === 'books') { renderPickerBooks(input.value); return; }
+        const n = input.value.trim();
+        $('bk-body').querySelectorAll('.bk-number').forEach((b) => b.classList.toggle('dim', !!n && !b.dataset.chapter.startsWith(n)));
+      },
+      onkeydown: (event) => {
+        if (!picker) return;
+        if (event.key === 'Escape') {
+          event.preventDefault(); event.stopPropagation();
+          if (picker.step === 'chapters' && picker.fromBooks) { picker = { step: 'books', bookId: state.bookId, fromBooks: false }; renderPicker(); } else closePicker();
+        } else if (event.key === 'Backspace' && !input.value && picker.step === 'chapters') {
+          event.preventDefault();
+          picker = { step: 'books', bookId: state.bookId, fromBooks: false };
+          renderPicker();
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          if (picker.step === 'books') {
+            const first = input.value.trim() ? pickerMatches(input.value)[0] : null;
+            if (first) pickBook(first.id);
+          } else {
+            const target = $('bk-body').querySelector(`.bk-number[data-chapter="${Number(input.value)}"]`);
+            if (target) goTo(picker.bookId, Number(input.value));
+          }
+        }
+      }
+    });
+    if (chapters) {
+      head.append(
+        el('button', { class: 'bk-back', type: 'button', icon: 'chevronLeft', text: t('qw.proj.books'), onclick: () => { picker = { step: 'books', bookId: state.bookId, fromBooks: false }; renderPicker(); } }),
+        el('strong', { class: 'bk-title', style: `--pj-color:${groupColor(picker.bookId)}` }, [el('i', { class: 'ref-dot' }), booksById.get(picker.bookId)?.name || '']),
+        el('span', { class: 'muted small', id: 'bk-count' }),
+        input
+      );
+      input.classList.add('bk-filter-short');
+      $('bk-body').innerHTML = '';
+      renderPickerChapters();
+    } else {
+      head.append(input);
+      renderPickerBooks();
+    }
+    input.focus();
   }
 
   async function goTo(bookId, chapter, verse = null, verseEnd = null) {
     if (!booksById.has(bookId)) return;
+    closePicker();
     saveState({ bookId, chapter: Math.max(1, Number(chapter) || 1) });
     showSection('bible');
     await loadPassage({ verse, verseEnd });
@@ -280,7 +400,7 @@
   // ---------- leitura ----------
   async function loadPassage(focus = {}) {
     const reader = $('reader');
-    $('book-select').value = state.bookId;
+    updateRefButtons();
 
     // Mudar só as versões mantém o capítulo, a seleção e o painel abertos
     const sameChapter = passage && passage.bookId === state.bookId && passage.chapter === state.chapter;
@@ -307,7 +427,7 @@
       return loadPassage(focus);
     }
 
-    fillChapterSelect(passage.chapterCount);
+    updateRefButtons();
     renderPassage();
     updateNavButtons();
     tts?.onPassageLoaded();
@@ -1888,8 +2008,12 @@
   // ---------- arranque ----------
   function bindEvents() {
     document.querySelectorAll('.rail-item').forEach((item) => item.addEventListener('click', () => showSection(item.dataset.section)));
-    $('book-select').addEventListener('change', (e) => goTo(e.target.value, 1));
-    $('chapter-select').addEventListener('change', (e) => goTo(state.bookId, Number(e.target.value)));
+    $('book-btn').addEventListener('click', () => togglePicker('books'));
+    $('chapter-btn').addEventListener('click', () => togglePicker('chapters'));
+    document.addEventListener('mousedown', (event) => {
+      if (picker && !$('bk-pop').contains(event.target) && !event.target.closest('#book-btn, #chapter-btn')) closePicker();
+    }, true);
+    window.addEventListener('blur', closePicker);
     $('btn-prev').addEventListener('click', () => step(-1));
     $('btn-next').addEventListener('click', () => step(1));
     $('goto-form').addEventListener('submit', async (e) => {
@@ -2009,7 +2133,6 @@
 
     await applyTheme(boot.theme);
     applyTranslations();
-    fillBookSelect();
     renderVersionBar();
     versionOptions($('search-version'), state.versions[0]);
     $('toggle-signs').checked = state.showSigns !== false;
