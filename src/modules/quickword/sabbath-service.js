@@ -2,8 +2,9 @@
 //
 // Lê as lições da API pública da Adventech (sabbath-school.adventech.io/api/v2).
 // Cada resposta fica guardada em userData/sabbath-cache para se poder estudar sem
-// internet a lição já aberta. As capas vêm como data: URL, porque a janela só
-// carrega imagens locais (Content-Security-Policy).
+// internet a lição já aberta: ao abrir uma lição, todos os dias dela são guardados
+// em segundo plano, não só o dia que se leu. As capas vêm como data: URL, porque a
+// janela só carrega imagens locais (Content-Security-Policy).
 
 const { ipcMain, app, net } = require('electron');
 const fs = require('fs');
@@ -13,6 +14,8 @@ const API_BASE = 'https://sabbath-school.adventech.io/api/v2/';
 const LANGUAGES = ['pt', 'en', 'es'];
 const ID_RE = /^[\w-]{1,40}$/;
 const TIMEOUT_MS = 15000;
+// Com cópia guardada espera-se pouco pela rede: uma ligação fraca não atrasa a lição
+const CACHED_TIMEOUT_MS = 4000;
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
 function cacheDir() {
@@ -24,9 +27,9 @@ function cacheFile(relative) {
   return path.join(cacheDir(), ...relative.split('/'));
 }
 
-async function fetchWithTimeout(url) {
+async function fetchWithTimeout(url, timeout = TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
     const response = await net.fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -42,13 +45,12 @@ async function getJson(relative, { preferCache = false } = {}) {
   const readCache = () => {
     try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
   };
+  const cached = readCache();
   // Conteúdo das lições não muda: usar a cache primeiro poupa a rede
-  if (preferCache) {
-    const cached = readCache();
-    if (cached) return cached;
-  }
+  if (cached && preferCache) return cached;
+  if (cached && typeof net.isOnline === 'function' && !net.isOnline()) return cached;
   try {
-    const response = await fetchWithTimeout(API_BASE + relative);
+    const response = await fetchWithTimeout(API_BASE + relative, cached ? CACHED_TIMEOUT_MS : TIMEOUT_MS);
     const data = await response.json();
     try {
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -56,10 +58,22 @@ async function getJson(relative, { preferCache = false } = {}) {
     } catch (error) { /* cache é opcional */ }
     return data;
   } catch (error) {
-    const cached = readCache();
     if (cached) return cached;
     throw error;
   }
+}
+
+// Guarda todos os dias de uma lição aberta, para a ler depois sem internet
+const prefetching = new Set();
+function prefetchDays(base, days) {
+  if (prefetching.has(base)) return;
+  prefetching.add(base);
+  (async () => {
+    for (const day of days) {
+      // Sem rede, para aqui; volta a tentar quando a lição for aberta de novo
+      try { await getJson(`${base}/days/${day.id}/read/index.json`, { preferCache: true }); } catch { break; }
+    }
+  })().finally(() => prefetching.delete(base));
 }
 
 const lang = (value) => (LANGUAGES.includes(value) ? value : 'pt');
@@ -137,16 +151,19 @@ function register() {
   });
 
   ipcMain.handle('ss-lesson', async (_event, { language, quarterly, lesson }) => {
-    const data = await getJson(`${lang(language)}/quarterlies/${id(quarterly)}/lessons/${id(lesson)}/index.json`);
+    const base = `${lang(language)}/quarterlies/${id(quarterly)}/lessons/${id(lesson)}`;
+    const data = await getJson(`${base}/index.json`);
+    const days = (Array.isArray(data?.days) ? data.days : []).map((d) => ({
+      id: str(d.id, 40),
+      title: str(d.title, 200),
+      date: str(d.date, 10)
+    })).filter((d) => ID_RE.test(d.id));
+    prefetchDays(base, days);
     return {
       title: str(data?.lesson?.title, 200),
       startDate: str(data?.lesson?.start_date, 10),
       endDate: str(data?.lesson?.end_date, 10),
-      days: (Array.isArray(data?.days) ? data.days : []).map((d) => ({
-        id: str(d.id, 40),
-        title: str(d.title, 200),
-        date: str(d.date, 10)
-      })).filter((d) => ID_RE.test(d.id))
+      days
     };
   });
 

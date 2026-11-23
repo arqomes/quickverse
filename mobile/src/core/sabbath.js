@@ -1,5 +1,7 @@
 // Escola Sabatina: lições da API pública da Adventech (a mesma do desktop, sabbath-service.js).
-// Cada resposta fica em cache (Directory.Cache) para reler a lição sem internet.
+// Cada resposta fica guardada no aparelho (Directory.Library, que o sistema não apaga para
+// libertar espaço) para reler a lição sem internet. Ao abrir uma lição, todos os dias dela
+// são guardados em segundo plano, não só o dia que se leu.
 
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 
@@ -7,6 +9,8 @@ export const API_BASE = 'https://sabbath-school.adventech.io/api/v2/';
 export const LANGUAGES = [['pt', 'Português'], ['en', 'English'], ['es', 'Español']];
 const ID_RE = /^[\w-]{1,40}$/;
 const TIMEOUT_MS = 15000;
+// Com cópia guardada espera-se pouco pela rede: uma conexão fraca não atrasa a lição
+const CACHED_TIMEOUT_MS = 4000;
 
 const str = (value, max = 4000) => (typeof value === 'string' ? value.slice(0, max) : '');
 const lang = (value) => (LANGUAGES.some(([id]) => id === value) ? value : 'pt');
@@ -16,18 +20,23 @@ const id = (value) => {
 };
 const color = (value) => (/^#[0-9a-f]{6}$/i.test(value || '') ? value : '');
 
-async function readCache(relative) {
+async function readFrom(directory, relative) {
   try {
-    const result = await Filesystem.readFile({ path: `sabbath/${relative}`, directory: Directory.Cache, encoding: Encoding.UTF8 });
+    const result = await Filesystem.readFile({ path: `sabbath/${relative}`, directory, encoding: Encoding.UTF8 });
     return JSON.parse(typeof result.data === 'string' ? result.data : await result.data.text());
   } catch (error) {
     return null;
   }
 }
 
+/** Cópia guardada; as versões anteriores do app guardavam em Directory.Cache */
+async function readCache(relative) {
+  return await readFrom(Directory.Library, relative) || readFrom(Directory.Cache, relative);
+}
+
 async function writeCache(relative, data) {
   try {
-    await Filesystem.writeFile({ path: `sabbath/${relative}`, data: JSON.stringify(data), directory: Directory.Cache, encoding: Encoding.UTF8, recursive: true });
+    await Filesystem.writeFile({ path: `sabbath/${relative}`, data: JSON.stringify(data), directory: Directory.Library, encoding: Encoding.UTF8, recursive: true });
   } catch (error) {
     // a cache é opcional
   }
@@ -35,25 +44,35 @@ async function writeCache(relative, data) {
 
 /** JSON da API; sem rede, devolve a cópia em cache (ou lança o erro) */
 async function getJson(relative, { preferCache = false } = {}) {
-  if (preferCache) {
-    const cached = await readCache(relative);
-    if (cached) return cached;
-  }
+  const cached = await readCache(relative);
+  if (cached && (preferCache || navigator.onLine === false)) return cached;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), cached ? CACHED_TIMEOUT_MS : TIMEOUT_MS);
   try {
     const response = await fetch(API_BASE + relative, { signal: controller.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    writeCache(relative, data);
+    await writeCache(relative, data);
     return data;
   } catch (error) {
-    const cached = await readCache(relative);
     if (cached) return cached;
     throw error;
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Guarda todos os dias de uma lição aberta, para a ler depois sem internet
+const prefetching = new Set();
+function prefetchDays(base, days) {
+  if (prefetching.has(base)) return;
+  prefetching.add(base);
+  (async () => {
+    for (const day of days) {
+      // Sem rede, para aqui; volta a tentar quando a lição for aberta de novo
+      try { await getJson(`${base}/days/${day.id}/read/index.json`, { preferCache: true }); } catch (error) { break; }
+    }
+  })().finally(() => prefetching.delete(base));
 }
 
 export async function quarterlies(language) {
@@ -94,17 +113,20 @@ export async function quarterly(language, quarterlyId) {
 }
 
 export async function lesson(language, quarterlyId, lessonId) {
-  const data = await getJson(`${lang(language)}/quarterlies/${id(quarterlyId)}/lessons/${id(lessonId)}/index.json`);
+  const base = `${lang(language)}/quarterlies/${id(quarterlyId)}/lessons/${id(lessonId)}`;
+  const data = await getJson(`${base}/index.json`);
+  const days = (Array.isArray(data?.days) ? data.days : []).map((d) => ({
+    id: str(d.id, 40),
+    title: str(d.title, 200),
+    date: str(d.date, 10)
+  })).filter((d) => ID_RE.test(d.id));
+  prefetchDays(base, days);
   return {
     id: lessonId,
     title: str(data?.lesson?.title, 200),
     startDate: str(data?.lesson?.start_date, 10),
     endDate: str(data?.lesson?.end_date, 10),
-    days: (Array.isArray(data?.days) ? data.days : []).map((d) => ({
-      id: str(d.id, 40),
-      title: str(d.title, 200),
-      date: str(d.date, 10)
-    })).filter((d) => ID_RE.test(d.id))
+    days
   };
 }
 
