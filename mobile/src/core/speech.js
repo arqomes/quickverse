@@ -128,6 +128,20 @@ export function speakableRef(text) {
   ).replace(/\s+,/g, ',');
 }
 
+const RANGE_WORD = { pt: 'a', es: 'a', en: 'to' };
+
+/**
+ * Intervalos para a voz: "Mt 3:2-5" lê-se "Mt 3:2 a 5" (a voz diz "menos" no hífen).
+ * Só entre dois números; sequências como datas (2026-11-24) ficam como estão.
+ */
+export function spokenRanges(text, language = 'pt') {
+  const word = RANGE_WORD[language] || RANGE_WORD.pt;
+  return String(text || '').replace(/\d+(?:\s?[-–]\s?\d+)+/g, (match) => {
+    const numbers = match.split(/\s?[-–]\s?/);
+    return numbers.length === 2 ? `${numbers[0]} ${word} ${numbers[1]}` : match;
+  });
+}
+
 /** Texto limpo para a voz: sem colchetes das palavras acrescentadas, sem espaços a mais */
 export function clean(text) {
   return String(text || '')
@@ -205,7 +219,7 @@ async function run() {
     emit();
     try {
       await engine.speak({
-        text: clean(item.text),
+        text: clean(spokenRanges(item.text, current.language)),
         lang: current.lang,
         rate: prefs().rate,
         voice: await voiceFor(current.language)

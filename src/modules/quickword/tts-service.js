@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const {
-  TTS_VOICES, DEFAULT_TTS_VOICE, KOKORO_BASE_URL, KOKORO_FILES, KOKORO_TOTAL_BYTES, getTtsVoice
+  TTS_VOICES, DEFAULT_TTS_VOICE, KOKORO_BASE_URL, KOKORO_FILES, KOKORO_TOTAL_BYTES, getTtsVoice, spokenRanges
 } = require('../../shared/data/tts-voices');
 
 const SPEECH_LANGUAGES = ['pt', 'en', 'es'];
@@ -125,7 +125,7 @@ class TtsService {
       const voice = getTtsVoice(voiceId);
       if (!voice) throw new Error(`Voz desconhecida: ${voiceId}`);
       if (!voiceAvailable(voice)) throw new Error('VOICE_NOT_INSTALLED');
-      const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 4000);
+      const clean = spokenRanges(text, voice.language).replace(/\s+/g, ' ').trim().slice(0, 4000);
       if (!clean) return { sampleRate: 24000, samples: new Float32Array(0) };
       const engine = await this.getEngine(voice);
       const audio = await engine.generateAsync({

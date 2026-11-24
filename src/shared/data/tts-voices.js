@@ -41,11 +41,26 @@ function getTtsVoice(id) {
   return TTS_VOICES.find((voice) => voice.id === id) || null;
 }
 
+const RANGE_WORD = { pt: 'a', es: 'a', en: 'to' };
+
+/**
+ * Intervalos para a voz: "Mateus 3:2-5" lê-se "Mateus 3:2 a 5" (a voz diz "menos" no hífen).
+ * Só entre dois números; sequências como datas (2026-11-24) ficam como estão.
+ */
+function spokenRanges(text, language = 'pt') {
+  const word = RANGE_WORD[language] || RANGE_WORD.pt;
+  return String(text || '').replace(/\d+(?:\s?[-–]\s?\d+)+/g, (match) => {
+    const numbers = match.split(/\s?[-–]\s?/);
+    return numbers.length === 2 ? `${numbers[0]} ${word} ${numbers[1]}` : match;
+  });
+}
+
 module.exports = {
   TTS_VOICES,
   DEFAULT_TTS_VOICE,
   KOKORO_BASE_URL,
   KOKORO_FILES,
   KOKORO_TOTAL_BYTES,
-  getTtsVoice
+  getTtsVoice,
+  spokenRanges
 };
