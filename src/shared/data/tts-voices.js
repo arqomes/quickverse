@@ -55,7 +55,23 @@ function spokenRanges(text, language = 'pt') {
   });
 }
 
+/**
+ * Tira o que a voz leria como símbolo: marcas de Markdown (**negrito**, # título, > citação,
+ * `código`), etiquetas HTML, colchetes, marcadores de lista e linhas de separação.
+ * De uma ligação [texto](endereço) fica só o texto.
+ */
+function stripSymbols(text) {
+  return String(text || '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<\/?[a-z][^<>]*>/gi, ' ')
+    .replace(/[*_#`~|\\^<>[\]{}¶•◦▪▫■□●○◆◇►▶➤→]+/g, ' ')
+    .replace(/[-–—=+]{2,}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 module.exports = {
+  stripSymbols,
   TTS_VOICES,
   DEFAULT_TTS_VOICE,
   KOKORO_BASE_URL,

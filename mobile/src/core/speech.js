@@ -145,8 +145,11 @@ export function spokenRanges(text, language = 'pt') {
 /** Texto limpo para a voz: sem colchetes das palavras acrescentadas, sem espaços a mais */
 export function clean(text) {
   return String(text || '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<\/?[a-z][^<>]*>/gi, ' ')
     .replace(/[[\]]/g, '')
-    .replace(/[*_#>]+/g, ' ')
+    .replace(/[*_#`~|\\^<>{}¶•◦▪▫■□●○◆◇►▶➤→]+/g, ' ')
+    .replace(/[-–—=+]{2,}/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
