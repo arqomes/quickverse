@@ -44,6 +44,9 @@ const { ThemeStore } = require('./theme-store');
 const { PlanStore } = require('./plan-store');
 const { DocumentStore } = require('./document-store');
 const { HighlightStore, HIGHLIGHT_COLORS } = require('./highlight-store');
+const VerseTopics = require('../../shared/utils/verse-topics');
+// Assuntos dos versículos: temas gerais e as 28 crenças (marcação automática e estudo por assunto)
+const topicIndex = VerseTopics.create(require('../../shared/data/verse-topics.json'));
 const { TEMPLATES, buildPlan, syncedStartDate } = require('./plan-generator');
 
 /** Língua provável de um texto (pt/en/es), pelas palavras mais comuns */
@@ -248,6 +251,7 @@ function register({ getConfig, saveConfig, getWindow }) {
         testament: book.testament === 'AT' ? 'ot' : 'nt',
         order: book.order
       })),
+      topics: { colors: HIGHLIGHT_COLORS, groups: topicIndex.groups, sections: topicIndex.sections, list: topicIndex.topics },
       state,
       target: getWindow()?.takePendingTarget() || null
     };
@@ -278,6 +282,10 @@ function register({ getConfig, saveConfig, getWindow }) {
         const value = partial.hlCategories[color];
         if (typeof value === 'string' && value.trim()) allowed.hlCategories[color] = value.trim().slice(0, 40);
       });
+    }
+    // Cor de cada assunto, quando o utilizador troca a sugerida
+    if (partial?.hlTopicColors && typeof partial.hlTopicColors === 'object') {
+      allowed.hlTopicColors = topicIndex.cleanColors(partial.hlTopicColors);
     }
     if (partial?.tts && typeof partial.tts === 'object') {
       // A voz e a velocidade ficam em config.speech (comuns ao QuickVerse)
@@ -446,9 +454,37 @@ function register({ getConfig, saveConfig, getWindow }) {
     return [...out];
   }
 
-  ipcMain.handle('qw-highlight-set', (_event, { bookId, chapter, verses, color }) => {
-    if (!BOOK_BY_ID.has(bookId)) return {};
-    return highlights.set(bookId, chapter, verses, HIGHLIGHT_COLORS.includes(color) ? color : null);
+  ipcMain.handle('qw-highlight-set', (_event, { bookId, chapter, verses, color, topic }) => {
+    if (!BOOK_BY_ID.has(bookId)) return { marks: {}, topics: {} };
+    const marks = highlights.set(bookId, chapter, verses, HIGHLIGHT_COLORS.includes(color) ? color : null, topicIndex.has(topic) ? topic : null);
+    return { marks, topics: highlights.chapterTopics(bookId, chapter) };
+  });
+
+  // Estudo por assunto: as passagens de um assunto, com o texto na versão pedida
+  ipcMain.handle('qw-topic-passages', async (_event, { topicId, version }) => {
+    if (!topicIndex.has(topicId)) return [];
+    const config = getConfig();
+    const fallback = isValidVersion(config.bibleVersion) ? config.bibleVersion : BIBLE_VERSIONS[0].id;
+    const versionId = isValidVersion(version) ? version : fallback;
+    const chapters = new Map();
+    const out = [];
+    for (const passage of topicIndex.passages(topicId)) {
+      const book = BOOK_BY_ID.get(passage.bookId);
+      if (!book) continue;
+      const key = `${passage.bookId}|${passage.chapter}`;
+      if (!chapters.has(key)) {
+        let verses = [];
+        try { verses = await library.getChapter(versionId, passage.bookId, passage.chapter); } catch (error) { /* versão sem este livro */ }
+        chapters.set(key, verses);
+      }
+      const verses = chapters.get(key).filter((v) => v.verse >= passage.from && v.verse <= passage.to);
+      out.push({
+        ...passage,
+        ref: `${bookName(book)} ${passage.chapter}:${passage.from}${passage.to > passage.from ? `-${passage.to}` : ''}`,
+        verses: verses.map((v) => ({ verse: v.verse, text: String(v.text || '').replace(/<[^>]*>/g, '') }))
+      });
+    }
+    return out;
   });
 
   // Favoritos: os mesmos canais do QuickVerse (a janela de favoritos e o QuickVerse atualizam-se)
@@ -516,6 +552,8 @@ function register({ getConfig, saveConfig, getWindow }) {
       chapterInfo: chapterInfo(bookId, chapterNumber),
       xrefs,
       highlights: highlights.chapter(bookId, chapterNumber),
+      highlightTopics: highlights.chapterTopics(bookId, chapterNumber),
+      topics: topicIndex.ofChapter(bookId, chapterNumber),
       favorites: chapterFavorites(bookId, chapterNumber),
       themeMarks: marks,
       themeInfo: info,

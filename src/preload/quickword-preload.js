@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('qw', {
   getXrefTexts: (request) => ipcRenderer.invoke('qw-xref-texts', request),
   getCodedVerse: (request) => ipcRenderer.invoke('qw-coded-verse', request),
   setHighlight: (request) => ipcRenderer.invoke('qw-highlight-set', request),
+  topicPassages: (request) => ipcRenderer.invoke('qw-topic-passages', request),
   toggleFavorite: (request) => ipcRenderer.invoke('qw-favorite-toggle', request),
   getLexiconEntry: (strong) => ipcRenderer.invoke('qw-lexicon-entry', strong),
   searchLexicon: (params) => ipcRenderer.invoke('qw-lexicon-search', params),

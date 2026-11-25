@@ -133,6 +133,7 @@
     let saving = Promise.resolve();
     let dirty = false;
     let spellcheckOn = true;
+    let find = null;             // localizar e substituir (quickword-find.js)
     let voicesInfo = null;
     let prefs = null;
 
@@ -604,7 +605,12 @@
         toolButton('insertHorizontalRule', ic('rule'), 'qw.editor.rule'),
         verseInserter(),
         toolButton('removeFormat', ic('eraser'), 'qw.editor.clear'), sep(),
-        spell, sep(),
+        spell,
+        el('button', {
+          class: 'tool-btn', id: 'editor-find-btn', type: 'button', title: t('qw.find.title'),
+          onmousedown: (event) => event.preventDefault(), // mantém a seleção: entra como texto a localizar
+          onclick: () => find?.toggle({ replace: true })
+        }, [ic('replace'), t('qw.find.button')]), sep(),
         paperPicker()
       ]);
     }
@@ -797,7 +803,7 @@
     }
 
     function bindContent(root) {
-      root.addEventListener('input', () => { updateCount(); scheduleSave(); });
+      root.addEventListener('input', () => { updateCount(); scheduleSave(); find?.contentChanged(); });
       root.addEventListener('keyup', updateToolbarState);
       root.addEventListener('mouseup', updateToolbarState);
       root.addEventListener('paste', (event) => {
@@ -834,6 +840,7 @@
       ]));
       root.appendChild(toolbar());
       root.appendChild(speechBar());
+      root.appendChild(findBar());
       const editor = el('div', {
         class: 'editor-content', id: 'editor-content', contenteditable: 'true', lang: current.language,
         'data-placeholder': t('qw.editor.placeholder')
@@ -877,12 +884,14 @@
         el('div', { class: 'editor-actions' }, [
           el('button', { class: 'btn btn-ghost', id: 'editor-edit-sermon', icon: 'edit', text: t('qw.editor.editSermon'), onclick: () => ctx.openSermon(current.id) }),
           el('button', { class: 'btn', id: 'editor-review', title: t('qw.editor.reviewTitle'), icon: 'fileText', text: t('qw.editor.review'), onclick: reviewSermon }),
+          el('button', { class: 'btn btn-ghost', id: 'editor-find-btn', icon: 'search', title: t('qw.find.findTitle'), text: t('qw.find.find'), onclick: () => find?.toggle() }),
           el('button', { class: 'btn btn-ghost', icon: 'copy', text: t('qw.editor.copy'), onclick: copyText }),
           el('button', { class: 'btn btn-ghost', icon: 'file', text: 'PDF', onclick: exportPdf })
         ])
       ]));
       root.appendChild(el('p', { class: 'muted small editor-sermon-note', text: t('qw.editor.sermonNote') }));
       root.appendChild(speechBar());
+      root.appendChild(findBar());
       const body = el('div', { class: 'editor-content readonly', id: 'editor-content', lang: current.language });
       body.innerHTML = current.data.body;
       root.appendChild(el('div', { class: 'editor-page-wrap' }, el('div', { class: 'editor-page' }, body)));
@@ -890,7 +899,21 @@
       updateCount();
     }
 
+    /** Barra de localizar e substituir do documento aberto (nos sermões, só localizar) */
+    function findBar() {
+      find?.dispose();
+      find = window.QWFind.create({
+        el, t, toast,
+        getRoot: content,
+        getScroller: () => content()?.closest('.editor-page-wrap'),
+        isEditable: () => current?.kind === 'doc'
+      });
+      return find.node;
+    }
+
     function render() {
+      find?.dispose();
+      find = null;
       renderSide();
       if (!current) renderEmpty();
       else if (current.kind === 'doc') renderDocument();
@@ -1032,6 +1055,12 @@
       leave: leaveCurrent,
       flushSave,
       stopReading,
+      /** Ctrl+F / Ctrl+H: abre a barra; devolve false se não há documento aberto */
+      openFind: (config) => {
+        if (!find || !content()) return false;
+        find.open(config);
+        return true;
+      },
       sanitizeHtml,
       speechItems: () => speechItems(content()),
       getCurrent: () => current

@@ -232,6 +232,7 @@
             row('qw.settings.editorSize', [editorSize, editorSizeOut])
           ], 'settings-editor'),
           panel('sound', 'qw.settings.voice', 'qw.settings.voiceDesc', [...voiceRows, row('qw.settings.speed', speed)], 'settings-voice'),
+          panel('marker', 'qw.topic.colors', 'qw.topic.colorsDesc', [ctx.topicColorEditor()], 'settings-topics'),
           panel('marker', 'qw.hl.categories', 'qw.hl.categoriesDesc', [ctx.categoryEditor()], 'settings-highlights'),
           updatePanel(),
           backupPanel(),

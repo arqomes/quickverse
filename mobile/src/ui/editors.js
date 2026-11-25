@@ -6,6 +6,7 @@ import * as bible from '../core/bible';
 import { parse, label } from '../core/refs';
 import { refSheet, refText } from './actions';
 import SermonRefs from '../../../src/shared/utils/sermon-refs';
+import TextFind from '../../../src/shared/utils/text-find';
 import { listenArticle } from './listen';
 import { shareFile, shareText, copy } from '../core/native';
 
@@ -609,10 +610,111 @@ export function htmlToText(html) {
   return box.textContent.replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/** Localizar e substituir no documento: fica preso por baixo da barra de formatação */
+function findPanel(getRoot) {
+  const finder = TextFind.createFinder({ getRoot });
+  const options = { matchCase: false, wholeWord: false };
+  let timer = null;
+
+  const findInput = el('input', { class: 'field', type: 'search', enterkeyhint: 'search', autocapitalize: 'off', placeholder: 'Localizar…', 'aria-label': 'Localizar' });
+  const replaceInput = el('input', { class: 'field', type: 'text', enterkeyhint: 'done', autocapitalize: 'off', placeholder: 'Substituir por…', 'aria-label': 'Substituir por' });
+  const count = el('span', { class: 'find-count muted small' });
+  const replaceOne = el('button', { class: 'btn ghost', text: 'Substituir', onclick: () => { finder.replaceCurrent(replaceInput.value); show(); reveal(); } });
+  const replaceEvery = el('button', { class: 'btn ghost', text: 'Substituir tudo', onclick: () => {
+    const total = finder.replaceAll(replaceInput.value);
+    show();
+    if (total) toast(total === 1 ? '1 ocorrência substituída' : `${total} ocorrências substituídas`);
+  } });
+  const option = (key, label, name) => {
+    const button = el('button', { class: 'find-option', text: label, 'aria-label': name, 'aria-pressed': 'false' });
+    button.addEventListener('click', () => {
+      options[key] = !options[key];
+      button.classList.toggle('active', options[key]);
+      button.setAttribute('aria-pressed', String(options[key]));
+      search();
+    });
+    return button;
+  };
+  const node = el('div', { class: 'doc-find hidden', role: 'search' }, [
+    el('div', { class: 'doc-find-row' }, [
+      findInput,
+      el('button', { class: 'icon-btn small', icon: 'up', 'aria-label': 'Ocorrência anterior', onclick: () => { finder.step(-1); show(); reveal(); } }),
+      el('button', { class: 'icon-btn small', icon: 'down', 'aria-label': 'Próxima ocorrência', onclick: () => { finder.step(1); show(); reveal(); } }),
+      el('button', { class: 'icon-btn small', icon: 'close', 'aria-label': 'Fechar', onclick: () => close() })
+    ]),
+    el('div', { class: 'doc-find-row' }, [replaceInput]),
+    el('div', { class: 'doc-find-row doc-find-actions' }, [
+      count,
+      option('matchCase', 'Aa', 'Diferenciar maiúsculas de minúsculas'),
+      option('wholeWord', 'Palavra', 'Só a palavra inteira'),
+      replaceOne, replaceEvery
+    ])
+  ]);
+
+  const isOpen = () => !node.classList.contains('hidden');
+
+  function show() {
+    const { total, current } = finder.state();
+    count.textContent = !findInput.value ? '' : total ? `${current + 1} de ${total}` : 'Nada encontrado';
+    count.classList.toggle('find-none', !!findInput.value && !total);
+    replaceOne.disabled = replaceEvery.disabled = !total;
+  }
+
+  /** Traz a ocorrência atual para a vista (por baixo do painel, que fica preso no topo) */
+  function reveal() {
+    const range = finder.currentRange();
+    if (!range) return;
+    const box = range.getBoundingClientRect();
+    const top = node.getBoundingClientRect().bottom + 12;
+    const bottom = (window.visualViewport?.height || window.innerHeight) - 24;
+    if (box.top < top || box.bottom > bottom) range.startContainer.parentElement?.scrollIntoView({ block: 'center' });
+  }
+
+  function search() {
+    finder.search(findInput.value, options);
+    show();
+    reveal();
+  }
+
+  function open() {
+    const root = getRoot();
+    const selection = window.getSelection();
+    const picked = selection.rangeCount && root.contains(selection.anchorNode) ? selection.toString() : '';
+    node.classList.remove('hidden');
+    if (picked && !picked.includes('\n') && picked.length <= 200) findInput.value = picked;
+    search();
+    findInput.focus();
+  }
+
+  function close() {
+    node.classList.add('hidden');
+    clearTimeout(timer);
+    finder.clear();
+  }
+
+  findInput.addEventListener('input', search);
+  findInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); finder.step(event.shiftKey ? -1 : 1); show(); reveal(); }
+  });
+
+  return {
+    node,
+    close,
+    toggle: () => (isOpen() ? close() : open()),
+    /** O texto mudou: volta a procurar daqui a pouco */
+    contentChanged: () => {
+      if (!isOpen()) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (isOpen()) { finder.refresh(); show(); } }, 200);
+    }
+  };
+}
+
 export function openDocument(id, onChange) {
   const doc = structuredClone(data.documents.get(id) || null);
   if (!doc) return;
   let editor = null;
+  let find = null;
   const save = debounce(() => {
     doc.html = sanitizeHtml(editor.innerHTML);
     data.documents.save(doc);
@@ -622,13 +724,13 @@ export function openDocument(id, onChange) {
   const page = pushPage({
     title: doc.title || 'Documento',
     className: 'editor-page doc-page',
-    onClose: () => { save.flush(); onChange?.(); },
+    onClose: () => { find?.close(); save.flush(); onChange?.(); },
     render: (body) => {
       const title = el('input', { class: 'field big', value: doc.title, placeholder: 'Título' });
       title.addEventListener('input', () => { doc.title = title.value; page.setTitle(title.value || 'Documento'); save(); });
       editor = el('div', { class: 'doc-editor doc-view', contenteditable: 'true', spellcheck: 'true', 'aria-label': 'Texto do documento' });
       editor.innerHTML = sanitizeHtml(doc.html) || '<p><br></p>';
-      editor.addEventListener('input', save);
+      editor.addEventListener('input', () => { save(); find?.contentChanged(); });
       const cmd = (command, value = null) => (e) => {
         e.preventDefault();
         editor.focus();
@@ -642,9 +744,11 @@ export function openDocument(id, onChange) {
         el('button', { class: 'icon-btn small', icon: 'type', 'aria-label': 'Parágrafo', onmousedown: cmd('formatBlock', 'P') }),
         el('button', { class: 'icon-btn small', icon: 'quote', 'aria-label': 'Citação', onmousedown: cmd('formatBlock', 'BLOCKQUOTE') }),
         el('button', { class: 'icon-btn small', icon: 'list', 'aria-label': 'Lista', onmousedown: cmd('insertUnorderedList') }),
-        el('button', { class: 'icon-btn small', icon: 'book', 'aria-label': 'Inserir versículo', onmousedown: (e) => { e.preventDefault(); insertVerse(); } })
+        el('button', { class: 'icon-btn small', icon: 'book', 'aria-label': 'Inserir versículo', onmousedown: (e) => { e.preventDefault(); insertVerse(); } }),
+        el('button', { class: 'icon-btn small', icon: 'replace', 'aria-label': 'Localizar e substituir', onmousedown: (e) => { e.preventDefault(); find.toggle(); } })
       ]);
-      body.append(title, toolbar, editor);
+      find = findPanel(() => editor);
+      body.append(title, toolbar, find.node, editor);
     }
   });
   page.setActions([

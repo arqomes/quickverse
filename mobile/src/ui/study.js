@@ -9,6 +9,7 @@ import { openSermon, openTheme, openDocument, htmlToText, THEME_COLOR_HEX } from
 import { pickTextFile } from '../core/native';
 import { openSabbath, todaySummary } from './sabbath';
 import { renderPlans, newPlanSheet, todayCard } from './plans';
+import { renderTopics, markLabel } from './topics';
 
 export function createStudy(root, { goTo }) {
   let section = 'sermons';
@@ -43,7 +44,7 @@ export function createStudy(root, { goTo }) {
       el('button', { class: 'icon-btn', icon: 'import', 'aria-label': 'Importar .qwshare', title: 'Importar .qwshare', onclick: () => importFile() })
     ]),
     el('div', { class: 'tab-strip' }, [segmented([
-      ['sermons', 'Sermões'], ['themes', 'Estudos'], ['plans', 'Planos'], ['docs', 'Documentos'], ['commentaries', 'Comentários']
+      ['sermons', 'Sermões'], ['themes', 'Estudos'], ['topics', 'Assuntos'], ['plans', 'Planos'], ['docs', 'Documentos'], ['commentaries', 'Comentários']
     ], section, (value) => { section = value; render(); })]),
     el('div', { class: 'scroll' }, [el('div', { class: 'ss-card-wrap' }, [ssCard, planSlot]), list]),
     fab
@@ -53,8 +54,9 @@ export function createStudy(root, { goTo }) {
     clear(list);
     refreshSabbath();
     refreshPlan();
-    fab.hidden = section === 'commentaries';
+    fab.hidden = section === 'commentaries' || section === 'topics';
     if (section === 'plans') renderPlans(list, { goTo, onChange: () => render() });
+    else if (section === 'topics') renderTopics(list, { goTo });
     else if (section === 'sermons') renderSermons();
     else if (section === 'themes') renderThemes();
     else if (section === 'docs') renderDocs();
@@ -174,7 +176,6 @@ export function createStudy(root, { goTo }) {
 // Salvos: favoritos, destaques e histórico
 // =====================================================================
 
-const COLOR_NAMES = { yellow: 'Amarelo', green: 'Verde', blue: 'Azul', pink: 'Rosa', orange: 'Laranja', purple: 'Roxo' };
 
 export function createSaved(root, { goTo }) {
   let section = 'favorites';
@@ -218,9 +219,9 @@ export function createSaved(root, { goTo }) {
       const text = el('span', { class: 'clamp', text: '…' });
       list.appendChild(el('div', { class: `card hl-card hl-${h.color}` }, [
         el('button', { class: 'card-main as-button', onclick: () => goTo({ bookId: h.bookId, chapter: h.chapter, verses: [h.verse] }) }, [
-          el('b', { text: `${bookName(h.bookId)} ${h.chapter}:${h.verse}` }), text
+          el('b', {}, [`${bookName(h.bookId)} ${h.chapter}:${h.verse}`, el('span', { class: 'muted', text: ` · ${markLabel(h)}` })]), text
         ]),
-        el('button', { class: 'icon-btn small', icon: 'trash', 'aria-label': `Remover destaque ${COLOR_NAMES[h.color] || ''}`, onclick: () => { data.setHighlight(h.bookId, h.chapter, [h.verse], null); render(); } })
+        el('button', { class: 'icon-btn small', icon: 'trash', 'aria-label': `Remover destaque ${markLabel(h)}`, onclick: () => { data.setHighlight(h.bookId, h.chapter, [h.verse], null); render(); } })
       ]));
       bible.getVerses(versionId, h.bookId, h.chapter, [h.verse]).then((v) => { text.textContent = v[0] ? v[0].text.replace(/[[\]]/g, '') : ''; }).catch(() => {});
     }

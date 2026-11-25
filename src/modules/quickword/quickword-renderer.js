@@ -24,6 +24,7 @@
   let themes = null;          // módulo dos estudos temáticos (quickword-themes.js)
   let plans = null;           // módulo dos planos de leitura (quickword-plans.js)
   let tts = null;             // leitura em voz alta (quickword-tts.js)
+  let topics = null;          // assuntos dos versículos (quickword-topics.js)
   let share = null;           // partilha (quickword-share.js)
   let editor = null;          // editor de texto (quickword-editor.js)
   let settings = null;        // configurações e apoiar (quickword-settings.js)
@@ -198,6 +199,13 @@
           loadPassage();
         } })
         : null;
+      // Seta entre duas versões: troca-as de lugar (a voz lê a primeira coluna)
+      if (index > 0) {
+        chips.appendChild(el('button', {
+          class: 'chip-swap', type: 'button', icon: 'swap', title: t('qw.bible.swapVersions'), 'aria-label': t('qw.bible.swapVersions'),
+          onclick: () => swapVersions(index - 1, index)
+        }));
+      }
       chips.appendChild(el('span', { class: 'chip' }, [select, remove]));
     });
 
@@ -208,6 +216,17 @@
       versionOptions(add, null, state.versions, { includeOriginal: true });
       add.insertBefore(el('option', { value: '', text: t('qw.bible.addVersion'), selected: true }), add.firstChild);
     }
+  }
+
+  function swapVersions(a, b) {
+    const versions = [...state.versions];
+    if (!versions[a] || !versions[b]) return;
+    [versions[a], versions[b]] = [versions[b], versions[a]];
+    saveState({ versions });
+    renderVersionBar();
+    // Mexeu na primeira coluna: a leitura em voz passa para a versão que ficou lá
+    if (a === 0 || b === 0) tts?.followFirstColumn();
+    loadPassage();
   }
 
   function versionLabel(id) {
@@ -413,8 +432,13 @@
     }
     clearSelection();
 
+    const asked = { bookId: state.bookId, chapter: state.chapter };
     try {
-      passage = await api.getPassage({ versions: state.versions, bookId: state.bookId, chapter: state.chapter });
+      const loaded = await api.getPassage({ versions: state.versions, bookId: asked.bookId, chapter: asked.chapter });
+      // Entretanto o utilizador foi para outro capítulo: esta resposta já não interessa
+      // (senão o capítulo à vista e o guardado no estado ficavam diferentes)
+      if (state.bookId !== asked.bookId || state.chapter !== asked.chapter) return;
+      passage = loaded;
     } catch (error) {
       console.error('[QW] passagem:', error);
       reader.innerHTML = '';
@@ -1074,7 +1098,12 @@
   }
 
   // ---------- marcadores de cor e favoritos do QuickVerse ----------
-  const HL_COLORS = ['yellow', 'green', 'blue', 'pink', 'orange', 'purple'];
+  const HL_COLORS = ['yellow', 'green', 'blue', 'pink', 'orange', 'purple', 'red', 'teal', 'lime', 'brown', 'indigo', 'gray'];
+
+  // Um marcador feito por assunto segue a cor atual do assunto; os outros, a cor escolhida
+  const markTopic = (mark) => (mark?.topic && topics?.get(mark.topic) ? mark.topic : null);
+  const markColor = (mark) => (markTopic(mark) && topics.color(mark.topic)) || mark?.color || null;
+  const markLabel = (mark) => (markTopic(mark) ? topics.name(mark.topic) : categoryName(mark.color));
 
   /** Cada cor é uma categoria: o nome escolhido pelo utilizador ou o sugerido */
   function categoryName(color) {
@@ -1105,19 +1134,24 @@
 
   function paintMarks() {
     const marks = passage?.highlights || {};
+    const byTopic = passage?.highlightTopics || {};
     const favs = new Set(passage?.favorites || []);
     document.querySelectorAll('#reader [data-verse]').forEach((row) => {
       const verse = Number(row.dataset.verse);
-      HL_COLORS.forEach((c) => row.classList.toggle(`hl-${c}`, marks[verse] === c));
+      const color = marks[verse] ? markColor({ color: marks[verse], topic: byTopic[verse] }) : null;
+      HL_COLORS.forEach((c) => row.classList.toggle(`hl-${c}`, color === c));
       row.classList.toggle('is-favorite', favs.has(verse));
     });
   }
 
-  async function applyHighlight(verses, color) {
+  async function applyHighlight(verses, color, topic = null) {
     if (!verses.length || !passage) return;
-    passage.highlights = await api.setHighlight({ bookId: state.bookId, chapter: state.chapter, verses, color });
+    const result = await api.setHighlight({ bookId: state.bookId, chapter: state.chapter, verses, color, topic });
+    passage.highlights = result.marks;
+    passage.highlightTopics = result.topics;
     paintMarks();
-    toast(color ? t('qw.hl.marked', { category: categoryName(color) }) : t('qw.hl.cleared'));
+    refreshSelection();
+    toast(color ? t('qw.hl.marked', { category: markLabel({ color, topic }) }) : t('qw.hl.cleared'));
     if ($('section-library').classList.contains('active')) renderLibrary();
   }
 
@@ -1164,10 +1198,36 @@
     ];
   }
 
+  /** Marca os versículos com um assunto, na cor que o utilizador definiu para ele */
+  const applyTopic = (verses, id) => applyHighlight(verses, topics.color(id), id);
+
+  /**
+   * Botões da marcação automática para os versículos dados: um por assunto quando são
+   * poucos, senão um só botão que abre a lista. Sem assunto classificado, nenhum (fica a paleta).
+   */
+  function topicMarkButtons(getVerses, { className, after = () => {}, max = 1 } = {}) {
+    const { ids } = topics.ofVerses(getVerses());
+    if (!ids.length) return [];
+    const pick = (id) => { applyTopic(getVerses(), id); after(); };
+    if (ids.length <= max) {
+      return ids.map((id) => {
+        const button = topics.topicButton(id, pick, className);
+        button.title = t('qw.topic.markAs', { topic: topics.name(id) });
+        return button;
+      });
+    }
+    return [el('button', {
+      class: className, type: 'button', 'data-topic': 'choose', icon: 'marker', title: t('qw.topic.pick'),
+      text: t('qw.topic.markChoose', { count: ids.length }),
+      onclick: (event) => topics.mark(getVerses(), event.currentTarget, pick)
+    })];
+  }
+
   function renderSelectionPalette() {
     const box = $('sel-highlight');
     if (!box) return;
-    box.replaceChildren(...highlightPalette(() => [...selected].sort((a, b) => a - b)));
+    const verses = () => [...selected].sort((a, b) => a - b);
+    box.replaceChildren(...topicMarkButtons(verses, { className: 'hl-auto' }), ...highlightPalette(verses));
     const favs = new Set(passage?.favorites || []);
     const all = selected.size && [...selected].every((v) => favs.has(v));
     $('btn-favorite').classList.toggle('active', !!all);
@@ -1253,9 +1313,13 @@
       label: isFav ? t('qw.hl.removeFavorite') : t('qw.hl.addFavorite'),
       action: () => toggleFavorite(verses), hint: ''
     });
-    showContextMenu(event, word ? `«${quoted}» · ${ref}` : ref, items, el('div', { class: 'ctx-palette', title: t('qw.hl.paletteTitle') }, [
-      el('span', { class: 'ctx-palette-label', icon: 'marker' }, el('span', { text: t('qw.hl.mark') })),
-      ...highlightPalette(() => verses, () => closeContextMenu())
+    showContextMenu(event, word ? `«${quoted}» · ${ref}` : ref, items, el('div', { class: 'ctx-mark' }, [
+      // Marcar pelo assunto do versículo (cor definida nas Configurações) ou por uma cor à escolha
+      ...topicMarkButtons(() => verses, { className: 'ctx-item ctx-topic', after: () => closeContextMenu(), max: 4 }),
+      el('div', { class: 'ctx-palette', title: t('qw.hl.paletteTitle') }, [
+        el('span', { class: 'ctx-palette-label', icon: 'marker' }, el('span', { text: t('qw.hl.mark') })),
+        ...highlightPalette(() => verses, () => closeContextMenu())
+      ])
     ]));
   }
 
@@ -1632,7 +1696,7 @@
   }
 
   function hideStudyViews() {
-    ['study-home', 'lexicon-view', 'sermon-view', 'theme-view', 'plan-view', 'share-view'].forEach((id) => $(id).classList.add('hidden'));
+    ['study-home', 'lexicon-view', 'sermon-view', 'theme-view', 'plan-view', 'share-view', 'topic-view'].forEach((id) => $(id).classList.add('hidden'));
   }
 
   function showStudyHome() {
@@ -1799,6 +1863,7 @@
           el('div', { class: 'aside-head' }, [el('h3', { text: t('qw.study.tools') }), el('span', { text: t('qw.study.toolsTag') })]),
           el('div', { class: 'tools-grid' }, [
             tool('languages', 'qw.study.tool.lexicon', 'qw.study.tool.lexiconDesc', boot.original ? () => openLexiconView() : null, 'tool-lexicon'),
+            tool('flag', 'qw.topic.title', 'qw.topic.toolDesc', () => topics.open(), 'tool-topics'),
             tool('bookmark', 'qw.study.themes', 'qw.study.tool.themesDesc', () => themes.open(), 'tool-themes'),
             tool('mic', 'qw.study.sermon', 'qw.study.tool.sermonDesc', () => sermon.open(), 'tool-sermon'),
             tool('calendar', 'qw.study.plans', 'qw.study.tool.plansDesc', () => plans.open(), 'tool-plans'),
@@ -1953,12 +2018,22 @@
     document.querySelectorAll('.tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === librarySection));
     let items = data[librarySection] || [];
     if (librarySection === 'highlights') {
-      list.appendChild(el('div', { class: 'hl-filter' }, ['all', ...HL_COLORS].map((color) => el('button', {
-        class: `hl-filter-btn${libraryHighlightFilter === color ? ' active' : ''}`, 'data-filter-color': color, type: 'button',
-        onclick: () => { libraryHighlightFilter = color; renderLibrary(); }
-      }, color === 'all'
+      // Filtros: uma categoria por assunto marcado e por cor escolhida à mão, só as que têm versículos
+      const keyOf = (mark) => markTopic(mark) || `c:${mark.color}`;
+      const groups = new Map();
+      items.forEach((mark) => {
+        const key = keyOf(mark);
+        if (!groups.has(key)) groups.set(key, { key, mark, count: 0 });
+        groups.get(key).count += 1;
+      });
+      if (libraryHighlightFilter !== 'all' && !groups.has(libraryHighlightFilter)) libraryHighlightFilter = 'all';
+      const chips = [{ key: 'all' }, ...[...groups.values()].sort((a, b) => b.count - a.count)];
+      list.appendChild(el('div', { class: 'hl-filter' }, chips.map(({ key, mark, count }) => el('button', {
+        class: `hl-filter-btn${libraryHighlightFilter === key ? ' active' : ''}`, 'data-filter-color': key, type: 'button',
+        onclick: () => { libraryHighlightFilter = key; renderLibrary(); }
+      }, key === 'all'
         ? [el('span', { text: t('qw.hl.all') }), el('b', { text: String(items.length) })]
-        : [el('span', { class: `hl-dot hl-dot-${color}` }), el('span', { text: categoryName(color) }), el('b', { text: String(items.filter((i) => i.color === color).length) })]))
+        : [el('span', { class: `hl-dot hl-dot-${markColor(mark)}` }), el('span', { text: markLabel(mark) }), el('b', { text: String(count) })]))
         .concat(el('button', {
           class: 'btn btn-ghost hl-edit-categories', id: 'hl-edit-categories', type: 'button', icon: 'edit', text: t('qw.hl.editCategories'),
           onclick: () => {
@@ -1970,7 +2045,7 @@
       const catBox = el('div', { class: `hl-cat-box${libraryCategoriesOpen ? '' : ' hidden'}`, id: 'hl-cat-box' });
       if (libraryCategoriesOpen) catBox.appendChild(categoryEditor(() => renderLibrary()));
       list.appendChild(catBox);
-      if (libraryHighlightFilter !== 'all') items = items.filter((i) => i.color === libraryHighlightFilter);
+      if (libraryHighlightFilter !== 'all') items = items.filter((i) => keyOf(i) === libraryHighlightFilter);
     }
     if (!items.length) {
       list.appendChild(el('div', { class: 'empty', text: librarySection === 'highlights' ? t('qw.hl.empty') : t('qw.library.empty') }));
@@ -1981,7 +2056,7 @@
       const snippet = plain(item.text);
       const isMark = librarySection === 'highlights';
       list.appendChild(el('div', {
-        class: `result${isMark ? ` hl-result hl-${item.color}` : ''}`,
+        class: `result${isMark ? ` hl-result hl-${markColor(item)}` : ''}`,
         onclick: () => (isMark ? goTo(item.bookId, item.chapter, item.verse) : openReferenceText(item.ref))
       }, [
         isMark ? el('button', {
@@ -1991,6 +2066,7 @@
             await api.setHighlight({ bookId: item.bookId, chapter: item.chapter, verses: [item.verse], color: null });
             if (passage && passage.bookId === item.bookId && passage.chapter === item.chapter) {
               delete passage.highlights[item.verse];
+              if (passage.highlightTopics) delete passage.highlightTopics[item.verse];
               paintMarks();
             }
             renderLibrary();
@@ -1998,7 +2074,7 @@
         }) : null,
         el('div', { class: 'result-ref' }, [
           el('span', { text: item.ref + (item.timestamp ? `  ·  ${dateFormat.format(new Date(item.timestamp))}` : '') }),
-          isMark ? el('span', { class: `hl-cat-badge hl-badge-${item.color}`, text: categoryName(item.color) }) : null
+          isMark ? el('span', { class: `hl-cat-badge hl-badge-${markColor(item)}`, text: markLabel(item) }) : null
         ]),
         el('div', { class: 'result-text', text: snippet.length > 260 ? snippet.slice(0, 260) + '…' : snippet })
       ]));
@@ -2086,6 +2162,9 @@
 
     document.addEventListener('keydown', (e) => {
       const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+      // No Editor, Ctrl+F e Ctrl+H são o localizar e substituir do documento
+      if (e.ctrlKey && ['f', 'h'].includes(e.key.toLowerCase()) && $('section-editor').classList.contains('active')
+        && editor?.openFind({ replace: e.key.toLowerCase() === 'h' })) { e.preventDefault(); return; }
       if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); showSection('search'); return; }
       if (e.ctrlKey && e.key.toLowerCase() === 'c' && selected.size && $('section-bible').classList.contains('active') && !window.getSelection()?.toString()) { e.preventDefault(); copySelected(); return; }
       if (typing || !$('section-bible').classList.contains('active')) return;
@@ -2188,6 +2267,19 @@
       openSermon: (id) => sermon.open(id),
       openPlan: (id) => plans.open(id)
     });
+    topics = window.QWTopics.create({
+      api, el, t, toast, saveState, formatRef, goTo,
+      getBoot: () => boot,
+      getState: () => state,
+      getPassage: () => passage,
+      getLanguage: () => currentLanguage,
+      getVersion: () => state.versions.find((id) => versionsById.has(id)) || boot.versions[0].id,
+      pickTheme: (anchor, refs) => themes.pickAndAdd(anchor, refs),
+      showStudyView: (id) => { showSection('study'); hideStudyViews(); $(id).classList.remove('hidden'); },
+      showStudyHome,
+      // Cor de um assunto trocada: os versículos marcados por assunto mudam de cor
+      onColorsChanged: () => { if (passage) { paintMarks(); refreshSelection(); } }
+    });
     editor = window.QWEditor.create({
       api, el, t, toast, showSection, versionOptions,
       getBoot: () => boot,
@@ -2206,6 +2298,7 @@
       saveState,
       openShare: () => share.open(),
       categoryEditor: () => categoryEditor(() => { if (passage) paintMarks(); }),
+      topicColorEditor: () => topics.colorEditor(),
       // Uma camada da leitura mudou nas Configurações: refletir na barra e no texto
       onReaderChanged: (partial) => {
         $('toggle-signs').checked = state.showSigns !== false;

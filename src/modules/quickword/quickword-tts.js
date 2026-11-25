@@ -21,6 +21,7 @@
     let cache = new Map();        // índice -> Promise<{ ok, sampleRate, samples }>
     let column = 0;               // coluna (versão) lida em modo de comparação
     let internalNav = false;
+    let resume = null;            // { verse }: retomar depois de trocar as versões de lugar
     let downloading = null;       // { done, total }
     let speech = { voices: {}, speed: 1 };   // voz e velocidade, comuns ao QuickVerse
 
@@ -417,11 +418,32 @@
 
     /** Chamado pelo renderer sempre que um capítulo é carregado */
     function onPassageLoaded() {
+      if (resume) {
+        const { verse } = resume;
+        resume = null;
+        if (!bar().classList.contains('hidden')) renderBar();
+        start(verse);
+        return;
+      }
       if (!internalNav && playing) stop();
       if (!bar().classList.contains('hidden')) renderBar();
     }
 
-    return { open, close, toggle, start, stop, onPassageLoaded, isPlaying: () => playing };
+    /**
+     * As versões trocaram de lugar: volta a ler a primeira coluna. Se estava a ler,
+     * continua no mesmo versículo com a versão que passou para lá.
+     */
+    function followFirstColumn() {
+      column = 0;
+      if (playing) {
+        resume = { verse: queue[index]?.verse || null };
+        session += 1;
+        stopAudio();
+        if (paused) { audioCtx?.resume(); paused = false; }
+      }
+    }
+
+    return { open, close, toggle, start, stop, onPassageLoaded, followFirstColumn, isPlaying: () => playing };
   }
 
   window.QWTts = { create };

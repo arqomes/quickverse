@@ -10,6 +10,7 @@ import * as speech from '../core/speech';
 import { openCard } from './card';
 import { chapterXrefs, xrefLabel } from '../core/xrefs';
 import { noteReading } from '../core/reminders';
+import { topicName, COLOR_NAMES } from './topics';
 
 export function createReader(root) {
   const state = {
@@ -380,12 +381,38 @@ export function createReader(root) {
     if (verse) actions.commentarySheet(state.bookId, state.chapter, verse);
   }
 
+  /**
+   * Destacar: o versículo recebe a cor do seu assunto (definida nos Ajustes). Com um só
+   * assunto marca direto; com vários, ou sem nenhum, abre a folha para escolher.
+   */
   function highlightSheet() {
     const verses = selectedList();
-    const names = { yellow: 'Amarelo', green: 'Verde', blue: 'Azul', pink: 'Rosa', orange: 'Laranja', purple: 'Roxo' };
+    const names = COLOR_NAMES;
+    // Assuntos dos versículos escolhidos, os mais comuns primeiro
+    const chapterTopics = data.topics.ofChapter(state.bookId, state.chapter);
+    const count = new Map();
+    verses.forEach((v) => (chapterTopics[v] || []).forEach((id) => count.set(id, (count.get(id) || 0) + 1)));
+    const order = data.topics.topics.map((t) => t.id);
+    const ids = [...count.keys()].sort((a, b) => count.get(b) - count.get(a) || order.indexOf(a) - order.indexOf(b));
+    const marked = data.chapterHighlightTopics(state.bookId, state.chapter);
+    const direct = ids.length === 1 && count.get(ids[0]) === verses.length ? ids[0] : null;
+    if (direct && !verses.every((v) => marked[v] === direct)) {
+      data.setHighlight(state.bookId, state.chapter, verses, data.topicColor(direct), direct);
+      toast(`Destacado como «${topicName(direct)}»`);
+      clearSelection();
+      render();
+      return;
+    }
     const sheet = openSheet({
       title: `Destacar ${label(state.bookId, state.chapter, verses)}`,
       content: (body) => {
+        if (ids.length) {
+          body.appendChild(el('p', { class: 'muted small', text: 'Destacar com qual assunto?' }));
+          ids.forEach((id) => body.appendChild(el('button', { class: 'option topic-option', onclick: () => apply(data.topicColor(id), id) }, [
+            el('span', { class: `topic-dot hl-${data.topicColor(id)}` }), el('span', { text: topicName(id) })
+          ])));
+          body.appendChild(el('p', { class: 'muted small', text: 'Ou uma cor à escolha:' }));
+        }
         body.appendChild(el('div', { class: 'swatches' }, [
           ...data.HIGHLIGHT_COLORS.map((color) => el('button', {
             class: `swatch hl-${color}`, 'aria-label': names[color], title: names[color],
@@ -395,8 +422,8 @@ export function createReader(root) {
         ]));
       }
     });
-    function apply(color) {
-      data.setHighlight(state.bookId, state.chapter, verses, color);
+    function apply(color, topic = null) {
+      data.setHighlight(state.bookId, state.chapter, verses, color, topic);
       sheet.close();
       clearSelection();
       render();

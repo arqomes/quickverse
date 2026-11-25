@@ -66,6 +66,8 @@
     outdent: 'M4 6h16m-10 6h10M4 18h16M7 9l-3 3 3 3',
     rule: 'M4 12h16',
     print: 'M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z',
+    swap: 'M7 4 3 8l4 4M3 8h18M17 12l4 4-4 4M21 16H3',
+    replace: 'M4 7h9a4 4 0 0 1 0 8H9m3-3-3 3 3 3M4 4v6m16 4v6',
     chevronLeft: 'm15 18-6-6 6-6',
     chevronRight: 'm9 18 6-6-6-6',
     external: 'M14 4h6v6m0-6-9 9M18 14v6H4V6h6',

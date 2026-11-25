@@ -9,6 +9,7 @@ import * as speech from '../core/speech';
 import * as reminders from '../core/reminders';
 import { reminderSheet } from './plans';
 import { XREF_ATTRIBUTION } from '../core/xrefs';
+import { topicColorsSheet } from './topics';
 import { requestTile, setAutoLookup, bubbleStatus, setBubble } from './lookup';
 
 export const APP_VERSION = '1.0.0';
@@ -46,6 +47,7 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
       el('h2', { class: 'section-title', text: 'Bíblia' }),
       row('Versão do leitor', `${s.version} — ${bible.getVersion(s.version)?.name || ''}`, () => versionSheet()),
       row('Versões na comparação', `${s.compare.length} escolhidas`, () => compareSheet()),
+      row('Cores dos assuntos', 'Cor de cada tema e crença ao destacar', () => topicColorsSheet({ onClose: () => { render(); onDataChanged(); } })),
 
       el('h2', { class: 'section-title', text: 'Consultar de outros apps' }),
       toggle('Consultar o que copiei ao abrir o app', 'Copiou “Jo 3:16” noutro app? Ao voltar ao QuickVerse, o versículo aparece sozinho', s.lookupClipboard !== false, (v) => { data.setSettings({ lookupClipboard: v }); setAutoLookup(v); }),

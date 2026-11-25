@@ -6,11 +6,15 @@
 import * as storage from './storage';
 import { getVersion, BIBLE_VERSIONS } from './bible';
 import SermonRefs from '../../../src/shared/utils/sermon-refs';
+import VerseTopics from '../../../src/shared/utils/verse-topics';
+import TOPIC_DATA from '../../../src/shared/data/verse-topics.json';
 import { BOOKS } from './refs';
 
 export const BLOCK_TYPES = ['intro', 'point', 'text', 'illustration', 'application', 'conclusion', 'note'];
 export const THEME_COLORS = ['orange', 'blue', 'green', 'purple', 'red', 'teal', 'yellow', 'gray'];
-export const HIGHLIGHT_COLORS = ['yellow', 'green', 'blue', 'pink', 'orange', 'purple'];
+export const HIGHLIGHT_COLORS = VerseTopics.HIGHLIGHT_COLORS;
+// Assuntos dos versículos (temas gerais e as 28 crenças): a mesma classificação do desktop
+export const topics = VerseTopics.create(TOPIC_DATA);
 
 const DEFAULT_SETTINGS = {
   version: 'KJA',
@@ -98,22 +102,41 @@ export function removeFavorite(id) {
   storage.save('favorites', favorites().filter((item) => item.id !== id));
 }
 
-// ---------- destaques ("livro|capítulo|versículo" -> { color, at }, como no desktop) ----------
+// ---------- cores dos assuntos (settings.topicColors: só as que o utilizador trocou) ----------
+
+export const topicColor = (id) => topics.colorOf(id, storage.get('settings').topicColors);
+export function setTopicColor(id, color) {
+  setSettings({ topicColors: topics.cleanColors({ ...(storage.get('settings').topicColors || {}), [id]: color }) });
+}
+export const resetTopicColors = () => setSettings({ topicColors: {} });
+/** Cor de um destaque: a do assunto com que foi marcado (segue as trocas de cor) ou a escolhida */
+export const markColor = (mark) => (mark.topic && topics.has(mark.topic) && topicColor(mark.topic)) || mark.color;
+
+// ---------- destaques ("livro|capítulo|versículo" -> { color, topic?, at }, como no desktop) ----------
 
 export const highlights = () => storage.get('highlights');
 export function chapterHighlights(bookId, chapter) {
   const prefix = `${bookId}|${Number(chapter)}|`;
   const out = {};
   Object.entries(highlights()).forEach(([key, mark]) => {
-    if (key.startsWith(prefix)) out[Number(key.slice(prefix.length))] = mark.color;
+    if (key.startsWith(prefix)) out[Number(key.slice(prefix.length))] = markColor(mark);
   });
   return out;
 }
-export function setHighlight(bookId, chapter, verses, color) {
+/** { versículo: assunto } dos versículos do capítulo destacados por assunto */
+export function chapterHighlightTopics(bookId, chapter) {
+  const prefix = `${bookId}|${Number(chapter)}|`;
+  const out = {};
+  Object.entries(highlights()).forEach(([key, mark]) => {
+    if (key.startsWith(prefix) && mark.topic) out[Number(key.slice(prefix.length))] = mark.topic;
+  });
+  return out;
+}
+export function setHighlight(bookId, chapter, verses, color, topic = null) {
   const data = highlights();
   verses.forEach((verse) => {
     const key = `${bookId}|${Number(chapter)}|${Number(verse)}`;
-    if (color && HIGHLIGHT_COLORS.includes(color)) data[key] = { color, at: now() };
+    if (color && HIGHLIGHT_COLORS.includes(color)) data[key] = topic && topics.has(topic) ? { color, topic, at: now() } : { color, at: now() };
     else delete data[key];
   });
   storage.save('highlights', data);
@@ -121,7 +144,7 @@ export function setHighlight(bookId, chapter, verses, color) {
 export function highlightList() {
   return Object.entries(highlights()).map(([key, mark]) => {
     const [bookId, chapter, verse] = key.split('|');
-    return { bookId, chapter: Number(chapter), verse: Number(verse), color: mark.color, at: mark.at };
+    return { bookId, chapter: Number(chapter), verse: Number(verse), color: markColor(mark), topic: mark.topic || null, at: mark.at };
   }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 

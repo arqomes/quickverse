@@ -14,7 +14,8 @@
     "postinstall": "node scripts/ensure-sqlite3-binding.js",
     "commentary": "node scripts/build-commentary.js \"COMENTÁRIO/EDIÇÃO REVISADA\" \"COMENTÁRIO/EDIÇÃO CONSOLIDADA\"",
     "commentary:translations": "node scripts/build-commentary.js --lang en \"COMENTÁRIO/TRADUÇÕES/en/daniel\" \"COMENTÁRIO/TRADUÇÕES/en/apocalipse\" --lang es \"COMENTÁRIO/TRADUÇÕES/es/daniel\" \"COMENTÁRIO/TRADUÇÕES/es/apocalipse\"",
-    "update:content": "node scripts/make-update.js"
+    "update:content": "node scripts/make-update.js",
+    "topics": "node scripts/build-verse-topics.js"
   },
   "homepage": "https://github.com/arqomes/quickverse",
   "author": "Seu Nome",

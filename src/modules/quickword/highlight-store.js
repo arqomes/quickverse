@@ -1,12 +1,13 @@
 // src/modules/quickword/highlight-store.js - Marcadores de cor dos versículos (QuickWord)
 //
-// Ficam em userData/quickword-highlights.json como { "livro|capítulo|versículo": { color, at } }.
+// Ficam em userData/quickword-highlights.json como { "livro|capítulo|versículo": { color, topic?, at } }.
+// `topic` é o assunto com que o versículo foi marcado (shared/data/verse-topics.json), quando houve.
 // Gravação atómica (ficheiro temporário + rename), como nas outras coleções do QuickWord.
 
 const fs = require('fs');
 const path = require('path');
 
-const COLORS = ['yellow', 'green', 'blue', 'pink', 'orange', 'purple'];
+const { HIGHLIGHT_COLORS: COLORS } = require('../../shared/utils/verse-topics');
 
 class HighlightStore {
   constructor(file) {
@@ -44,13 +45,23 @@ class HighlightStore {
     return out;
   }
 
+  /** { versículo: assunto } dos versículos do capítulo marcados por assunto */
+  chapterTopics(bookId, chapter) {
+    const prefix = `${bookId}|${Number(chapter)}|`;
+    const out = {};
+    Object.entries(this.load()).forEach(([key, mark]) => {
+      if (key.startsWith(prefix) && mark.topic) out[Number(key.slice(prefix.length))] = mark.topic;
+    });
+    return out;
+  }
+
   /** Marca (ou desmarca, com color = null) vários versículos de um capítulo */
-  set(bookId, chapter, verses, color) {
+  set(bookId, chapter, verses, color, topic = null) {
     const data = this.load();
     const now = new Date().toISOString();
     (Array.isArray(verses) ? verses : []).slice(0, 200).forEach((verse) => {
       const key = `${bookId}|${Number(chapter)}|${Number(verse)}`;
-      if (color && COLORS.includes(color)) data[key] = { color, at: now };
+      if (color && COLORS.includes(color)) data[key] = topic ? { color, topic, at: now } : { color, at: now };
       else delete data[key];
     });
     this.persist();
@@ -62,7 +73,7 @@ class HighlightStore {
     return Object.entries(this.load())
       .map(([key, mark]) => {
         const [bookId, chapter, verse] = key.split('|');
-        return { bookId, chapter: Number(chapter), verse: Number(verse), color: mark.color, at: mark.at };
+        return { bookId, chapter: Number(chapter), verse: Number(verse), color: mark.color, topic: mark.topic || null, at: mark.at };
       })
       .sort((a, b) => String(b.at).localeCompare(String(a.at)));
   }
