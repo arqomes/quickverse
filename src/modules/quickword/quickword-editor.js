@@ -661,21 +661,21 @@
     }
 
     // ---------- impressão / PDF ----------
-    function printHtml(title, body, language) {
+    function printHtml(title, body, language, size) {
       const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      return `<!DOCTYPE html><html lang="${language}"><head><meta charset="utf-8"><title>${escape(title)}</title><style>
-        body { font-family: Georgia, "Times New Roman", serif; color: #1d1d1f; background: #fff; margin: 0; padding: 32px 40px; line-height: 1.6; font-size: 12.5pt; }
-        h1 { font-size: 22pt; margin: 0 0 10px; } h2 { font-size: 16pt; margin: 20px 0 6px; } h3 { font-size: 13.5pt; margin: 16px 0 6px; }
-        p { margin: 0 0 10px; } blockquote { margin: 8px 0 12px; padding: 8px 14px; border-left: 3px solid #e07b39; background: #faf6f1; }
-        sup { color: #9a4a12; font-size: 7.5pt; margin-right: 2px; } .meta { color: #666; font-size: 10.5pt; }
-        .ref { font-weight: bold; color: #9a4a12; }
+      return `<!DOCTYPE html><html lang="${language}"><head><meta charset="utf-8"><title>${escape(title)}</title><style>${window.QWPrint.css({ size })}
+        .meta { color: #666; font-size: .85rem; }
+        .ref { font-weight: bold; color: var(--accent-ink); }
       </style></head><body>${body}</body></html>`;
     }
 
-    async function exportPdf() {
+    async function exportPdf(event) {
+      const size = await window.QWPrint.pickSize(event?.currentTarget, t);
+      if (!size || !current) return;
       const title = current.kind === 'doc' ? (document.getElementById('editor-title').value || t('qw.editor.untitled')) : current.title;
+      // O sermão já traz o próprio título (h1) no corpo
       const body = current.kind === 'doc' ? `<h1>${title.replace(/[&<>]/g, '')}</h1>${cleanContentHtml()}` : cleanContentHtml();
-      const result = await api.exportPdf({ html: printHtml(title, body, current.language), title });
+      const result = await api.exportPdf({ html: printHtml(title, body, current.language, size), title, pageSize: size });
       if (result?.ok) toast(t('qw.editor.pdfDone'));
     }
 

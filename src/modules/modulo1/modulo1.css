@@ -108,17 +108,14 @@ body {
   stroke-width: 2;
 }
 
-.btn-quickword img {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  display: block;
+/* Seta ao lado do nome: sobe para o QuickWord. Fica no cabeçalho (zona de arrastar), por isso no-drag */
+.btn-quickword {
+  -webkit-app-region: no-drag;
+  width: 24px;
+  height: 24px;
+  margin-left: -2px;
+  color: var(--accent, var(--text-secondary));
 }
-
-/* QuickWord: logo neutro (claro nos temas escuros, escuro no tema claro) */
-.btn-quickword .qw-logo-on-light { display: none; }
-body[data-theme="light"] .btn-quickword .qw-logo-on-light { display: block; }
-body[data-theme="light"] .btn-quickword .qw-logo-on-dark { display: none; }
 
 .btn-header:hover {
   background: var(--button-hover);

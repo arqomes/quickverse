@@ -269,7 +269,7 @@
     }
 
     // ---------- leitura, texto, PDF, sermão ----------
-    async function buildDocument() {
+    async function buildDocument({ size = 'A4' } = {}) {
       const blocks = await Promise.all(current.refs.map(async (item) => {
         const data = await referenceText(item.ref);
         const quote = data?.ok
@@ -282,17 +282,7 @@
         ? current.description.trim().split(/\n{2,}/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('')
         : '';
       const accent = colorOf(current.color);
-      return `<!DOCTYPE html><html lang="${getLanguage()}"><head><meta charset="utf-8"><title>${escapeHtml(themeName(current))}</title><style>
-        body { font-family: Georgia, "Times New Roman", serif; color: #1d1d1f; background: #fff; margin: 0; padding: 32px 40px; line-height: 1.6; font-size: 13pt; }
-        h1 { font-size: 22pt; margin: 0 0 6px; border-bottom: 3px solid ${accent}; padding-bottom: 6px; }
-        .count { color: #666; font-size: 10.5pt; margin-bottom: 14px; }
-        blockquote { margin: 14px 0 4px; padding: 8px 14px; border-left: 3px solid ${accent}; background: #f8f8f6; font-size: 12pt; }
-        blockquote .ref { font-weight: bold; font-size: 10.5pt; margin-bottom: 2px; }
-        blockquote .ref span { font-weight: normal; color: #888; }
-        sup { color: #888; font-size: 7.5pt; margin-right: 2px; }
-        .note { margin: 4px 0 0 17px; font-style: italic; color: #333; }
-        .ref-missing { color: #b00; font-style: italic; }
-        section { break-inside: avoid-page; }
+      return `<!DOCTYPE html><html lang="${getLanguage()}"><head><meta charset="utf-8"><title>${escapeHtml(themeName(current))}</title><style>${window.QWPrint.css({ accent, size })}
       </style></head><body><h1>${escapeHtml(themeName(current))}</h1><div class="count">${escapeHtml(t('qw.theme.refs', { count: current.refs.length }))}</div>${description}${blocks.join('')}</body></html>`;
     }
 
@@ -326,9 +316,11 @@
       renderEditor();
     }
 
-    async function exportPdf() {
+    async function exportPdf(event) {
+      const size = await window.QWPrint.pickSize(event?.currentTarget, t);
+      if (!size || !current) return;
       await flushSave();
-      const result = await api.exportPdf({ html: await buildDocument(), title: themeName(current) });
+      const result = await api.exportPdf({ html: await buildDocument({ size }), title: themeName(current), pageSize: size });
       if (result?.ok) toast(t('qw.sermon.pdfSaved'));
       else if (!result?.canceled) toast(t('qw.sermon.pdfFailed'));
     }

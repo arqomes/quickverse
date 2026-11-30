@@ -706,7 +706,9 @@ function register({ getConfig, saveConfig, getWindow }) {
   }
 
   // Exporta o HTML de pré-visualização do sermão para PDF
-  ipcMain.handle('qw-export-pdf', async (event, { html, title }) => {
+  // pageSize: 'A4' | 'A5' (sermões e estudos escolhem; sem ele fica o A4 de sempre)
+  ipcMain.handle('qw-export-pdf', async (event, { html, title, pageSize }) => {
+    const size = pageSize === 'A5' || pageSize === 'A4' ? pageSize : null;
     const owner = BrowserWindow.fromWebContents(event.sender);
     const safeName = String(title || 'Sermão').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'Sermão';
     const { canceled, filePath } = await dialog.showSaveDialog(owner, {
@@ -722,7 +724,13 @@ function register({ getConfig, saveConfig, getWindow }) {
     });
     try {
       await printer.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(String(html || ''))}`);
-      const pdf = await printer.webContents.printToPDF({ printBackground: true, pageSize: 'A4', margins: { marginType: 'default' } });
+      // Margens em polegadas: A5 é meia folha, pede margens mais curtas
+      const margins = size === 'A5'
+        ? { marginType: 'custom', top: 0.5, bottom: 0.55, left: 0.5, right: 0.5 }
+        : size === 'A4'
+          ? { marginType: 'custom', top: 0.7, bottom: 0.75, left: 0.75, right: 0.75 }
+          : { marginType: 'default' };
+      const pdf = await printer.webContents.printToPDF({ printBackground: true, pageSize: size || 'A4', margins });
       fs.writeFileSync(filePath, pdf);
       shell.openPath(filePath);
       return { ok: true, path: filePath };

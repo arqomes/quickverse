@@ -521,7 +521,7 @@
     }
 
     /** HTML completo do sermão (usado na pré-visualização e no PDF) */
-    async function buildDocument(s = current) {
+    async function buildDocument(s = current, { size = 'A4' } = {}) {
       const refs = await collectRefs(s);
       const verseHtml = (ref) => {
         const data = refs.get(ref);
@@ -541,19 +541,7 @@
         return `<section class="block ${block.type}"><h2>${heading}</h2>${top.map(verseHtml).join('')}${paragraphs(block.body).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('')}${bottom.map(verseHtml).join('')}</section>`;
       }).join('');
 
-      return `<!DOCTYPE html><html lang="${getLanguage()}"><head><meta charset="utf-8"><title>${escapeHtml(sermonTitle(s))}</title><style>
-        body { font-family: Georgia, "Times New Roman", serif; color: #1d1d1f; background: #fff; margin: 0; padding: 32px 40px; line-height: 1.6; font-size: 13pt; }
-        h1 { font-size: 22pt; margin: 0 0 4px; }
-        .meta { color: #666; font-size: 10.5pt; margin-bottom: 18px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
-        h2 { font-size: 14pt; margin: 22px 0 6px; color: #9a4a12; }
-        section.point h2 { color: #1d1d1f; }
-        p { margin: 0 0 10px; }
-        blockquote { margin: 8px 0 12px; padding: 8px 14px; border-left: 3px solid #e07b39; background: #faf6f1; font-size: 11.5pt; }
-        blockquote .ref { font-weight: bold; font-size: 10pt; color: #9a4a12; margin-bottom: 2px; }
-        blockquote .ref span { font-weight: normal; color: #888; }
-        sup { color: #9a4a12; font-size: 7.5pt; margin-right: 2px; }
-        .ref-missing { color: #b00; font-style: italic; }
-        section { break-inside: avoid-page; }
+      return `<!DOCTYPE html><html lang="${getLanguage()}"><head><meta charset="utf-8"><title>${escapeHtml(sermonTitle(s))}</title><style>${window.QWPrint.css({ size })}
       </style></head><body><h1>${escapeHtml(sermonTitle(s))}</h1>${meta ? `<div class="meta">${meta}</div>` : ''}${s.mainText.trim() ? verseHtml(s.mainText.trim()) : ''}${blocks}</body></html>`;
     }
 
@@ -595,9 +583,11 @@
       pane.appendChild(frame);
     }
 
-    async function exportPdf() {
+    async function exportPdf(event) {
+      const size = await window.QWPrint.pickSize(event?.currentTarget, t);
+      if (!size || !current) return;
       await flushSave();
-      const result = await api.exportPdf({ html: await buildDocument(), title: sermonTitle(current) });
+      const result = await api.exportPdf({ html: await buildDocument(current, { size }), title: sermonTitle(current), pageSize: size });
       if (result?.ok) toast(t('qw.sermon.pdfSaved'));
       else if (!result?.canceled) toast(t('qw.sermon.pdfFailed'));
     }
