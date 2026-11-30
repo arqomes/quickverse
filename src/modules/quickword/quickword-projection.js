@@ -268,12 +268,24 @@
       renderHistory();
     }
 
+    async function clearHistory() {
+      if (!(getState().projHistory || []).length) return;
+      if (!(await api.confirm(t('qw.proj.historyClearConfirm')))) return;
+      saveState({ projHistory: [] });
+      renderHistory();
+      toast(t('qw.proj.historyCleared'));
+    }
+
     function renderHistory() {
       const box = $('pj-history');
       if (!box) return;
       const list = getState().projHistory || [];
       box.innerHTML = '';
       if (!list.length) { box.appendChild(el('p', { class: 'muted small pj-empty', text: t('qw.proj.historyEmpty') })); return; }
+      box.appendChild(el('div', { class: 'pj-history-head' }, [
+        el('span', { class: 'muted small', text: t('qw.proj.historyCount', { count: list.length }) }),
+        el('button', { class: 'btn btn-ghost', id: 'pj-history-clear', icon: 'trash', text: t('qw.proj.historyClear'), onclick: clearHistory })
+      ]));
       list.forEach((h) => {
         const verses = !h.verse ? [] : h.verseEnd && h.verseEnd > h.verse
           ? Array.from({ length: h.verseEnd - h.verse + 1 }, (_, k) => h.verse + k)

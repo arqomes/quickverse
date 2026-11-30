@@ -1540,6 +1540,8 @@ html[data-app-theme="light"] .brandmark .logo-on-dark { display: none; }
 .pj-history-ref { text-align: left; border: 0; background: transparent; cursor: pointer; padding: 6px 8px; border-radius: 6px; font-weight: 600; }
 .pj-history-ref:hover { background: var(--button-hover); color: var(--accent); }
 .pj-empty { padding: 6px 2px; }
+.pj-history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 6px; margin-bottom: 4px; border-bottom: 1px solid var(--divider, var(--border)); }
+.pj-history-head .btn { padding: 4px 10px; font-size: 12px; }
 .pj-field-title { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin: 10px 0 6px; }
 .pj-bgs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .pj-bg { aspect-ratio: 16 / 10; border-radius: 6px; border: 2px solid transparent; background-size: cover; background-position: center; cursor: pointer; }
