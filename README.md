@@ -5,6 +5,8 @@ Estudo bíblico rápido no computador. São dois programas num só instalador:
 - **QuickVerse** — uma janela pequena que mostra na hora o versículo que acabou de copiar.
 - **QuickWord** — a Bíblia completa para ler, comparar, pesquisar, estudar, escrever e projetar.
 
+Há também um **app Android** (celular e tablet) que se sincroniza com o computador pela rede Wi‑Fi.
+
 Funciona sem internet, em português, inglês e espanhol.
 
 **[⬇ Descarregar a versão mais recente](https://github.com/arqomes/quickverse/releases/latest)**
@@ -22,6 +24,12 @@ Funciona sem internet, em português, inglês e espanhol.
 3. Ficam dois atalhos: **QuickVerse** e **QuickWord**.
 
 Requisitos: Windows 10 ou 11 (64 bits) e cerca de 1 GB de espaço em disco.
+
+### Android
+
+1. No celular ou tablet, abra a página de [lançamentos](https://github.com/arqomes/quickverse/releases/latest) e descarregue `QuickVerse-Android-<versão>.apk`.
+2. Abra o ficheiro. Na primeira vez, o Android pede para permitir a instalação de apps desta origem; autorize e continue.
+3. Para atualizar, instale o APK novo por cima: os seus dados ficam.
 
 ### Atualizações
 
@@ -72,7 +80,8 @@ O programa lê em voz alta, sem internet:
 
 - um capítulo da Bíblia (botão de som na barra do leitor);
 - um comentário: no painel do comentário, **Ouvir no editor** abre o capítulo no Editor com o cursor no versículo; depois carregue em **Ouvir**;
-- qualquer texto seu no Editor, incluindo ficheiros **PDF** e **Markdown** que abrir.
+- qualquer texto seu no Editor, incluindo ficheiros **PDF** e **Markdown** que abrir;
+- um documento aberto no **Leitor** (PDF, Word, EPUB…), com as referências ditas por extenso.
 
 Pode escolher a voz e a velocidade.
 
@@ -85,6 +94,19 @@ Pode escolher a voz e a velocidade.
 - **Planos de leitura:** crie uma rotina e marque o que já leu.
 - **Léxico bíblico:** procure palavras hebraicas e gregas.
 - **Editor:** escreva documentos com formatação, insira versículos e exporte para PDF.
+
+### Leitor de documentos
+
+![Leitor de documentos com um estudo em sépia, a leitura em voz alta e o versículo no painel](docs/quickword-leitor.png)
+
+Abra um **PDF, Word (.docx), EPUB, ODT, TXT, Markdown ou HTML** — pelo botão **Abrir arquivo** ou arrastando o ficheiro para a janela — e leia com todas as referências bíblicas sublinhadas:
+
+- **Passe o rato** por cima de uma referência para ver o versículo; **clique** para o abrir no painel ao lado, com **Abrir na Bíblia**, **Adicionar ao sermão**, **Adicionar a um estudo temático** e **Copiar**.
+- **Referências** lista todas as passagens do documento, pela ordem em que aparecem; clique para ir a cada uma.
+- **Procurar** no texto, sem distinguir acentos.
+- **Ouvir** lê o documento em voz alta a partir do parágrafo do topo (ou do texto selecionado), destacando o parágrafo que está a ser lido.
+- **Leitura** muda a cor da folha (sépia, creme, cinza, noite…) para não ler em tela branca; **A− / A+** muda o tamanho do texto.
+- O programa lembra onde parou em cada documento. Livros inteiros abrem em poucos segundos.
 
 ### Pesquisa e Biblioteca
 
@@ -99,6 +121,17 @@ Leia a lição da semana dentro do programa. Depois de aberta uma vez, fica guar
 ![Painel de projeção](docs/quickword-projection.png)
 
 Para a igreja: escolha o segundo ecrã (projetor ou televisão), procure a passagem e clique em **Projetar**. Há pré-visualização, histórico do que já foi projetado, fundo e tipo de letra à escolha, e botões para mostrar só o fundo ou ecrã preto.
+
+---
+
+## App Android
+
+O QuickVerse também está no celular e no tablet, sem internet:
+
+- **Ler:** a Bíblia com as mesmas traduções, comparação de versões, referências cruzadas, destaques e favoritos; **Ouvir** o capítulo em voz alta.
+- **Estudo:** sermões, estudos, assuntos, planos de leitura e comentários, e a **Escola Sabatina**.
+- **Leitor de documentos:** o mesmo do computador — referências ligadas, procura, lista de referências, leitura em voz alta e cor da folha. No gerenciador de arquivos ou no WhatsApp, escolha **Abrir com** ou **Compartilhar → QuickVerse** para abrir um PDF ou documento diretamente.
+- **Sincronizar com o computador:** com os dois na mesma rede Wi‑Fi, leia o código QR das **Configurações** do QuickWord. Sermões, estudos, documentos, planos de leitura, favoritos, destaques e referências próprias ficam iguais nos dois.
 
 ---
 
@@ -128,6 +161,10 @@ Desenvolvido por Danilson Gomes.
 
 **QuickWord** is a full Bible study app: parallel translations, cross references, verse-by-verse commentary, Hebrew and Greek with lexicon, search, highlights, reading plans, a document and sermon editor, offline read-aloud, and projection for church services.
 
+The **document reader** opens PDF, Word, EPUB, ODT, TXT, Markdown and HTML files with every Bible reference linked: hover to see the verse, click to open it, list all references, search, listen to the document read aloud, and pick a reading paper colour instead of a white screen.
+
+An **Android app** (phone and tablet) has the Bible, study tools, the same document reader, and syncs with the computer over Wi‑Fi.
+
 It works offline, with the interface in Portuguese, English and Spanish. Since version 1.1.0 the app updates itself and keeps your notes and documents.
 
-**[Download the latest version](https://github.com/arqomes/quickverse/releases/latest)** (Windows 10/11, 64-bit).
+**[Download the latest version](https://github.com/arqomes/quickverse/releases/latest)** (Windows 10/11, 64-bit, and the Android APK).
