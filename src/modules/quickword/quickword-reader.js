@@ -58,7 +58,8 @@
       const side = $('reader-side');
       if (!side) return;
       const list = await api.readerList();
-      side.replaceChildren(
+      // replaceChildren escreveria "null" no lugar do título vazio
+      side.replaceChildren(...[
         el('button', { class: 'btn editor-new', id: 'reader-open', icon: 'file', text: t('qw.reader.open'), onclick: pick }),
         el('p', { class: 'reader-side-hint muted', text: t('qw.reader.drop') }),
         list.length ? el('div', { class: 'editor-side-title', icon: 'fileText', text: t('qw.reader.recent') }) : null,
@@ -75,7 +76,7 @@
             progress ? el('span', { class: 'reader-progress' }, [el('i', { style: `width:${progress}%` })]) : null
           ]);
         })
-      );
+      ].filter(Boolean));
     }
 
     function docMenu(event, doc) {

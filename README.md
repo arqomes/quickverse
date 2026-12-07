@@ -1,6 +1,6 @@
 # QuickVerse e QuickWord
 
-Estudo bíblico rápido no computador. São dois programas num só instalador:
+Estudo bíblico rápido no computador (Windows e Linux). São dois programas num só instalador:
 
 - **QuickVerse** — uma janela pequena que mostra na hora o versículo que acabou de copiar.
 - **QuickWord** — a Bíblia completa para ler, comparar, pesquisar, estudar, escrever e projetar.
@@ -19,6 +19,8 @@ Funciona sem internet, em português, inglês e espanhol.
 
 ## Instalar
 
+### Windows
+
 1. Abra a página de [lançamentos](https://github.com/arqomes/quickverse/releases/latest) e descarregue `QuickVerse-Setup-<versão>.exe`.
 2. Execute o ficheiro e siga o assistente. O Windows pode mostrar um aviso por o instalador não ter assinatura digital; escolha **Mais informações → Executar assim mesmo**.
 3. Ficam dois atalhos: **QuickVerse** e **QuickWord**.
@@ -30,6 +32,23 @@ Requisitos: Windows 10 ou 11 (64 bits) e cerca de 1 GB de espaço em disco.
 1. No celular ou tablet, abra a página de [lançamentos](https://github.com/arqomes/quickverse/releases/latest) e descarregue `QuickVerse-Android-<versão>.apk`.
 2. Abra o ficheiro. Na primeira vez, o Android pede para permitir a instalação de apps desta origem; autorize e continue.
 3. Para atualizar, instale o APK novo por cima: os seus dados ficam.
+
+### Linux (Ubuntu)
+
+Na página de [lançamentos](https://github.com/arqomes/quickverse/releases/latest) há duas opções (64 bits):
+
+- **`quickverse_<versão>_amd64.deb`** (Ubuntu, Debian, Linux Mint): abra o ficheiro com o instalador de aplicações, ou no terminal:
+  ```bash
+  sudo apt install ./quickverse_<versão>_amd64.deb
+  ```
+- **`QuickVerse-<versão>.AppImage`** (qualquer distribuição, sem instalar): dê permissão de execução e abra-o:
+  ```bash
+  chmod +x QuickVerse-<versão>.AppImage
+  ./QuickVerse-<versão>.AppImage
+  ```
+  No Ubuntu 22.04 ou mais recente, o AppImage precisa do pacote `libfuse2` (`sudo apt install libfuse2t64` no 24.04, `libfuse2` no 22.04).
+
+O atalho global **Ctrl + Alt + A** precisa de uma sessão X11: no ecrã de entrada do Ubuntu, escolha **Ubuntu em Xorg**. Em Wayland, o QuickWord funciona normalmente, mas o atalho pode não responder.
 
 ### Atualizações
 
@@ -168,4 +187,4 @@ An **Android app** (phone and tablet) has the Bible, study tools, the same docum
 
 It works offline, with the interface in Portuguese, English and Spanish. Since version 1.1.0 the app updates itself and keeps your notes and documents.
 
-**[Download the latest version](https://github.com/arqomes/quickverse/releases/latest)** (Windows 10/11, 64-bit, and the Android APK).
+**[Download the latest version](https://github.com/arqomes/quickverse/releases/latest)** (Windows 10/11 64-bit, Ubuntu/Linux 64-bit as .deb or AppImage, and the Android APK).
