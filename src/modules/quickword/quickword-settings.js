@@ -10,12 +10,8 @@
 
   // Cores da folha do editor: [nome, fundo, cor do texto (opcional)].
   // As de leitura (sépia, cinza, escuras) cansam menos a vista do que o branco.
-  const PAPERS = [
-    ['sepia', '#f1e7d0', '#4a3b2a'], ['cream', '#f8f1e1'], ['parchment', '#f1e4c8'], ['ivory', '#fdfcf9'],
-    ['sage', '#e3ecdf', '#2f3a2c'], ['grey', '#e4e5e7', '#2a2b2e'], ['ice', '#e8f0f8'], ['rose', '#f8eaee'],
-    ['dusk', '#3a342c', '#eadfcb'], ['graphite', '#2b2d31'], ['night', '#1b2330'], ['black', '#121212', '#cfcac2'],
-    ['white', '#ffffff']
-  ];
+  // Paleta partilhada com o leitor de documentos do app Android (src/shared/data/reading-papers.js)
+  const PAPERS = window.QWReadingPapers.PAPERS;
   /** Sem escolha feita: folha escura no tema escuro, creme nos outros (nunca branco) */
   const defaultPaper = () => (document.documentElement.dataset.appTheme === 'dark' ? '#2b2d31' : '#f8f1e1');
   const inkFor = (paper) => PAPERS.find(([, color]) => color === String(paper).toLowerCase())?.[2] || null;
@@ -458,5 +454,51 @@
     return { applyPrefs, renderSettings, renderSupport, PAPERS };
   }
 
-  window.QWSettings = { create, PAPERS, defaultPaper };
+  // Seletor da cor da folha, usado na barra do editor e no leitor de documentos
+  /** Cor escura? (para escrever o "Aa" de exemplo com contraste) */
+  function isDarkColor(hex) {
+    const n = parseInt(String(hex).replace('#', ''), 16);
+    if (Number.isNaN(n)) return false;
+    return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 110;
+  }
+
+  /** Cor de leitura da folha (sépia, cinza, escura...), à mão na barra do editor */
+  function paperPicker({ el, t, getPaper, setPaper }) {
+    const chip = el('span', { class: 'paper-chip', style: `background:${getPaper()}` });
+    const button = el('button', { class: 'tool-btn paper-btn', type: 'button', title: t('qw.editor.paperTitle') }, [chip, t('qw.editor.paper')]);
+    let popup = null;
+    const close = () => {
+      popup?.remove();
+      popup = null;
+      document.removeEventListener('mousedown', outside, true);
+    };
+    const outside = (event) => { if (popup && !popup.contains(event.target) && !button.contains(event.target)) close(); };
+    button.addEventListener('click', () => {
+      if (popup) { close(); return; }
+      const current = String(getPaper()).toLowerCase();
+      popup = el('div', { class: 'paper-popup' }, [
+        el('div', { class: 'paper-popup-title', text: t('qw.editor.paperTitle') }),
+        el('div', { class: 'paper-swatches' }, PAPERS.map(([key, color, ink]) => el('button', {
+          class: `paper-swatch${current === color ? ' active' : ''}`, type: 'button',
+          onclick: (event) => {
+            setPaper(color);
+            chip.style.background = color;
+            const picked = event.currentTarget;
+            popup.querySelectorAll('.paper-swatch').forEach((node) => node.classList.toggle('active', node === picked));
+          }
+        }, [
+          el('span', { class: 'paper-chip', style: `background:${color};color:${ink || (isDarkColor(color) ? '#ece8e1' : '#1d1d1f')}`, text: 'Aa' }),
+          el('span', { text: t(`qw.settings.paper.${key}`) })
+        ])))
+      ]);
+      document.body.appendChild(popup);
+      const box = button.getBoundingClientRect();
+      popup.style.top = `${box.bottom + 6}px`;
+      popup.style.left = `${Math.max(8, Math.min(window.innerWidth - popup.offsetWidth - 8, box.right - popup.offsetWidth))}px`;
+      setTimeout(() => document.addEventListener('mousedown', outside, true), 0);
+    });
+    return button;
+  }
+
+  window.QWSettings = { create, PAPERS, defaultPaper, paperPicker };
 })();

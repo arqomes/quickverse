@@ -7,11 +7,16 @@
 import { el, clear, icon, openSheet, pushPage, toast, confirmDialog, promptDialog, emptyState, formatDate } from './dom';
 import * as docs from '../core/docs';
 import { KINDS, ACCEPT, ERRORS } from '../core/docs-extract';
-import { linkReferences, label } from '../core/refs';
+import { linkReferences, label, bookName, BOOK_BY_ID } from '../core/refs';
+import * as speech from '../core/speech';
+import SpeechText from '../../../src/shared/utils/speech-text';
+import Papers from '../../../src/shared/data/reading-papers';
+import * as data from '../core/data';
 import { pickFile } from '../core/native';
 import { refSheet } from './actions';
 
 const CHUNK = 80;
+const LISTEN_STEP = 40; // parágrafos preparados de cada vez para a leitura em voz alta
 
 function docSummary(doc) {
   const parts = [KINDS[doc.kind] || 'Documento'];
@@ -193,20 +198,37 @@ export async function openReader(id, { onChange } = {}) {
     }
   };
 
-  const page = pushPage({
+  let scroller = null;
+  const actions = (listening) => [
+    { icon: listening ? 'stop' : 'sound', label: listening ? 'Parar a leitura' : 'Ouvir o documento', onclick: () => listen() },
+    { icon: 'search', label: 'Procurar no texto', onclick: () => searchSheet() },
+    { icon: 'link', label: 'Referências do documento', onclick: () => refsSheet() },
+    { icon: 'palette', label: 'Cor da folha', onclick: () => paperSheet() }
+  ];
+  let listening = false;
+  let page = null;
+  const unsubscribe = speech.subscribe((snap) => {
+    const mine = !!snap.active && snap.owner === 'doc';
+    if (mine === listening) return;
+    listening = mine;
+    page?.setActions(actions(mine));
+  });
+
+  page = pushPage({
     title: doc.title,
     className: 'doc-reader-page',
-    actions: [
-      { icon: 'search', label: 'Procurar no texto', onclick: () => searchSheet() },
-      { icon: 'link', label: 'Referências do documento', onclick: () => refsSheet() }
-    ],
+    actions: actions(false),
     onClose: () => {
+      unsubscribe();
+      if (speech.isActive('doc')) speech.stop('doc');
       observer?.disconnect();
       clearTimeout(saveTimer);
       docs.setPosition(id, position);
       onChange?.();
     },
-    render: (body) => {
+    render: (body, self) => {
+      scroller = body;
+      applyPaper(self.node);
       body.append(text);
       text.addEventListener('click', (event) => {
         const ref = event.target.closest('.doc-ref');
@@ -221,9 +243,7 @@ export async function openReader(id, { onChange } = {}) {
         if (saveTimer) return;
         saveTimer = setTimeout(() => {
           saveTimer = null;
-          const box = body.getBoundingClientRect();
-          const node = document.elementFromPoint(box.left + box.width / 2, box.top + 24)?.closest?.('.doc-block');
-          if (node) position = Number(node.dataset.index) || 0;
+          if (!listening) position = visibleIndex();
           docs.setPosition(id, position);
         }, 500);
       }, { passive: true });
@@ -236,6 +256,118 @@ export async function openReader(id, { onChange } = {}) {
       requestAnimationFrame(() => text.querySelector(`[data-index="${position}"]`)?.scrollIntoView({ block: 'start' }));
     }
   });
+
+  // ---------- cor da folha ----------
+  // A mesma paleta do editor do desktop; '' segue o tema do app
+  function applyPaper(node = page?.node) {
+    if (!node) return;
+    const color = data.settings().docPaper || '';
+    node.classList.toggle('doc-paper', !!color);
+    node.classList.toggle('doc-paper-dark', !!color && Papers.isDark(color));
+    if (color) {
+      node.style.setProperty('--doc-paper', color);
+      node.style.setProperty('--doc-ink', Papers.inkFor(color));
+    } else {
+      node.style.removeProperty('--doc-paper');
+      node.style.removeProperty('--doc-ink');
+    }
+  }
+
+  function paperSheet() {
+    openSheet({
+      title: 'Cor da folha para ler',
+      content: (sheetBody) => {
+        const current = String(data.settings().docPaper || '').toLowerCase();
+        const choose = (color, button) => {
+          data.setSettings({ docPaper: color });
+          applyPaper();
+          sheetBody.querySelectorAll('.paper-swatch').forEach((n) => n.classList.toggle('active', n === button));
+        };
+        const swatch = (color, name) => {
+          const button = el('button', { class: `paper-swatch${current === color ? ' active' : ''}`, onclick: () => choose(color, button) }, [
+            el('span', {
+              class: `paper-chip${color ? '' : ' paper-chip-theme'}`,
+              style: color ? `background:${color};color:${Papers.inkFor(color)}` : '',
+              text: 'Aa'
+            }),
+            el('span', { text: name })
+          ]);
+          return button;
+        };
+        sheetBody.append(
+          el('p', { class: 'muted paper-hint', text: 'Sem tela branca: as cores de leitura cansam menos a vista.' }),
+          el('div', { class: 'paper-grid' }, [
+            swatch('', 'Tema do app'),
+            ...Papers.PAPERS.map(([key, color]) => swatch(color, Papers.NAMES[key] || key))
+          ])
+        );
+      }
+    });
+  }
+
+  /** O parágrafo no topo do ecrã */
+  function visibleIndex() {
+    if (!scroller) return position;
+    const box = scroller.getBoundingClientRect();
+    const node = document.elementFromPoint(box.left + box.width / 2, box.top + 24)?.closest?.('.doc-block');
+    return node ? Number(node.dataset.index) || 0 : position;
+  }
+
+  // ---------- ouvir ----------
+  // A voz no idioma do documento; as referências ditas por extenso ("João, capítulo 3, versículo 16")
+  const language = SpeechText.guessLanguage(blocks.slice(0, 80).map((b) => b.text).join(' '));
+  const spokenName = (bookId) => BOOK_BY_ID.get(bookId)?.[language] || bookName(bookId);
+
+  function listenItems(from) {
+    const items = [];
+    for (let i = from; i < Math.min(blocks.length, from + LISTEN_STEP); i += 1) {
+      const spans = [];
+      let at = 0;
+      linkReferences(blocks[i].text).forEach((part) => {
+        if (part.ref) spans.push({ s: at, e: at + part.text.length, bookId: part.ref.bookId });
+        at += part.text.length;
+      });
+      const said = SpeechText.spokenText(blocks[i].text, spans, { bookName: spokenName, language });
+      items.push(...speech.itemsFrom(said, { index: i }));
+    }
+    return items;
+  }
+
+  function markReading(index) {
+    text.querySelectorAll('.reading-block').forEach((n) => n.classList.remove('reading-block'));
+    if (index === null || index === undefined) return;
+    if (index < first || index >= last) renderAround(index);
+    const node = text.querySelector(`[data-index="${index}"]`);
+    if (!node) return;
+    node.classList.add('reading-block');
+    position = index;
+    const box = node.getBoundingClientRect();
+    const view = scroller?.getBoundingClientRect();
+    if (view && (box.top < view.top + 40 || box.bottom > view.bottom - 120)) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  function listen(from = null) {
+    if (speech.isActive('doc') && from === null) { speech.stop('doc'); return; }
+    let next = from ?? visibleIndex();
+    const firstItems = listenItems(next);
+    next += LISTEN_STEP;
+    const started = speech.play({
+      owner: 'doc',
+      title: doc.title,
+      language,
+      items: firstItems,
+      onItem: (item) => markReading(item.index),
+      onEnd: () => markReading(null),
+      // Os parágrafos seguintes, aos poucos (um livro inteiro de uma vez seria muito)
+      next: async () => {
+        if (next >= blocks.length) return null;
+        const items = listenItems(next);
+        next += LISTEN_STEP;
+        return { title: doc.title, items };
+      }
+    });
+    if (!started) toast('Não há texto para ler a partir daqui.');
+  }
 
   /** Ir a um parágrafo (da procura ou da lista de referências) e destacá-lo */
   function jumpTo(index, { ref } = {}) {

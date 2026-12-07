@@ -24,7 +24,8 @@ function pageLines(items) {
       current = { text: '', y, size: 0 };
       lines.push(current);
     }
-    current.text += item.str;
+    // U+00AD: tracinho desenhado no PDF (ver pdf-worker-patch.js)
+    current.text += item.str.replace(/­/g, '-');
     current.size = Math.max(current.size, size);
     if (item.hasEOL) current = null;
   });
@@ -78,8 +79,8 @@ function linesToBlocks(pages) {
         const continues = para && para.type === 'p' && gap < 0 && !/[.!?:"”»)]$/.test(para.text);
         if (!continues) { close(); para = { type: 'p', text: line.text, page }; return; }
       }
-      // Palavra partida com hífen no fim da linha
-      if (/[A-Za-zÀ-ÿ]-$/.test(para.text) && /^[a-zà-ÿ]/.test(line.text)) para.text = para.text.slice(0, -1) + line.text;
+      // Palavra partida com hífen (ou o hífen tipográfico U+2010) no fim da linha
+      if (/[A-Za-zÀ-ÿ][-‐]$/.test(para.text) && /^[a-zà-ÿ]/.test(line.text)) para.text = para.text.slice(0, -1) + line.text;
       else para.text += ` ${line.text}`;
     });
   });

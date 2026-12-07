@@ -313,6 +313,8 @@ function register({ getConfig, saveConfig, getWindow }) {
     if (typeof partial?.showXrefs === 'boolean') allowed.showXrefs = partial.showXrefs;
     if (partial && 'accent' in partial) allowed.accent = HEX_RE.test(partial.accent || '') ? partial.accent : '';
     if (partial && 'readerFont' in partial) allowed.readerFont = READER_FONTS.includes(partial.readerFont) ? partial.readerFont : '';
+    // Tamanho do texto no leitor de documentos (não confundir com readerFont, a fonte da Bíblia)
+    if (Number.isFinite(partial?.docFontSize)) allowed.docFontSize = Math.min(28, Math.max(13, Math.round(partial.docFontSize)));
     if (Number.isFinite(partial?.lineHeight)) allowed.lineHeight = Math.min(2.4, Math.max(1.3, partial.lineHeight));
     if (partial && 'editorPaper' in partial) allowed.editorPaper = HEX_RE.test(partial.editorPaper || '') ? partial.editorPaper : '';
     if (partial && 'editorFont' in partial) allowed.editorFont = EDITOR_FONTS.includes(partial.editorFont) ? partial.editorFont : 'Georgia';

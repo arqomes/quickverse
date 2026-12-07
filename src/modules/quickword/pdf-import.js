@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pageLines, linesToBlocks } = require('../../shared/utils/pdf-blocks');
+const { patchPdfWorker } = require('../../shared/utils/pdf-worker-patch');
 
 const MAX_BYTES = 80 * 1024 * 1024;
 const MAX_PAGES = 600;
@@ -14,8 +15,24 @@ const MAX_PAGES = 600;
 let pdfjsPromise = null;
 function loadPdfjs() {
   // pdf.js 4 é um módulo ES; a versão "legacy" funciona no Node/Electron
-  if (!pdfjsPromise) pdfjsPromise = import('pdfjs-dist/legacy/build/pdf.mjs');
+  if (!pdfjsPromise) {
+    pdfjsPromise = loadWorker().then(() => import('pdfjs-dist/legacy/build/pdf.mjs'));
+  }
   return pdfjsPromise;
+}
+
+// O worker corre neste mesmo processo (globalThis.pdfjsWorker), com o ajuste que mantém os
+// tracinhos no texto (shared/utils/pdf-worker-patch.js). Se não se aplicar, fica o original.
+async function loadWorker() {
+  if (globalThis.pdfjsWorker) return;
+  try {
+    const file = path.join(path.dirname(require.resolve('pdfjs-dist/package.json')), 'legacy', 'build', 'pdf.worker.mjs');
+    const patched = patchPdfWorker(fs.readFileSync(file, 'utf8'));
+    if (!patched) { console.warn('[pdf-import] o ajuste dos tracinhos não se aplica a esta versão do pdf.js'); return; }
+    globalThis.pdfjsWorker = await import(`data:text/javascript;base64,${Buffer.from(patched).toString('base64')}`);
+  } catch (error) {
+    console.warn('[pdf-import] worker do pdf.js sem o ajuste:', error.message);
+  }
 }
 
 const escapeHtml = (text) => String(text)

@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const esbuild = require('esbuild');
+const { patchPdfWorker } = require('../../src/shared/utils/pdf-worker-patch');
 
 const MOBILE = path.resolve(__dirname, '..');
 const ROOT = path.resolve(MOBILE, '..');
@@ -38,7 +39,12 @@ async function main() {
     // um PDF. Com extensão .js, para o WebView do Android o servir como JavaScript (módulo e worker).
     const pdfjs = path.join(path.dirname(require.resolve('pdfjs-dist/package.json', { paths: [MOBILE] })), 'legacy', 'build');
     fs.mkdirSync(path.join(WWW, 'vendor'), { recursive: true });
-    ['pdf.min', 'pdf.worker.min'].forEach((name) => fs.copyFileSync(path.join(pdfjs, `${name}.mjs`), path.join(WWW, 'vendor', `${name}.js`)));
+    fs.copyFileSync(path.join(pdfjs, 'pdf.min.mjs'), path.join(WWW, 'vendor', 'pdf.min.js'));
+    // O worker vai com o ajuste que mantém os tracinhos (U+00AD) no texto
+    const worker = fs.readFileSync(path.join(pdfjs, 'pdf.worker.min.mjs'), 'utf8');
+    const patched = patchPdfWorker(worker);
+    if (!patched) console.warn('[build] pdf.worker: o ajuste dos tracinhos não se aplica a esta versão do pdf.js');
+    fs.writeFileSync(path.join(WWW, 'vendor', 'pdf.worker.min.js'), patched || worker);
   };
   copyStatic();
 

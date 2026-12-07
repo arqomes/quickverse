@@ -8,11 +8,13 @@
 (() => {
   const CHUNK = 80;
   const SEARCH_LIMIT = 150;
+  const LISTEN_STEP = 40; // parágrafos preparados de cada vez para a leitura em voz alta
 
   function create(ctx) {
     const { api, el, t, toast } = ctx;
     const $ = (id) => document.getElementById(id);
     const Extract = window.QWDocExtract;
+    const SpeechText = window.QWSpeechText;
 
     let current = null; // { doc, blocks }
     let first = 0;
@@ -196,13 +198,13 @@
     }
 
     function applyFont() {
-      const size = Number(ctx.getState().readerFont) || 18;
+      const size = Number(ctx.getState().docFontSize) || 18;
       $('reader-scroll')?.style.setProperty('--reader-font-size', `${size}px`);
     }
 
     function fontStep(delta) {
-      const size = Math.min(28, Math.max(13, (Number(ctx.getState().readerFont) || 18) + delta));
-      ctx.saveState({ readerFont: size });
+      const size = Math.min(28, Math.max(13, (Number(ctx.getState().docFontSize) || 18) + delta));
+      ctx.saveState({ docFontSize: size });
       applyFont();
     }
 
@@ -225,11 +227,16 @@
         el('header', { class: 'reader-head' }, [
           el('div', { class: 'reader-head-title' }, [
             el('h2', { text: doc.title, title: doc.name }),
-            el('span', { class: 'muted', text: summary(doc) })
+            el('span', { class: 'muted', text: summary(doc) }, [el('span', { class: 'reader-speech-status', id: 'reader-speech-status' })])
           ]),
           el('div', { class: 'reader-head-actions' }, [
             searchInput,
+            el('button', { class: 'btn btn-ghost reader-listen', id: 'reader-listen', title: t('qw.reader.listenTitle'), onclick: listen }),
+            el('button', { class: 'icon-btn reader-speech-extra hidden', title: t('qw.editor.prev'), icon: 'skipBack', onclick: () => skip(-1) }),
+            el('button', { class: 'icon-btn reader-speech-extra hidden', title: t('qw.editor.next'), icon: 'skipForward', onclick: () => skip(1) }),
+            el('button', { class: 'icon-btn reader-speech-extra hidden', title: t('qw.editor.stop'), icon: 'stop', onclick: () => stopSpeech() }),
             el('button', { class: 'btn btn-ghost', icon: 'link', text: t('qw.reader.refList'), onclick: showRefList }),
+            ctx.getPaper && window.QWSettings?.paperPicker ? window.QWSettings.paperPicker({ el, t, getPaper: ctx.getPaper, setPaper: ctx.setPaper }) : null,
             el('button', { class: 'icon-btn', title: t('qw.bible.fontSmaller'), text: 'A−', onclick: () => fontStep(-1) }),
             el('button', { class: 'icon-btn', title: t('qw.bible.fontLarger'), text: 'A+', onclick: () => fontStep(1) })
           ])
@@ -243,11 +250,12 @@
         saveTimer = setTimeout(() => {
           const box = scroll.getBoundingClientRect();
           const node = document.elementFromPoint(box.left + box.width / 2, box.top + 24)?.closest?.('.reader-block');
-          if (node) position = Number(node.dataset.index) || 0;
+          if (node && !speech.playing) position = Number(node.dataset.index) || 0;
           savePosition();
         }, 600);
       }, { passive: true });
       applyFont();
+      updateSpeechUi();
       renderAround(position);
       requestAnimationFrame(() => $('reader-text')?.querySelector(`[data-index="${position}"]`)?.scrollIntoView({ block: 'start' }));
     }
@@ -266,7 +274,7 @@
     }
 
     async function openDoc(id) {
-      if (current && current.doc.id !== id) savePosition();
+      if (current && current.doc.id !== id) { savePosition(); stopSpeech(true); }
       const data = await api.readerGet(id);
       if (!data) {
         toast(t('qw.reader.lost'), 4000);
@@ -281,6 +289,163 @@
       renderDoc();
       drawEmptyPanel();
       renderSide();
+    }
+
+    // ---------- leitura em voz ----------
+    // As mesmas vozes e a mesma velocidade do resto do QuickVerse (api.ttsGetPrefs). A voz é a
+    // do idioma do documento; as referências são ditas por extenso ("João, capítulo 3, versículo 16").
+    const speech = {
+      items: [], index: 0, token: 0, playing: false, paused: false, next: 0, docId: null,
+      audio: null, source: null, finish: null, cache: new Map(), voiceId: null, prefs: null, voices: null, language: 'pt'
+    };
+
+    function speechItems() {
+      const { blocks } = current;
+      const to = Math.min(blocks.length, speech.next + LISTEN_STEP);
+      for (let i = speech.next; i < to; i += 1) {
+        const said = SpeechText.spokenText(blocks[i].text, blocks[i].refs, { bookName: ctx.bookName, language: speech.language });
+        SpeechText.splitSentences(said).forEach((text) => speech.items.push({ index: i, text }));
+      }
+      speech.next = to;
+    }
+
+    function speechHighlight(index) {
+      document.querySelectorAll('#reader-text .reading').forEach((node) => node.classList.remove('reading'));
+      if (index === null || index === undefined || !current) return;
+      if (index < first || index >= last) renderAround(index);
+      const node = $('reader-text')?.querySelector(`[data-index="${index}"]`);
+      if (!node) return;
+      node.classList.add('reading');
+      position = index;
+      const box = node.getBoundingClientRect();
+      const view = $('reader-scroll')?.getBoundingClientRect();
+      if (view && (box.top < view.top + 40 || box.bottom > view.bottom - 40)) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+
+    function fetchAudio(i) {
+      if (i >= speech.items.length) return null;
+      if (!speech.cache.has(i)) {
+        speech.cache.set(i, api.ttsSpeak({ voiceId: speech.voiceId, text: speech.items[i].text, speed: speech.prefs?.speed || 1 }));
+      }
+      return speech.cache.get(i);
+    }
+
+    function playBuffer(result) {
+      return new Promise((resolve) => {
+        if (!speech.audio) speech.audio = new AudioContext();
+        const buffer = speech.audio.createBuffer(1, result.samples.length, result.sampleRate);
+        buffer.copyToChannel(result.samples instanceof Float32Array ? result.samples : Float32Array.from(result.samples), 0);
+        const source = speech.audio.createBufferSource();
+        source.buffer = buffer;
+        source.connect(speech.audio.destination);
+        speech.source = source;
+        speech.finish = resolve;
+        source.onended = () => resolve();
+        source.start();
+      });
+    }
+
+    async function playFrom(index, token) {
+      for (let i = index; ; i += 1) {
+        if (token !== speech.token) return;
+        // Os parágrafos seguintes, aos poucos (um livro inteiro de uma vez seria muito)
+        while (i + 1 >= speech.items.length && speech.next < current.blocks.length) speechItems();
+        if (i >= speech.items.length) break;
+        speech.index = i;
+        speechHighlight(speech.items[i].index);
+        updateSpeechUi();
+        const result = await fetchAudio(i);   // eslint-disable-line no-await-in-loop
+        fetchAudio(i + 1);
+        for (const key of [...speech.cache.keys()]) if (key < i) speech.cache.delete(key);
+        if (token !== speech.token) return;
+        if (!result?.ok) {
+          toast(t('qw.editor.speechError'));
+          stopSpeech();
+          return;
+        }
+        if (result.samples?.length) await playBuffer(result);   // eslint-disable-line no-await-in-loop
+      }
+      if (token === speech.token) stopSpeech();
+    }
+
+    /** O parágrafo do texto selecionado, ou o que está no topo da janela */
+    function startIndex() {
+      const selection = window.getSelection();
+      const anchor = selection?.anchorNode && $('reader-text')?.contains(selection.anchorNode) ? selection.anchorNode : null;
+      const node = anchor && (anchor.nodeType === Node.ELEMENT_NODE ? anchor : anchor.parentElement)?.closest('.reader-block');
+      if (node) return Number(node.dataset.index) || 0;
+      const scroll = $('reader-scroll');
+      if (!scroll) return position;
+      const box = scroll.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + 24)?.closest?.('.reader-block');
+      return top ? Number(top.dataset.index) || 0 : position;
+    }
+
+    async function listen() {
+      if (!current) return;
+      if (speech.playing) { pauseResume(); return; }
+      if (!SpeechText) { toast(t('qw.editor.speechError')); return; }
+      [speech.voices, speech.prefs] = await Promise.all([api.ttsVoices(), api.ttsGetPrefs()]);
+      const language = SpeechText.guessLanguage(current.blocks.slice(0, 80).map((b) => b.text).join(' '));
+      const list = speech.voices?.voices.filter((v) => v.language === language) || [];
+      const chosen = list.find((v) => v.id === speech.prefs?.voices?.[language]);
+      const voice = (chosen?.available && chosen) || list.find((v) => v.available) || chosen;
+      if (!voice) { toast(t('qw.editor.noVoice')); return; }
+      if (!voice.available) { toast(t('qw.editor.needsHd'), 6000); return; }
+      stopSpeech(true);
+      ctx.stopOtherSpeech?.();
+      Object.assign(speech, { items: [], next: startIndex(), language, voiceId: voice.id, cache: new Map(), playing: true, paused: false, docId: current.doc.id });
+      speechItems();
+      if (!speech.items.length) { speech.playing = false; toast(t('qw.editor.nothingToRead')); updateSpeechUi(); return; }
+      if (!speech.audio) speech.audio = new AudioContext();
+      if (speech.audio.state === 'suspended') await speech.audio.resume();
+      const token = ++speech.token;
+      updateSpeechUi();
+      playFrom(0, token);
+    }
+
+    function stopSpeech(silent = false) {
+      speech.token += 1;
+      try { speech.source?.stop(); } catch { /* já parou */ }
+      speech.finish?.();
+      Object.assign(speech, { source: null, finish: null, playing: false, paused: false, cache: new Map() });
+      if (speech.audio?.state === 'suspended') speech.audio.resume();
+      speechHighlight(null);
+      if (!silent) updateSpeechUi();
+    }
+
+    async function pauseResume() {
+      if (!speech.playing) return;
+      if (speech.paused) { await speech.audio?.resume(); speech.paused = false; }
+      else { await speech.audio?.suspend(); speech.paused = true; }
+      updateSpeechUi();
+    }
+
+    function skip(delta) {
+      if (!speech.playing) return;
+      const next = Math.min(Math.max(0, speech.index + delta), speech.items.length - 1);
+      speech.token += 1;
+      try { speech.source?.stop(); } catch { /* já parou */ }
+      speech.finish?.();
+      speech.paused = false;
+      if (speech.audio?.state === 'suspended') speech.audio.resume();
+      playFrom(next, speech.token);
+    }
+
+    function updateSpeechUi() {
+      const on = speech.playing && speech.docId === current?.doc.id;
+      const button = $('reader-listen');
+      if (button) {
+        const label = !on ? t('qw.reader.listen') : speech.paused ? t('qw.editor.resume') : t('qw.editor.pause');
+        button.replaceChildren(window.QWIcons.svg(on && !speech.paused ? 'pause' : 'sound'), document.createTextNode(label));
+        button.classList.toggle('active', on && !speech.paused);
+      }
+      document.querySelectorAll('.reader-speech-extra').forEach((node) => node.classList.toggle('hidden', !on));
+      const status = $('reader-speech-status');
+      if (status) {
+        const index = speech.items[speech.index]?.index;
+        status.textContent = on && index !== undefined ? t('qw.reader.speechProgress', { current: index + 1, total: current.blocks.length }) : '';
+      }
     }
 
     // Ir a um parágrafo (procura, lista de referências) e destacá-lo
@@ -468,7 +633,7 @@
       if (current) savePosition();
     }
 
-    return { open, leave, pick, importFile };
+    return { open, leave, pick, importFile, stopSpeech: () => stopSpeech() };
   }
 
   window.QWReader = { create };

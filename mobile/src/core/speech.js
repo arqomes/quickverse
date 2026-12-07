@@ -5,6 +5,7 @@
 
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import * as data from './data';
+import SpeechText from '../../../src/shared/utils/speech-text';
 
 const NativeSpeech = registerPlugin('QVSpeech');
 
@@ -142,37 +143,8 @@ export function spokenRanges(text, language = 'pt') {
   });
 }
 
-/** Texto limpo para a voz: sem colchetes das palavras acrescentadas, sem espaços a mais */
-export function clean(text) {
-  return String(text || '')
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<\/?[a-z][^<>]*>/gi, ' ')
-    .replace(/[[\]]/g, '')
-    .replace(/[*_#`~|\\^<>{}¶•◦▪▫■□●○◆◇►▶➤→]+/g, ' ')
-    .replace(/[-–—=+]{2,}/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/** Divide em frases curtas (a voz responde mais depressa e dá para saltar) */
-export function splitSentences(text, max = 300) {
-  const source = clean(text);
-  if (!source) return [];
-  const sentences = source.match(/[^.!?;:…]+[.!?;:…]*["”»)]*\s*/g) || [source];
-  const chunks = [];
-  let chunk = '';
-  sentences.forEach((sentence) => {
-    if ((chunk + sentence).length > max && chunk) { chunks.push(chunk.trim()); chunk = ''; }
-    chunk += sentence;
-    while (chunk.length > max * 1.5) {
-      const cut = chunk.lastIndexOf(' ', max);
-      chunks.push(chunk.slice(0, cut > 0 ? cut : max).trim());
-      chunk = chunk.slice(cut > 0 ? cut : max);
-    }
-  });
-  if (chunk.trim()) chunks.push(chunk.trim());
-  return chunks.filter((c) => /[\p{L}\p{N}]/u.test(c));
-}
+// Limpeza e divisão em frases: as mesmas do leitor de documentos do desktop
+export const { clean, splitSentences } = SpeechText;
 
 /** Itens de fala a partir de um texto: [{ text, ...extra }] */
 export function itemsFrom(text, extra = {}) {

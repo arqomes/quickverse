@@ -2464,6 +2464,10 @@
       verseTexts: (items) => xrefTexts(items),
       previewRef: (anchor, item, label, only) => showXrefTip(anchor, item, label, only),
       hidePreview: () => hideXrefTip(),
+      stopOtherSpeech: () => tts?.stop(),
+      // Cor da folha para ler: a mesma do editor e das Configurações
+      getPaper: () => state.editorPaper || window.QWSettings.defaultPaper(),
+      setPaper: (color) => { saveState({ editorPaper: color }); settings?.applyPrefs(); },
       openReference: (text) => openReferenceText(text),
       addToSermon: (ref) => sermon.addReference(ref),
       addToTheme: (anchor, refs) => themes.pickAndAdd(anchor, refs),

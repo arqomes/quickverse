@@ -58,3 +58,34 @@ test('biblioteca do leitor: guardar, reabrir no mesmo sítio e tirar da lista', 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('PDF: o tracinho mapeado para U+00AD não desaparece das referências', async () => {
+  const { patchPdfWorker } = require('../src/shared/utils/pdf-worker-patch');
+  const { pageLines } = require('../src/shared/utils/pdf-blocks');
+  const worker = fs.readFileSync(require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs'), 'utf8');
+  const patched = patchPdfWorker(worker);
+  assert.ok(patched, 'o ajuste aplica-se ao pdf.js instalado');
+  assert.ok(patched.includes(String.raw`((?!\\xad)\\p{Cf})$`));
+  assert.strictEqual(patchPdfWorker('sem a regex'), null);
+  const lines = pageLines([{ str: 'Leitura: João 14:27­29; Apocalipse 1:1­3.', transform: [10, 0, 0, 10, 0, 700], height: 10, hasEOL: true }]);
+  assert.strictEqual(lines[0].text, 'Leitura: João 14:27-29; Apocalipse 1:1-3.');
+  const refs = scanner.linkReferences(lines[0].text).filter((p) => p.ref).map((p) => p.ref.verses.join(','));
+  assert.deepStrictEqual(refs, ['27,28,29', '1,2,3']);
+});
+
+test('voz: referências ditas por extenso e idioma do documento', () => {
+  const SpeechText = require('../src/shared/utils/speech-text');
+  const names = new Map(BOOKS.map((b) => [b.id, b.pt]));
+  const said = (text) => {
+    let at = 0;
+    const spans = [];
+    scanner.linkReferences(text).forEach((p) => { if (p.ref) spans.push({ s: at, e: at + p.text.length, bookId: p.ref.bookId }); at += p.text.length; });
+    return SpeechText.spokenText(text, spans, { bookName: (id) => names.get(id) });
+  };
+  assert.strictEqual(said('Leia Jo 14:27-29; Ap 1:1.'), 'Leia João, capítulo 14, versículos 27 a 29; Apocalipse, capítulo 1, versículo 1.');
+  assert.strictEqual(said('Daniel 12:4, 8-9 e o Salmo 23.'), 'Daniel, capítulo 12, versículos 4 e 8 a 9 e o Salmo, capítulo 23.');
+  assert.strictEqual(said('Em 2026-11-24.'), 'Em 2026-11-24.');
+  assert.strictEqual(SpeechText.guessLanguage('In the beginning God created the heaven and the earth. And the earth was without form'), 'en');
+  assert.strictEqual(SpeechText.guessLanguage('A paz vos deixo, não vo-la dou como o mundo a dá. Não se turbe o vosso coração. Você também'), 'pt');
+  assert.ok(SpeechText.splitSentences('Uma frase. Outra frase.').length >= 1);
+});

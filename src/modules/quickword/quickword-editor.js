@@ -611,53 +611,8 @@
           onmousedown: (event) => event.preventDefault(), // mantém a seleção: entra como texto a localizar
           onclick: () => find?.toggle({ replace: true })
         }, [ic('replace'), t('qw.find.button')]), sep(),
-        paperPicker()
+        window.QWSettings.paperPicker({ el, t, getPaper: ctx.getPaper, setPaper: ctx.setPaper })
       ]);
-    }
-
-    /** Cor escura? (para escrever o "Aa" de exemplo com contraste) */
-    function isDarkColor(hex) {
-      const n = parseInt(String(hex).replace('#', ''), 16);
-      if (Number.isNaN(n)) return false;
-      return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 110;
-    }
-
-    /** Cor de leitura da folha (sépia, cinza, escura...), à mão na barra do editor */
-    function paperPicker() {
-      const chip = el('span', { class: 'paper-chip', style: `background:${ctx.getPaper()}` });
-      const button = el('button', { class: 'tool-btn paper-btn', type: 'button', title: t('qw.editor.paperTitle') }, [chip, t('qw.editor.paper')]);
-      let popup = null;
-      const close = () => {
-        popup?.remove();
-        popup = null;
-        document.removeEventListener('mousedown', outside, true);
-      };
-      const outside = (event) => { if (popup && !popup.contains(event.target) && !button.contains(event.target)) close(); };
-      button.addEventListener('click', () => {
-        if (popup) { close(); return; }
-        const current = String(ctx.getPaper()).toLowerCase();
-        popup = el('div', { class: 'paper-popup' }, [
-          el('div', { class: 'paper-popup-title', text: t('qw.editor.paperTitle') }),
-          el('div', { class: 'paper-swatches' }, window.QWSettings.PAPERS.map(([key, color, ink]) => el('button', {
-            class: `paper-swatch${current === color ? ' active' : ''}`, type: 'button',
-            onclick: (event) => {
-              ctx.setPaper(color);
-              chip.style.background = color;
-              const picked = event.currentTarget;
-              popup.querySelectorAll('.paper-swatch').forEach((node) => node.classList.toggle('active', node === picked));
-            }
-          }, [
-            el('span', { class: 'paper-chip', style: `background:${color};color:${ink || (isDarkColor(color) ? '#ece8e1' : '#1d1d1f')}`, text: 'Aa' }),
-            el('span', { text: t(`qw.settings.paper.${key}`) })
-          ])))
-        ]);
-        document.body.appendChild(popup);
-        const box = button.getBoundingClientRect();
-        popup.style.top = `${box.bottom + 6}px`;
-        popup.style.left = `${Math.max(8, Math.min(window.innerWidth - popup.offsetWidth - 8, box.right - popup.offsetWidth))}px`;
-        setTimeout(() => document.addEventListener('mousedown', outside, true), 0);
-      });
-      return button;
     }
 
     // ---------- impressão / PDF ----------

@@ -1310,6 +1310,19 @@ div.xref-item { padding: 0; }
 .doc-reader h3 { font-size: 1.15em; line-height: 1.32; margin: 1.3em 0 0.5em; color: var(--accent); }
 .doc-reader h3:first-of-type { margin-top: 0.4em; }
 .doc-sentinel { height: 1px; }
+/* Cor da folha escolhida no leitor (sépia, cinza, noite...) */
+.doc-reader-page.doc-paper .page-body { background: var(--doc-paper); }
+.doc-reader-page.doc-paper .doc-reader { color: var(--doc-ink); }
+.doc-reader-page.doc-paper .doc-page-tag { color: var(--doc-ink); opacity: 0.55; }
+.doc-reader-page.doc-paper:not(.doc-paper-dark) .doc-reader h3 { color: #8a3b12; }
+.doc-reader-page.doc-paper-dark .doc-reader h3 { color: #f0a46b; }
+.doc-reader-page.doc-paper:not(.doc-paper-dark) .doc-ref { color: color-mix(in srgb, var(--accent) 72%, #000); text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.paper-hint { margin: 0 2px 12px; font-size: 13px; }
+.paper-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; padding-bottom: 8px; }
+.paper-swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 2px; border: 2px solid transparent; border-radius: 12px; font-size: 12px; color: var(--muted); }
+.paper-swatch.active { border-color: var(--accent); color: var(--text); }
+.paper-chip { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; font-family: Georgia, serif; font-size: 16px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.paper-chip-theme { background: var(--bg); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 .doc-page-tag {
   font-family: var(--ui-font); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--muted); opacity: 0.75; text-align: right; margin: 1.2em 0 0.4em; border-top: 1px dashed var(--line); padding-top: 4px;
