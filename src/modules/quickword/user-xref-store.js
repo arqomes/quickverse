@@ -46,6 +46,18 @@ class UserXrefStore {
     return added;
   }
 
+  /** Tudo, para sincronizar */
+  all() {
+    return JSON.parse(JSON.stringify(this.load()));
+  }
+
+  /** Substitui tudo (sincronização com o celular) */
+  replaceAll(data) {
+    this.data = {};
+    UserXrefs.merge(this.data, data);
+    this.persist();
+  }
+
   remove(bookId, chapter, verse, id) {
     UserXrefs.remove(this.load(), bookId, chapter, verse, id);
     this.persist();

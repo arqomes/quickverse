@@ -2319,6 +2319,26 @@
         }
       }
     });
+    // Sincronização com o celular: destaques, referências e listas podem ter mudado.
+    // O editor aberto não é recarregado (para não perder o que se está a escrever).
+    api.onSyncApplied(async () => {
+      if (passage) {
+        const fresh = await api.getPassage({ versions: state.versions, bookId: state.bookId, chapter: state.chapter });
+        if (fresh && fresh.bookId === passage.bookId && fresh.chapter === passage.chapter) {
+          Object.assign(passage, {
+            highlights: fresh.highlights,
+            highlightTopics: fresh.highlightTopics,
+            favorites: fresh.favorites,
+            userXrefs: fresh.userXrefs
+          });
+          renderPassage();
+          refreshSelection();
+          renderPanel();
+        }
+      }
+      if ($('section-library').classList.contains('active')) renderLibrary();
+      if ($('section-study').classList.contains('active') && !$('study-home').classList.contains('hidden')) renderStudy();
+    });
   }
 
   async function init() {

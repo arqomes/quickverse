@@ -1282,7 +1282,31 @@ function register({ getConfig, saveConfig, getWindow }) {
     }
   });
 
-  return { resolveReferenceText, quickVerseTargets, addFromQuickVerse };
+  // ---------- sincronização com o celular (src/modules/sync) ----------
+  // Os dados do QuickWord no formato de src/shared/utils/sync-merge.js; os favoritos
+  // ficam na configuração do QuickVerse e são tratados em main.js.
+  const syncData = {
+    collect: () => ({
+      highlights: highlights.all(),
+      userXrefs: userXrefs.all(),
+      sermons: sermons.all(),
+      themes: themes.all(),
+      documents: documents.all(),
+      plans: plans.all()
+    }),
+    apply(data) {
+      highlights.replaceAll(data.highlights);
+      userXrefs.replaceAll(data.userXrefs);
+      sermons.replaceAll(data.sermons);
+      themes.replaceAll(data.themes);
+      documents.replaceAll(data.documents);
+      plans.replaceAll(data.plans);
+      const win = getWindow()?.window;
+      if (win && !win.isDestroyed()) win.webContents.send('qw-sync-applied');
+    }
+  };
+
+  return { resolveReferenceText, quickVerseTargets, addFromQuickVerse, syncData };
 }
 
 module.exports = { register, resolveReferenceText, loadSigns };

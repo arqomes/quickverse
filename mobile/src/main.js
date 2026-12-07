@@ -14,6 +14,7 @@ import { mountPlayer } from './ui/player';
 import { startLookup } from './ui/lookup';
 import * as reminders from './core/reminders';
 import { maybeSupportNudge } from './ui/support';
+import * as sync from './core/sync';
 
 const TABS = [
   ['read', 'Ler', 'book'],
@@ -115,7 +116,7 @@ async function start() {
   reminders.start();
   let lastSchedule = Date.now();
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) maybeSupportNudge();
+    if (!document.hidden) { maybeSupportNudge(); sync.autoSync(); }
     if (document.hidden || Date.now() - lastSchedule < 60 * 60 * 1000) return;
     lastSchedule = Date.now();
     reminders.schedule();
@@ -125,6 +126,13 @@ async function start() {
   native.hideSplash();
   document.body.classList.add('ready');
   maybeSupportNudge();
+  // Sincronização com o computador: ao abrir e ao voltar ao app; o que chegar aparece logo
+  sync.onSynced((result) => {
+    if (!result.changed) return;
+    reader.refresh(); study.refresh(); saved.refresh(); settings.refresh?.();
+    toast(`Sincronizado com o computador (${result.changed} ${result.changed === 1 ? 'alteração' : 'alterações'})`);
+  });
+  sync.autoSync();
 }
 
 start().catch((error) => {

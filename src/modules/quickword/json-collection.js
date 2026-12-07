@@ -66,6 +66,19 @@ class JsonCollection {
     return item;
   }
 
+  /**
+   * Substitui a coleção inteira (sincronização com o celular). Cada item passa pelo
+   * sanitize da coleção, mas guarda o seu updatedAt (a data de quem o mudou por último).
+   */
+  replaceAll(rawItems) {
+    const seen = new Set();
+    this.items = (Array.isArray(rawItems) ? rawItems : [])
+      .filter((raw) => typeof raw?.id === 'string' && raw.id && !seen.has(raw.id) && seen.add(raw.id))
+      .map((raw) => ({ ...this.sanitize(raw, raw), updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString() }));
+    this.persist();
+    return this.items;
+  }
+
   remove(id) {
     const items = this.load();
     const index = items.findIndex((item) => item.id === id);

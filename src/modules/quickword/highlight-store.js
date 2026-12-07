@@ -68,6 +68,22 @@ class HighlightStore {
     return this.chapter(bookId, chapter);
   }
 
+  /** Todos os marcadores como estão gravados (sincronização) */
+  all() {
+    return { ...this.load() };
+  }
+
+  /** Substitui todos os marcadores (sincronização com o celular); só passam os válidos */
+  replaceAll(marks) {
+    const out = {};
+    Object.entries(marks && typeof marks === 'object' ? marks : {}).forEach(([key, mark]) => {
+      if (!/^[^|]+\|\d+\|\d+$/.test(key) || !COLORS.includes(mark?.color)) return;
+      out[key] = { color: mark.color, ...(typeof mark.topic === 'string' && mark.topic ? { topic: mark.topic } : {}), at: typeof mark.at === 'string' ? mark.at : new Date().toISOString() };
+    });
+    this.data = out;
+    this.persist();
+  }
+
   /** Todos os marcadores, do mais recente para o mais antigo */
   list() {
     return Object.entries(this.load())

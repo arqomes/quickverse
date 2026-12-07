@@ -11,6 +11,7 @@ import { reminderSheet } from './plans';
 import { XREF_ATTRIBUTION } from '../core/xrefs';
 import { topicColorsSheet } from './topics';
 import { requestTile, setAutoLookup, bubbleStatus, setBubble } from './lookup';
+import { openSyncPage, syncSummary } from './syncui';
 
 export const APP_VERSION = '1.0.0';
 
@@ -67,7 +68,8 @@ export function createSettings(root, { applyTheme, onDataChanged }) {
       action('settings', 'Ajustes de voz do Android', 'Motor de voz preferido e vozes do sistema', () => speech.openSystemSettings()),
 
       el('h2', { class: 'section-title', text: 'Seus dados' }),
-      el('p', { class: 'muted small pad', text: 'Sermões, estudos, documentos, favoritos e destaques ficam só neste aparelho. Faça uma cópia de vez em quando.' }),
+      action('link', 'Ligar ao computador', syncSummary(), () => openSyncPage({ onChanged: () => { onDataChanged(); render(); } })),
+      el('p', { class: 'muted small pad', text: 'Sermões, estudos, documentos, favoritos e destaques ficam neste aparelho (e no computador, se estiver ligado). Faça uma cópia de vez em quando.' }),
       action('share', 'Fazer backup', 'Salva tudo num arquivo que você pode enviar ou guardar', () => backup()),
       action('import', 'Restaurar backup ou importar .qwshare', 'Sermões e estudos exportados no QuickVerse do computador também funcionam', () => restore()),
 

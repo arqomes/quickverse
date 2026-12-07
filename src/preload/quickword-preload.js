@@ -99,6 +99,13 @@ contextBridge.exposeInMainWorld('qw', {
   backupNow: () => ipcRenderer.invoke('backup-now'),
   backupOpenFolder: () => ipcRenderer.invoke('backup-open-folder'),
   onBackupState: (callback) => ipcRenderer.on('backup-state', (_event, state) => callback(state)),
+  syncState: () => ipcRenderer.invoke('sync-state'),
+  syncPair: () => ipcRenderer.invoke('sync-pair'),
+  syncDisable: () => ipcRenderer.invoke('sync-disable'),
+  syncNewKey: () => ipcRenderer.invoke('sync-new-key'),
+  syncForgetDevice: (id) => ipcRenderer.invoke('sync-forget-device', id),
+  onSyncState: (callback) => ipcRenderer.on('sync-state', (_event, state) => callback(state)),
+  onSyncApplied: (callback) => ipcRenderer.on('qw-sync-applied', () => callback()),
 
   // Atualizações (app e comentários)
   updateState: () => ipcRenderer.invoke('update-state'),

@@ -67,6 +67,7 @@ const SabbathSchool = require('./modules/quickword/sabbath-service');
 const Projection = require('./modules/quickword/projection-service');
 const UpdateService = require('./modules/update/update-service');
 const BackupService = require('./modules/backup/backup-service');
+const SyncService = require('./modules/sync/sync-service');
 
 const ReferenceService = require('./shared/utils/reference-service');
 const { parseReference } = require('./shared/utils/bible-parser');
@@ -166,6 +167,32 @@ const backups = BackupService.register({
     isQuitting = true;
     app.relaunch({ args });
     app.quit();
+  }
+});
+
+// Sincronização com o celular pela rede local (QR nas Configurações do QuickWord).
+// Favoritos: { ref, texto, timestamp } aqui, { ref, text, at } no pacote de sincronização.
+SyncService.register({
+  collect: () => ({
+    ...quickWordService.syncData.collect(),
+    favorites: (config.favoritos || []).map((fav) => ({
+      ref: fav.ref,
+      text: fav.texto || fav.text || '',
+      at: fav.timestamp ? new Date(fav.timestamp).toISOString() : (fav.at || null)
+    }))
+  }),
+  apply: (data) => {
+    quickWordService.syncData.apply(data);
+    const previous = new Map((config.favoritos || []).map((fav) => [fav.ref, fav]));
+    config.favoritos = (data.favorites || [])
+      .map((fav) => {
+        const old = previous.get(fav.ref) || {};
+        const at = Date.parse(fav.at);
+        return { ...old, ref: fav.ref, texto: fav.text || old.texto || '', timestamp: Number.isNaN(at) ? (old.timestamp || Date.now()) : at };
+      })
+      .sort((a, b) => a.timestamp - b.timestamp);
+    ConfigManager.save(config);
+    broadcastToAllWindows('favorites-updated', config.favoritos);
   }
 });
 

@@ -234,6 +234,7 @@
           panel('sound', 'qw.settings.voice', 'qw.settings.voiceDesc', [...voiceRows, row('qw.settings.speed', speed)], 'settings-voice'),
           panel('marker', 'qw.topic.colors', 'qw.topic.colorsDesc', [ctx.topicColorEditor()], 'settings-topics'),
           panel('marker', 'qw.hl.categories', 'qw.hl.categoriesDesc', [ctx.categoryEditor()], 'settings-highlights'),
+          syncPanel(),
           updatePanel(),
           backupPanel(),
           panel('library', 'qw.settings.credits', null, [el('p', { class: 'settings-credits', text: t('qw.settings.creditsText') })], 'settings-credits')
@@ -334,6 +335,75 @@
       return node;
     }
     api.onBackupState((state) => { backupState = state; paintBackup(); });
+
+    // ---------- Celular (sincronização pela rede local) ----------
+    let syncState = null;
+    let syncQr = '';
+    function paintSync() {
+      const box = document.getElementById('settings-sync-body');
+      if (!box || !syncState) return;
+      const s = syncState;
+      const date = (iso) => {
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(getBoot().dateLocale || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+      };
+      const pair = async () => {
+        const result = await api.syncPair();
+        syncQr = result?.qr || '';
+        syncState = result;
+        paintSync();
+      };
+      if (!s.enabled) {
+        box.replaceChildren(
+          el('p', { class: 'update-last', text: t('sync.intro') }),
+          el('div', { class: 'update-actions' }, [
+            el('button', { class: 'btn primary', type: 'button', id: 'sync-enable', icon: 'link', text: t('sync.enable'), onclick: pair })
+          ])
+        );
+        return;
+      }
+      const devices = s.devices.length
+        ? el('ul', { class: 'sync-devices' }, s.devices.map((d) => el('li', {}, [
+          el('span', { text: d.name || t('sync.unnamed') }),
+          el('small', { text: d.lastSync ? t('sync.lastSync', { when: date(d.lastSync) }) : '' }),
+          el('button', {
+            class: 'btn btn-ghost icon-only', type: 'button', icon: 'trash', title: t('sync.forget'), 'aria-label': t('sync.forget'),
+            onclick: async () => { syncState = await api.syncForgetDevice(d.id); paintSync(); }
+          })
+        ])))
+        : el('p', { class: 'update-last', text: t('sync.noDevices') });
+      const showQr = syncQr && s.running;
+      box.replaceChildren(
+        el('div', { class: 'sync-pairing' }, [
+          showQr ? el('img', { class: 'sync-qr', src: syncQr, alt: t('sync.qrAlt'), width: 200, height: 200 }) : null,
+          el('div', { class: 'sync-pairing-text' }, [
+            el('p', { text: showQr ? t('sync.scanHint') : t(s.running ? 'sync.running' : 'sync.notRunning', { error: s.error || '' }) }),
+            showQr && s.code ? el('p', { class: 'sync-code' }, [el('small', { text: t('sync.codeLabel') }), el('code', { id: 'sync-code', text: s.code })]) : null,
+            !s.hosts.length ? el('p', { class: 'error-text', text: t('sync.noNetwork') }) : null,
+            el('p', { class: 'update-last', text: t('sync.sameWifi') })
+          ])
+        ]),
+        el('div', { class: 'update-actions' }, [
+          !showQr ? el('button', { class: 'btn primary', type: 'button', id: 'sync-show-qr', text: t('sync.showQr'), onclick: pair }) : null,
+          el('button', {
+            class: 'btn outline', type: 'button', id: 'sync-new-key', text: t('sync.newKey'), title: t('sync.newKeyHint'),
+            onclick: async () => { await api.syncNewKey(); await pair(); toast(t('sync.newKeyDone')); }
+          }),
+          el('button', {
+            class: 'btn outline', type: 'button', id: 'sync-disable', text: t('sync.disable'),
+            onclick: async () => { syncState = await api.syncDisable(); syncQr = ''; paintSync(); }
+          })
+        ].filter(Boolean)),
+        el('h4', { class: 'sync-devices-title', text: t('sync.devices') }),
+        devices
+      );
+    }
+    function syncPanel() {
+      const node = panel('link', 'sync.title', 'sync.desc', [el('div', { id: 'settings-sync-body' })], 'settings-sync');
+      api.syncState().then((state) => { syncState = state; paintSync(); });
+      return node;
+    }
+    api.onSyncState((state) => { syncState = state; paintSync(); });
 
     // ---------- Apoiar ----------
     function renderSupport() {

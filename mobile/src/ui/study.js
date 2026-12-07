@@ -201,7 +201,7 @@ export function createSaved(root, { goTo }) {
     }
     items.forEach((f) => list.appendChild(el('div', { class: 'card' }, [
       el('button', { class: 'card-main as-button', onclick: () => goTo({ bookId: f.bookId, chapter: f.chapter, verses: f.verses || [] }) }, [
-        el('b', {}, [f.ref, el('span', { class: 'muted', text: ` · ${f.version}` })]),
+        el('b', {}, [f.ref, f.version ? el('span', { class: 'muted', text: ` · ${f.version}` }) : null]),
         el('span', { class: 'clamp', text: String(f.text || '').replace(/[[\]]/g, '') })
       ]),
       el('button', { class: 'icon-btn small', icon: 'trash', 'aria-label': 'Remover favorito', onclick: () => { data.removeFavorite(f.id); render(); } })

@@ -9,7 +9,7 @@ import SermonRefs from '../../../src/shared/utils/sermon-refs';
 import VerseTopics from '../../../src/shared/utils/verse-topics';
 import UserXrefs from '../../../src/shared/utils/user-xrefs';
 import TOPIC_DATA from '../../../src/shared/data/verse-topics.json';
-import { BOOKS } from './refs';
+import { BOOKS, parse as parseRef } from './refs';
 
 export const BLOCK_TYPES = ['intro', 'point', 'text', 'illustration', 'application', 'conclusion', 'note'];
 export const THEME_COLORS = ['orange', 'blue', 'green', 'purple', 'red', 'teal', 'yellow', 'gray'];
@@ -402,6 +402,54 @@ export function importShare(text) {
   const { id: _id, createdAt, updatedAt, ...data } = payload.data;
   const item = store.save(data);
   return { ok: true, kind: payload.kind, id: item.id, name: item.name || item.title || item.mainText || '' };
+}
+
+// ---------- sincronização com o computador (src/shared/utils/sync-merge.js) ----------
+
+const SYNC_STORES = { sermons: sanitizeSermon, themes: sanitizeTheme, documents: sanitizeDocument, plans: sanitizePlan };
+
+/** Os dados que vão para o computador */
+export function syncSnapshot() {
+  return {
+    favorites: favorites().map((f) => ({ ref: f.ref, text: f.text || '', at: f.at })),
+    highlights: { ...highlights() },
+    userXrefs: JSON.parse(JSON.stringify(userXrefs())),
+    ...Object.fromEntries(Object.keys(SYNC_STORES).map((name) => [name, storage.get(name)]))
+  };
+}
+
+/** Grava o resultado da junção (já é o estado completo dos dois lados) */
+export function applySync(merged) {
+  const previous = new Map(favorites().map((f) => [f.ref, f]));
+  storage.save('favorites', (Array.isArray(merged.favorites) ? merged.favorites : []).map((fav) => {
+    const old = previous.get(fav.ref);
+    if (old) return { ...old, text: fav.text || old.text, at: fav.at || old.at };
+    // Favorito vindo do computador: completa o livro/capítulo para o poder abrir
+    const parsed = parseRef(fav.ref);
+    return {
+      id: uuid(), ref: fav.ref, text: fav.text || '', at: fav.at || now(),
+      ...(parsed ? { bookId: parsed.bookId, chapter: parsed.chapter, verses: parsed.verses } : {})
+    };
+  }));
+
+  const marks = {};
+  Object.entries(merged.highlights || {}).forEach(([key, mark]) => {
+    if (/^[^|]+\|\d+\|\d+$/.test(key) && HIGHLIGHT_COLORS.includes(mark?.color)) {
+      marks[key] = { color: mark.color, ...(mark.topic && topics.has(mark.topic) ? { topic: mark.topic } : {}), at: mark.at || now() };
+    }
+  });
+  storage.save('highlights', marks);
+
+  const refs = {};
+  UserXrefs.merge(refs, merged.userXrefs || {});
+  storage.save('userXrefs', refs);
+
+  Object.entries(SYNC_STORES).forEach(([name, sanitize]) => {
+    const seen = new Set();
+    storage.save(name, (Array.isArray(merged[name]) ? merged[name] : [])
+      .filter((raw) => typeof raw?.id === 'string' && !seen.has(raw.id) && seen.add(raw.id))
+      .map((raw) => ({ ...sanitize(raw, raw), updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : now() })));
+  });
 }
 
 export function backupJson() {

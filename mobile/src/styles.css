@@ -1024,6 +1024,21 @@ button.card:active, .card .as-button:active { opacity: 0.75; }
 .support-card p { margin: 10px 0 0; line-height: 1.5; color: var(--muted); }
 .support-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .support-thanks { text-align: center; color: var(--muted); font-style: italic; margin: 8px 0 20px; }
+
+/* ---------- Ligar ao computador (sincronização) ---------- */
+.sync-page .page-body, .sync-page .scroll { display: flex; flex-direction: column; gap: 12px; }
+.sync-card { padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 12px; }
+.sync-card-head { display: flex; align-items: center; gap: 12px; }
+.sync-card-head b { font-size: 17px; }
+.sync-card p { margin: 10px 0 0; line-height: 1.5; }
+.sync-steps { margin: 10px 0 0; padding-left: 20px; line-height: 1.5; color: var(--muted); }
+.sync-message { color: var(--accent) !important; font-weight: 600; }
+.sync-manual { display: flex; flex-direction: column; gap: 6px; padding: 4px 4px 12px; }
+.sync-manual .field { flex: 1; min-width: 0; font-family: var(--ui-font); letter-spacing: .02em; }
+.setting-row.danger { color: var(--danger); }
+.scan-box { position: relative; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 3 / 4; max-height: 60vh; margin: 0 auto 10px; width: 100%; }
+.scan-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scan-frame { position: absolute; inset: 18%; border: 3px solid rgba(255, 255, 255, .85); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35); pointer-events: none; }
 .ss-day .ss-extra { margin: auto 0; font-size: 13px; text-transform: none; }
 
 /* ---------- referências com texto (esboço do sermão) ---------- */
