@@ -45,6 +45,8 @@ const { PlanStore } = require('./plan-store');
 const { DocumentStore } = require('./document-store');
 const { HighlightStore, HIGHLIGHT_COLORS } = require('./highlight-store');
 const { UserXrefStore } = require('./user-xref-store');
+const { DocReaderStore } = require('./doc-reader-store');
+const RefScan = require('../../shared/utils/ref-scan');
 const UserXrefs = require('../../shared/utils/user-xrefs');
 const VerseTopics = require('../../shared/utils/verse-topics');
 // Assuntos dos versículos: temas gerais e as 28 crenças (marcação automática e estudo por assunto)
@@ -192,6 +194,44 @@ function resolveReferenceText(text) {
     verse: first ? first.start : null,
     verseEnd: last ? last.end : null
   };
+}
+
+/** Para a procura de referências num texto (leitor de documentos): texto -> { bookId, chapter, verses, segments } */
+function parseForScan(text) {
+  const parsed = parseReference(text || '');
+  if (!parsed?.book || !parsed.chapter) return null;
+  const book = BOOK_BY_PT.get(parsed.book);
+  if (!book) return null;
+  const segments = (parsed.segments || []).map((seg) => ({ start: Number(seg.start), end: Number(seg.end || seg.start) }))
+    .filter((seg) => seg.start > 0 && seg.end >= seg.start && seg.end - seg.start < 200);
+  const verses = [];
+  segments.forEach((seg) => { for (let v = seg.start; v <= seg.end; v += 1) verses.push(v); });
+  return { bookId: book.id, chapter: Number(parsed.chapter), verses, segments };
+}
+const refScanner = RefScan.create(parseForScan);
+
+/** Referências de um parágrafo do leitor: [{ s, e, bookId, chapter, verse, endVerse, whole }] */
+function linkReferences(text) {
+  const out = [];
+  let at = 0;
+  refScanner.linkReferences(text).forEach((part) => {
+    const start = at;
+    at += part.text.length;
+    if (!part.ref) return;
+    const { bookId, chapter, verses } = part.ref;
+    out.push({
+      s: start,
+      e: at,
+      bookId,
+      chapter,
+      verse: verses.length ? verses[0] : 1,
+      endVerse: verses.length ? verses[verses.length - 1] : null,
+      whole: !verses.length,
+      // "11:35,40": só os versículos citados, não os do meio
+      list: verses.length > 1 && verses[verses.length - 1] - verses[0] + 1 !== verses.length ? verses.slice(0, 60) : undefined
+    });
+  });
+  return out;
 }
 
 function register({ getConfig, saveConfig, getWindow }) {
@@ -1031,6 +1071,64 @@ function register({ getConfig, saveConfig, getWindow }) {
       return { ok: false, reason: ['too-big', 'no-text', 'encrypted', 'invalid'].includes(error.code) ? error.code : 'invalid' };
     }
   });
+
+  // ---------- leitor de documentos ----------
+  // PDF, Word, EPUB, ODT, TXT, Markdown ou HTML lidos para mostrar com as referências ligadas.
+  // O texto de Word/EPUB/… é tirado na janela (src/shared/utils/doc-extract.js); o PDF aqui (pdf.js).
+  const readerStore = new DocReaderStore(path.join(app.getPath('userData'), 'quickword-reader'));
+  const READER_MAX_BYTES = 60 * 1024 * 1024;
+  const READER_EXTENSIONS = ['pdf', 'docx', 'epub', 'odt', 'txt', 'md', 'markdown', 'html', 'htm', 'xhtml'];
+  const readerId = (id) => (typeof id === 'string' && /^[\w-]{8,64}$/.test(id) ? id : null);
+
+  ipcMain.handle('qw-reader-pick', async () => {
+    const owner = getWindow()?.window;
+    const { canceled, filePaths } = await dialog.showOpenDialog(owner, {
+      properties: ['openFile'],
+      filters: [
+        { name: 'PDF, Word, EPUB, ODT, TXT', extensions: READER_EXTENSIONS },
+        { name: '*', extensions: ['*'] }
+      ]
+    });
+    if (canceled || !filePaths?.[0]) return { ok: false, reason: 'canceled' };
+    try {
+      const stat = fs.statSync(filePaths[0]);
+      if (stat.size > READER_MAX_BYTES) return { ok: false, reason: 'too-big' };
+      return { ok: true, name: path.basename(filePaths[0]), size: stat.size, bytes: new Uint8Array(fs.readFileSync(filePaths[0])) };
+    } catch (error) {
+      return { ok: false, reason: 'invalid' };
+    }
+  });
+
+  ipcMain.handle('qw-reader-pdf', async (event, bytes) => {
+    try {
+      if (!(bytes instanceof Uint8Array) || bytes.length > READER_MAX_BYTES) return { ok: false, reason: 'too-big' };
+      const { pdfToBlocks } = require('./pdf-import');
+      let last = 0;
+      const result = await pdfToBlocks(bytes, {
+        maxPages: 1500,
+        onProgress: (page, total) => {
+          if (Date.now() - last < 150) return;
+          last = Date.now();
+          if (!event.sender.isDestroyed()) event.sender.send('qw-reader-progress', { page, total });
+        }
+      });
+      return { ok: true, ...result };
+    } catch (error) {
+      return { ok: false, reason: ['no-text', 'encrypted', 'invalid'].includes(error.code) ? error.code : 'invalid' };
+    }
+  });
+
+  ipcMain.handle('qw-reader-save', (_event, raw) => {
+    try {
+      return { ok: true, doc: readerStore.save(raw || {}, linkReferences) };
+    } catch (error) {
+      return { ok: false, reason: error.code === 'no-text' ? 'no-text' : 'invalid' };
+    }
+  });
+  ipcMain.handle('qw-reader-list', () => readerStore.list());
+  ipcMain.handle('qw-reader-get', (_event, id) => (readerId(id) ? readerStore.get(id) : null));
+  ipcMain.handle('qw-reader-update', (_event, { id, ...partial } = {}) => (readerId(id) ? readerStore.update(id, partial) : null));
+  ipcMain.handle('qw-reader-remove', (_event, id) => (readerId(id) ? readerStore.remove(id) : false));
 
   // Abrir um ficheiro Markdown (.md) ou de texto como documento do editor
   ipcMain.handle('qw-markdown-import', async (_event, { fallbackLanguage } = {}) => {

@@ -44,7 +44,7 @@ const RAW_BOOKS = [
   { testament: 'NT', pt: 'Marcos', en: 'Mark', es: 'Marcos', abbr: ['mc', 'mar', 'mk'] },
   { testament: 'NT', pt: 'Lucas', en: 'Luke', es: 'Lucas', abbr: ['lc', 'luc', 'lk'] },
   { testament: 'NT', pt: 'João', en: 'John', es: 'Juan', abbr: ['jo', 'john'] },
-  { testament: 'NT', pt: 'Atos', en: 'Acts', es: 'Hechos', abbr: ['atos', 'at', 'act'] },
+  { testament: 'NT', pt: 'Atos', en: 'Acts', es: 'Hechos', abbr: ['atos', 'at', 'act', 'actos'] },
   { testament: 'NT', pt: 'Romanos', en: 'Romans', es: 'Romanos', abbr: ['rm', 'rom'] },
   { testament: 'NT', pt: '1 Coríntios', en: '1 Corinthians', es: '1 Corintios', abbr: ['1co', '1cor'] },
   { testament: 'NT', pt: '2 Coríntios', en: '2 Corinthians', es: '2 Corintios', abbr: ['2co', '2cor'] },

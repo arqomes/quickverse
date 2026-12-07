@@ -10,6 +10,8 @@ import { findReferences, label } from '../core/refs';
 import { copy } from '../core/native';
 import { addToSheet, citation } from './actions';
 import * as speech from '../core/speech';
+import { openFile } from './docreader';
+import { ERRORS as DOC_ERRORS } from '../core/docs-extract';
 
 const Lookup = registerPlugin('QVLookup');
 const native = Capacitor.isNativePlatform();
@@ -35,6 +37,22 @@ export function startLookup(app) {
   };
   Lookup.addListener('text', () => take());
   take();
+  // Documento vindo de "Abrir com" / "Compartilhar" (PDF, Word, EPUB…): abre no leitor de documentos
+  const takeFile = async () => {
+    try {
+      const file = await Lookup.takePendingFile();
+      if (file?.error) { toast(DOC_ERRORS[file.error] || DOC_ERRORS.invalid, 4000); return; }
+      if (!file?.path) return;
+      const response = await fetch(Capacitor.convertFileSrc(file.path));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      openFile({ name: file.name, bytes: new Uint8Array(await response.arrayBuffer()) });
+    } catch (error) {
+      console.error(error);
+      toast(DOC_ERRORS.invalid, 4000);
+    }
+  };
+  Lookup.addListener('file', () => takeFile());
+  takeFile();
 }
 
 /** Consultar sozinho o que foi copiado ao voltar ao app (o Android lê-o quando a janela ganha o foco) */

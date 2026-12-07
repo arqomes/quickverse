@@ -10,6 +10,7 @@ import { pickTextFile } from '../core/native';
 import { openSabbath, todaySummary } from './sabbath';
 import { renderPlans, newPlanSheet, todayCard } from './plans';
 import { renderTopics, markLabel } from './topics';
+import { openLibrary } from './docreader';
 
 export function createStudy(root, { goTo }) {
   let section = 'sermons';
@@ -20,6 +21,12 @@ export function createStudy(root, { goTo }) {
   const ssCard = el('button', { class: 'card ss-card', onclick: () => openSabbath() }, [
     el('div', { class: 'card-icon ss-icon' }, [icon('calendar', 20)]),
     el('div', { class: 'card-main' }, [el('b', { text: 'Escola Sabatina' }), ssText]),
+    icon('right', 18)
+  ]);
+  // Leitor de documentos: PDF, Word, EPUB e TXT com as referências bíblicas ligadas
+  const readerCard = el('button', { class: 'card', onclick: () => openLibrary() }, [
+    el('div', { class: 'card-icon' }, [icon('file', 20)]),
+    el('div', { class: 'card-main' }, [el('b', { text: 'Leitor de documentos' }), el('span', { class: 'muted', text: 'PDF, Word, EPUB e TXT com as referências ligadas' })]),
     icon('right', 18)
   ]);
   // Plano de leitura: cartão com a leitura de hoje
@@ -46,7 +53,7 @@ export function createStudy(root, { goTo }) {
     el('div', { class: 'tab-strip' }, [segmented([
       ['sermons', 'Sermões'], ['themes', 'Estudos'], ['topics', 'Assuntos'], ['plans', 'Planos'], ['docs', 'Documentos'], ['commentaries', 'Comentários']
     ], section, (value) => { section = value; render(); })]),
-    el('div', { class: 'scroll' }, [el('div', { class: 'ss-card-wrap' }, [ssCard, planSlot]), list]),
+    el('div', { class: 'scroll' }, [el('div', { class: 'ss-card-wrap' }, [ssCard, readerCard, planSlot]), list]),
     fab
   );
 

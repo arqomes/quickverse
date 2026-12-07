@@ -87,3 +87,22 @@ test('números soltos não viram referências', () => {
     'versão 2.1 do app', 'preço 3,50 e 2,99', 'em 2 semanas 3 dias', 'os 3', 'em 2', 'Mais 15 pessoas, total 120'
   ].forEach((text) => assert.deepStrictEqual(findReferences(text), [], text));
 });
+
+test('ligações no texto: posições certas e o texto original intacto', () => {
+  const { linkReferences } = mod.exports;
+  const text = 'Leia Jo 3:16 e Rm 8:28; 12:1–2. Também Salmo 23, e os 3 discípulos.';
+  const parts = linkReferences(text);
+  assert.strictEqual(parts.map((p) => p.text).join(''), text);
+  const links = parts.filter((p) => p.ref);
+  assert.deepStrictEqual(links.map((p) => p.text), ['Jo 3:16', 'Rm 8:28', '12:1–2', 'Salmo 23']);
+  assert.deepStrictEqual(links.map((p) => label(p.ref.bookId, p.ref.chapter, p.ref.verses)), ['João 3:16', 'Romanos 8:28', 'Romanos 12:1-2', 'Salmos 23']);
+  assert.deepStrictEqual(linkReferences('sem referências aqui'), [{ text: 'sem referências aqui' }]);
+});
+
+test('passagem de um capítulo ao seguinte ("2:13 – 3:17") abre no primeiro versículo', () => {
+  const { linkReferences, findReferences } = mod.exports;
+  const links = linkReferences('Em 2 Tessalonicenses 2:13 – 3:17 há quatro perícopes.').filter((p) => p.ref);
+  assert.deepStrictEqual(links.map((p) => p.text), ['2 Tessalonicenses 2:13 – 3:17']);
+  assert.strictEqual(label(links[0].ref.bookId, links[0].ref.chapter, links[0].ref.verses), '2 Tessalonicenses 2:13');
+  assert.deepStrictEqual(findReferences('Leia Jo 3:16-4:2').map((r) => label(r.bookId, r.chapter, r.verses)), ['João 3:16']);
+});

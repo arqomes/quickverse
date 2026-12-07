@@ -8,11 +8,18 @@ import android.content.Context;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.util.Log;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -26,6 +33,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *   (Intent.ACTION_PROCESS_TEXT);
  * - ou "Compartilhar" -> QuickVerse (Intent.ACTION_SEND, text/plain).
  * O texto fica à espera até o JavaScript o pedir (takePending) ou chega pelo evento "text".
+ *
+ * Também abre documentos para o leitor (PDF, Word, EPUB, ODT, TXT): "Abrir com" (ACTION_VIEW)
+ * ou "Compartilhar" com um arquivo (ACTION_SEND + EXTRA_STREAM). O arquivo é copiado para a
+ * cache do app e o caminho vai para o JavaScript (takePendingFile ou o evento "file").
  */
 @CapacitorPlugin(name = "QVLookup")
 public class LookupPlugin extends Plugin {
@@ -38,7 +49,9 @@ public class LookupPlugin extends Plugin {
     /** O bloco da cortina ou o atalho pediram para consultar o que está copiado */
     private static boolean wantClipboard = false;
     private static String pendingSource = null;
+    private static JSObject pendingFile = null;
     private static LookupPlugin instance = null;
+    private static final long MAX_FILE_BYTES = 60L * 1024 * 1024;
 
     @Override
     public void load() {
@@ -46,11 +59,17 @@ public class LookupPlugin extends Plugin {
     }
 
     /** Chamado pela MainActivity ao abrir ou ao receber um novo Intent */
-    static void handle(Intent intent) {
+    static void handle(Context context, Intent intent) {
         if (intent == null) return;
         String text = null;
         String source = null;
         String action = intent.getAction();
+        Uri document = documentUri(intent);
+        if (document != null) {
+            intent.setAction(Intent.ACTION_MAIN);
+            copyDocument(context.getApplicationContext(), document, intent.getType());
+            return;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Intent.ACTION_PROCESS_TEXT.equals(action)) {
             CharSequence value = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
             text = value != null ? value.toString() : null;
@@ -68,6 +87,67 @@ public class LookupPlugin extends Plugin {
         // Não voltar a tratar o mesmo Intent (ex.: ao rodar o ecrã)
         intent.setAction(Intent.ACTION_MAIN);
         deliver(text, source);
+    }
+
+    /** O documento de um "Abrir com" ou de um "Compartilhar" com arquivo (texto partilhado não conta) */
+    @SuppressWarnings("deprecation")
+    private static Uri documentUri(Intent intent) {
+        String action = intent.getAction();
+        if (Intent.ACTION_VIEW.equals(action)) return intent.getData();
+        if (!Intent.ACTION_SEND.equals(action)) return null;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if ("text/plain".equals(intent.getType()) && text != null && !text.trim().isEmpty()) return null;
+        Object stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+        return stream instanceof Uri ? (Uri) stream : null;
+    }
+
+    /** Copia o documento para a cache (fora da thread principal) e entrega o caminho ao JavaScript */
+    private static void copyDocument(Context context, Uri uri, String type) {
+        new Thread(() -> {
+            String name = displayName(context, uri);
+            File dir = new File(context.getCacheDir(), "shared-docs");
+            File[] old = dir.listFiles();
+            if (old != null) for (File file : old) file.delete();
+            dir.mkdirs();
+            String safe = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_");
+            if (safe.length() > 120) safe = safe.substring(safe.length() - 120);
+            File target = new File(dir, System.currentTimeMillis() + "-" + safe);
+            JSObject data = new JSObject();
+            data.put("name", name);
+            data.put("type", type);
+            try (InputStream in = context.getContentResolver().openInputStream(uri);
+                 OutputStream out = new FileOutputStream(target)) {
+                if (in == null) throw new java.io.IOException("no stream");
+                byte[] buffer = new byte[64 * 1024];
+                long total = 0;
+                int read;
+                while ((read = in.read(buffer)) > 0) {
+                    total += read;
+                    if (total > MAX_FILE_BYTES) throw new java.io.IOException("too-big");
+                    out.write(buffer, 0, read);
+                }
+                data.put("path", target.getAbsolutePath());
+            } catch (Exception error) {
+                Log.w(TAG, "document", error);
+                target.delete();
+                data.put("error", "too-big".equals(error.getMessage()) ? "too-big" : "invalid");
+            }
+            pendingFile = data;
+            if (instance != null) instance.notifyListeners("file", data, true);
+        }).start();
+    }
+
+    private static String displayName(Context context, Uri uri) {
+        String name = null;
+        if ("content".equals(uri.getScheme())) {
+            try (Cursor cursor = context.getContentResolver().query(uri, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) name = cursor.getString(0);
+            } catch (Exception error) {
+                Log.w(TAG, "name", error);
+            }
+        }
+        if (name == null || name.trim().isEmpty()) name = uri.getLastPathSegment();
+        return name == null || name.trim().isEmpty() ? "Documento" : name.trim();
     }
 
     private static void deliver(String text, String source) {
@@ -133,6 +213,14 @@ public class LookupPlugin extends Plugin {
         result.put("source", pendingSource);
         pending = null;
         pendingSource = null;
+        call.resolve(result);
+    }
+
+    /** O documento aberto a partir de outro app: { path, name, type } ou { error }, ou vazio */
+    @PluginMethod
+    public void takePendingFile(PluginCall call) {
+        JSObject result = pendingFile != null ? pendingFile : new JSObject();
+        pendingFile = null;
         call.resolve(result);
     }
 

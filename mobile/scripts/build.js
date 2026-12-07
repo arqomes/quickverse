@@ -34,6 +34,11 @@ async function main() {
     // Cartão do versículo: as mesmas fontes (OFL) e os mesmos fundos do QuickWord do desktop
     copyDir(path.join(ROOT, 'src', 'assets', 'fonts'), path.join(WWW, 'fonts'), /\.ttf$/i);
     copyDir(path.join(ROOT, 'src', 'modules', 'quickword', 'share-backgrounds'), path.join(WWW, 'share-backgrounds'), /\.(jpe?g|png|webp)$/i);
+    // Leitor de documentos: o pdf.js (versão "legacy", para WebViews mais antigas) só carrega ao abrir
+    // um PDF. Com extensão .js, para o WebView do Android o servir como JavaScript (módulo e worker).
+    const pdfjs = path.join(path.dirname(require.resolve('pdfjs-dist/package.json', { paths: [MOBILE] })), 'legacy', 'build');
+    fs.mkdirSync(path.join(WWW, 'vendor'), { recursive: true });
+    ['pdf.min', 'pdf.worker.min'].forEach((name) => fs.copyFileSync(path.join(pdfjs, `${name}.mjs`), path.join(WWW, 'vendor', `${name}.js`)));
   };
   copyStatic();
 

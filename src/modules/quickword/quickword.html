@@ -23,6 +23,7 @@
         <button class="rail-item" data-section="search" data-icon="search"><span data-i18n="qw.nav.search">Pesquisa</span></button>
         <button class="rail-item" data-section="library" data-icon="library"><span data-i18n="qw.nav.library">Biblioteca</span></button>
         <button class="rail-item" data-section="editor" data-icon="edit"><span data-i18n="qw.nav.editor">Editor</span></button>
+        <button class="rail-item" data-section="reader" data-icon="file"><span data-i18n="qw.nav.reader">Leitor</span></button>
         <button class="rail-item" data-section="sabbath" data-icon="church"><span data-i18n="qw.nav.sabbath">Escola Sabatina</span></button>
         <button class="rail-item" data-section="projection" data-icon="screen"><span data-i18n="qw.nav.projection">Projeção</span></button>
       </nav>
@@ -176,6 +177,17 @@
         <div class="projection-view" id="projection-view"></div>
       </section>
 
+      <!-- ========== LEITOR DE DOCUMENTOS (PDF, Word, EPUB, TXT) ========== -->
+      <section class="section" id="section-reader">
+        <div class="editor-layout">
+          <aside class="editor-side reader-side" id="reader-side"></aside>
+          <div class="editor-main reader-main">
+            <div class="reader-center" id="reader-center"></div>
+            <aside class="ss-panel reader-panel" id="reader-panel"></aside>
+          </div>
+        </div>
+      </section>
+
       <!-- ========== ESCOLA SABATINA ========== -->
       <section class="section" id="section-sabbath">
         <div class="editor-layout">
@@ -202,6 +214,8 @@
   <script src="quickword-editor.js"></script>
   <script src="quickword-settings.js"></script>
   <script src="quickword-sabbath.js"></script>
+  <script src="../../shared/utils/doc-extract.js"></script>
+  <script src="quickword-reader.js"></script>
   <script src="projection-stage.js"></script>
   <script src="quickword-projection.js"></script>
   <script src="quickword-resize.js"></script>

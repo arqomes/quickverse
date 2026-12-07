@@ -78,6 +78,19 @@ contextBridge.exposeInMainWorld('qw', {
   saveDocument: (doc) => ipcRenderer.invoke('qw-doc-save', doc),
   deleteDocument: (id) => ipcRenderer.invoke('qw-doc-delete', id),
   importPdf: (request) => ipcRenderer.invoke('qw-pdf-import', request),
+  // Leitor de documentos (PDF, Word, EPUB, TXT…)
+  readerPick: () => ipcRenderer.invoke('qw-reader-pick'),
+  readerPdf: (bytes) => ipcRenderer.invoke('qw-reader-pdf', bytes),
+  readerSave: (doc) => ipcRenderer.invoke('qw-reader-save', doc),
+  readerList: () => ipcRenderer.invoke('qw-reader-list'),
+  readerGet: (id) => ipcRenderer.invoke('qw-reader-get', id),
+  readerUpdate: (request) => ipcRenderer.invoke('qw-reader-update', request),
+  readerRemove: (id) => ipcRenderer.invoke('qw-reader-remove', id),
+  onReaderProgress: (callback) => {
+    const listener = (_event, data) => callback(data);
+    ipcRenderer.on('qw-reader-progress', listener);
+    return () => ipcRenderer.removeListener('qw-reader-progress', listener);
+  },
   importMarkdown: (request) => ipcRenderer.invoke('qw-markdown-import', request),
   openCommentaryDocument: (request) => ipcRenderer.invoke('qw-commentary-document', request),
   shareCopyImage: (dataUrl) => ipcRenderer.invoke('qw-share-copy-image', dataUrl),

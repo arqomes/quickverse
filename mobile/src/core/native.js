@@ -81,6 +81,27 @@ export async function shareImage(name, dataUrl) {
 }
 
 /** Escolher um ficheiro (.qwshare ou backup) e devolver o texto */
+/** Escolher um arquivo qualquer (binário): { name, type, bytes } ou { error: 'tooLarge' } ou null */
+export function pickFile({ accept = '*/*', maxBytes = 60 * 1024 * 1024 } = {}) {
+  return new Promise((resolve) => {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept });
+    input.style.display = 'none';
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      input.remove();
+      if (!file) return resolve(null);
+      if (file.size > maxBytes) return resolve({ error: 'tooLarge' });
+      resolve({ name: file.name, type: file.type, bytes: new Uint8Array(await file.arrayBuffer()) });
+    });
+    input.addEventListener('cancel', () => { input.remove(); resolve(null); });
+    // WebViews antigas não avisam quando se cancela: o input fica e é apagado na próxima vez
+    document.querySelectorAll('input[data-picker]').forEach((old) => old.remove());
+    input.dataset.picker = '1';
+    document.body.appendChild(input);
+    input.click();
+  });
+}
+
 export function pickTextFile() {
   return new Promise((resolve) => {
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.qwshare,.json,application/json,application/octet-stream,*/*' });

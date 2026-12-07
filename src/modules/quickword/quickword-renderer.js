@@ -30,6 +30,7 @@
   let settings = null;        // configurações e apoiar (quickword-settings.js)
   let sabbath = null;         // Escola Sabatina (quickword-sabbath.js)
   let projection = null;      // projeção na igreja (quickword-projection.js)
+  let reader = null;          // leitor de documentos: PDF, Word, EPUB… (quickword-reader.js)
 
   // ---------- utilitários ----------
   function t(key, vars) {
@@ -141,6 +142,7 @@
   function showSection(name) {
     // Sair do editor: pára a leitura e grava o que falta
     if (name !== 'editor' && $('section-editor')?.classList.contains('active')) editor?.leave();
+    if (name !== 'reader' && $('section-reader')?.classList.contains('active')) reader?.leave();
     document.querySelectorAll('.rail-item').forEach((item) => item.classList.toggle('active', item.dataset.section === name));
     document.querySelectorAll('.section').forEach((section) => section.classList.toggle('active', section.id === `section-${name}`));
     if (name === 'library') renderLibrary();
@@ -151,6 +153,7 @@
     if (name === 'support') settings?.renderSupport();
     // A aba Projeção monta-se na primeira visita
     if (name === 'projection') projection?.open();
+    if (name === 'reader') reader?.open();
     if (name === 'sabbath' && sabbath && !openingSabbath) {
       openingSabbath = true;
       sabbath.open().finally(() => { openingSabbath = false; });
@@ -646,15 +649,16 @@
     xrefTip = null;
   }
 
-  function showXrefTip(anchor, x) {
+  // label/only: o leitor de documentos mostra o seu rótulo e só os versículos citados ("11:35,40")
+  function showXrefTip(anchor, x, label = null, only = null) {
     clearTimeout(xrefTipTimer);
     xrefTipTimer = setTimeout(async () => {
       const [data] = await xrefTexts([x]);
       if (!anchor.isConnected || !anchor.matches(':hover')) return;
       hideXrefTip();
-      const text = xrefPlain(data);
+      const text = xrefPlain(Array.isArray(only) && data ? { ...data, verses: data.verses.filter((v) => only.includes(v.verse)) } : data);
       xrefTip = el('div', { class: 'xref-tip', role: 'tooltip' }, [
-        el('div', { class: 'xref-tip-ref', text: `${xrefLabel(x, true)} · ${data?.version || ''}` }),
+        el('div', { class: 'xref-tip-ref', text: `${label || xrefLabel(x, true)} · ${data?.version || ''}` }),
         el('div', { class: 'xref-tip-text', text: text ? (text.length > 420 ? `${text.slice(0, 420)}…` : text) : t('qw.bible.notInVersion') })
       ]);
       document.body.appendChild(xrefTip);
@@ -2453,6 +2457,18 @@
       getState: () => state,
       saveState
     });
+    reader = window.QWReader?.create({
+      api, el, t, toast, showSection, bookName,
+      getState: () => state,
+      saveState,
+      verseTexts: (items) => xrefTexts(items),
+      previewRef: (anchor, item, label, only) => showXrefTip(anchor, item, label, only),
+      hidePreview: () => hideXrefTip(),
+      openReference: (text) => openReferenceText(text),
+      addToSermon: (ref) => sermon.addReference(ref),
+      addToTheme: (anchor, refs) => themes.pickAndAdd(anchor, refs),
+      showContextMenu
+    }) || null;
     sabbath = window.QWSabbath.create({
       api, el, t, toast, showSection, plain,
       getBoot: () => boot,

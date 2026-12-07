@@ -12,14 +12,14 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SpeechPlugin.class);
         registerPlugin(LookupPlugin.class);
         super.onCreate(savedInstanceState);
-        LookupPlugin.handle(getIntent());
+        LookupPlugin.handle(this, getIntent());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        LookupPlugin.handle(intent);
+        LookupPlugin.handle(this, intent);
     }
 
     @Override
