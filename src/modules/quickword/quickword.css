@@ -880,6 +880,17 @@ mark { background: var(--highlight); color: inherit; border-radius: 3px; padding
 .xref-item-ref { font-weight: 700; font-size: 13.5px; }
 .xref-open { padding: 3px 10px; font-size: 12px; }
 .xref-item-text { font-size: 13.5px; line-height: 1.5; margin-top: 4px; }
+/* Referências do próprio utilizador: sublinhado pontilhado no versículo e barra lateral no painel */
+.xref-user { opacity: .95; text-decoration: underline dotted; text-underline-offset: 2px; }
+.xref-item-user { box-shadow: inset 3px 0 0 var(--accent); }
+.xref-item-head .xref-open { margin-left: auto; }
+.xref-remove { padding: 3px 6px; }
+.xref-remove:hover { color: var(--error); }
+.xref-section { display: block; margin: 14px 0 6px; }
+.xref-add { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.xref-add-row { display: flex; gap: 6px; }
+.xref-add-row input { flex: 1; min-width: 0; }
+.xref-add-error { color: var(--error); }
 
 /* ===== Editor de cartões (Partilha) ===== */
 .share-card-layout { align-items: stretch; }

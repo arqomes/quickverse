@@ -44,6 +44,8 @@ const { ThemeStore } = require('./theme-store');
 const { PlanStore } = require('./plan-store');
 const { DocumentStore } = require('./document-store');
 const { HighlightStore, HIGHLIGHT_COLORS } = require('./highlight-store');
+const { UserXrefStore } = require('./user-xref-store');
+const UserXrefs = require('../../shared/utils/user-xrefs');
 const VerseTopics = require('../../shared/utils/verse-topics');
 // Assuntos dos versículos: temas gerais e as 28 crenças (marcação automática e estudo por assunto)
 const topicIndex = VerseTopics.create(require('../../shared/data/verse-topics.json'));
@@ -460,6 +462,44 @@ function register({ getConfig, saveConfig, getWindow }) {
     return { marks, topics: highlights.chapterTopics(bookId, chapter) };
   });
 
+  // ---------- referências cruzadas do utilizador ----------
+  const userXrefs = new UserXrefStore(path.join(app.getPath('userData'), 'quickword-user-xrefs.json'));
+  const parseOne = (text) => {
+    const parsed = parseReference(text);
+    const book = parsed ? BOOK_BY_PT.get(parsed.book) : null;
+    return book ? { bookId: book.id, chapter: parsed.chapter, segments: parsed.segments } : null;
+  };
+
+  // "Rm 5:8; Is 53:5" -> passagens que existem na Bíblia (um capítulo inteiro vira 1 até ao último versículo)
+  ipcMain.handle('qw-user-xref-add', async (_event, { bookId, chapter, verse, text, version }) => {
+    if (!BOOK_BY_ID.has(bookId) || !(Number(chapter) > 0) || !(Number(verse) > 0)) return { ok: false, added: 0, invalid: [] };
+    const versionId = isValidVersion(version) ? version : (isValidVersion(getConfig().bibleVersion) ? getConfig().bibleVersion : BIBLE_VERSIONS[0].id);
+    const { items, invalid } = UserXrefs.parseList(String(text || '').slice(0, 1000), parseOne);
+    const valid = [];
+    for (const item of items) {
+      let last = 0;
+      try {
+        const verses = await library.getChapter(versionId, item.bookId, item.chapter);
+        last = verses.reduce((max, v) => Math.max(max, v.verse), 0);
+      } catch (error) {
+        last = 0;
+      }
+      if (!last || (item.verse && item.verse > last)) {
+        invalid.push(`${bookName(BOOK_BY_ID.get(item.bookId))} ${item.chapter}${item.verse ? `:${item.verse}` : ''}`);
+        continue;
+      }
+      valid.push({ ...item, verse: item.verse || 1, endVerse: Math.min(item.endVerse || last, last) });
+    }
+    const added = userXrefs.add(bookId, chapter, verse, valid);
+    return { ok: true, added, invalid, userXrefs: userXrefs.chapter(bookId, chapter) };
+  });
+
+  ipcMain.handle('qw-user-xref-remove', (_event, { bookId, chapter, verse, id }) => {
+    if (!BOOK_BY_ID.has(bookId)) return {};
+    userXrefs.remove(bookId, chapter, verse, String(id || ''));
+    return userXrefs.chapter(bookId, chapter);
+  });
+
   // Estudo por assunto: as passagens de um assunto, com o texto na versão pedida
   ipcMain.handle('qw-topic-passages', async (_event, { topicId, version }) => {
     if (!topicIndex.has(topicId)) return [];
@@ -551,6 +591,7 @@ function register({ getConfig, saveConfig, getWindow }) {
       signs,
       chapterInfo: chapterInfo(bookId, chapterNumber),
       xrefs,
+      userXrefs: userXrefs.chapter(bookId, chapterNumber),
       highlights: highlights.chapter(bookId, chapterNumber),
       highlightTopics: highlights.chapterTopics(bookId, chapterNumber),
       topics: topicIndex.ofChapter(bookId, chapterNumber),

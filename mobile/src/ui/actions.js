@@ -142,38 +142,117 @@ export async function commentarySheet(bookId, chapter, verse) {
 
 // ---------- referências cruzadas ----------
 
-/** Todas as referências de um versículo, com o texto de cada uma (na versão do leitor) */
-export async function xrefSheet(bookId, chapter, verse, list, focusIndex = null) {
+/** Valida as passagens digitadas na Bíblia (um capítulo inteiro vira 1 até ao último versículo) */
+async function resolveUserXrefs(text, versionId) {
+  const { items, invalid } = data.parseUserXrefs(text, parse);
+  const valid = [];
+  for (const item of items) {
+    const verses = await bible.getChapter(versionId, item.bookId, item.chapter).catch(() => []);
+    const last = verses.reduce((max, v) => Math.max(max, Number(v.verse) || 0), 0);
+    if (!last || (item.verse && item.verse > last)) {
+      invalid.push(`${bookName(item.bookId)} ${item.chapter}${item.verse ? `:${item.verse}` : ''}`);
+      continue;
+    }
+    valid.push({ ...item, verse: item.verse || 1, endVerse: Math.min(item.endVerse || last, last) });
+  }
+  return { valid, invalid };
+}
+
+/**
+ * Todas as referências de um versículo, com o texto de cada uma (na versão do leitor):
+ * primeiro as do utilizador (com o campo para adicionar), depois as do OpenBible.
+ * onChange é chamado quando o utilizador acrescenta ou remove uma referência.
+ */
+export async function xrefSheet(bookId, chapter, verse, list, focusIndex = null, { add = false, onChange } = {}) {
   const versionId = data.settings().version;
   const [source] = await bible.getVerses(versionId, bookId, chapter, [verse]).catch(() => []);
   openSheet({
     title: `Referências · ${bookName(bookId)} ${chapter}:${verse}`,
     tall: true,
     content: (body, sheet) => {
-      if (source) body.appendChild(el('blockquote', { class: 'xref-source' }, verseNodes(source.text)));
-      body.appendChild(el('p', { class: 'muted small', text: `${list.length} ${list.length === 1 ? 'referência' : 'referências'}, da mais votada para a menos votada. Toque para abrir.` }));
-      const items = list.map((x, index) => {
-        const text = el('p', { class: 'xref-text muted', text: '…' });
-        const item = el('button', {
-          class: `xref-item${index === focusIndex ? ' focus' : ''}`,
-          onclick: () => { sheet.close(); app.goTo({ bookId: x.bookId, chapter: x.chapter, verses: xrefVerses(x) }); }
-        }, [el('b', { text: xrefLabel(x, true) }), text]);
-        body.appendChild(item);
-        return { x, text };
-      });
-      body.appendChild(el('p', { class: 'muted small attribution', text: XREF_ATTRIBUTION }));
-      // Texto aos poucos (os mais votados primeiro), sem bloquear a folha
-      (async () => {
-        for (const { x, text } of items) {
-          if (sheet.closed) return;
-          const verses = await bible.getVerses(versionId, x.bookId, x.chapter, xrefVerses(x)).catch(() => []);
-          clear(text);
-          text.classList.remove('muted');
-          if (!verses.length) { text.textContent = `Não está em ${versionId}.`; text.classList.add('muted'); continue; }
-          verses.forEach((v) => text.append(...(verses.length > 1 ? [el('sup', { text: v.verse })] : []), ...verseNodes(v.text), ' '));
+      let first = true;
+      const render = (message = '') => {
+        clear(body);
+        const own = data.chapterUserXrefs(bookId, chapter)[verse] || [];
+        const builtin = data.withoutOwnXrefs(list, own);
+        const focus = first ? focusIndex : null;
+        if (source) body.appendChild(el('blockquote', { class: 'xref-source' }, verseNodes(source.text)));
+
+        // Minhas referências: campo para adicionar e a lista, cada uma com "remover"
+        body.appendChild(el('h3', { class: 'xref-section', text: 'Minhas referências' }));
+        const input = el('input', {
+          type: 'text', class: 'field xref-add-input', placeholder: 'Ex.: Rm 5:8; Is 53:5-6',
+          'aria-label': 'Adicionar referência', autocapitalize: 'words', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done'
+        });
+        const form = el('form', {
+          class: 'xref-add',
+          onsubmit: async (event) => {
+            event.preventDefault();
+            const text = input.value.trim();
+            if (!text) { input.focus(); return; }
+            const { valid, invalid } = await resolveUserXrefs(text, versionId);
+            const added = data.addUserXrefs(bookId, chapter, verse, valid);
+            if (added) { toast(added > 1 ? `${added} referências adicionadas` : 'Referência adicionada'); onChange?.(); }
+            else if (!invalid.length) toast('Essa referência já estava na lista');
+            render(invalid.length ? `Não reconheci: ${invalid.join('; ')}` : '');
+            if (invalid.length) {
+              const again = body.querySelector('.xref-add-input');
+              again.value = invalid.join('; ');
+              again.focus();
+            }
+          }
+        }, [
+          el('div', { class: 'xref-add-row' }, [
+            input,
+            el('button', { type: 'submit', class: 'btn primary', 'aria-label': 'Adicionar referência' }, [icon('plus', 18), el('span', { text: 'Adicionar' })])
+          ]),
+          el('p', { class: 'muted small', text: 'Várias de uma vez, separadas por ponto e vírgula.' }),
+          message ? el('p', { class: 'small xref-add-error', text: message }) : null
+        ]);
+        body.appendChild(form);
+
+        const open = (x) => () => { sheet.close(); app.goTo({ bookId: x.bookId, chapter: x.chapter, verses: xrefVerses(x) }); };
+        const items = [];
+        const makeItem = (x, index) => {
+          const text = el('p', { class: 'xref-text muted', text: '…' });
+          const main = el('button', { class: 'xref-item-main', onclick: open(x) }, [el('b', { text: xrefLabel(x, true) }), text]);
+          const item = x.user
+            ? el('div', { class: `xref-item xref-item-user${index === focus ? ' focus' : ''}` }, [
+              main,
+              el('button', {
+                class: 'icon-btn small xref-remove', icon: 'trash', 'aria-label': `Remover ${xrefLabel(x, true)}`,
+                onclick: () => { data.removeUserXref(bookId, chapter, verse, x.id); onChange?.(); render(); }
+              })
+            ])
+            : el('div', { class: `xref-item${index === focus ? ' focus' : ''}` }, [main]);
+          items.push({ x, text });
+          return item;
+        };
+        if (own.length) own.forEach((x, i) => body.appendChild(makeItem(x, i)));
+        else body.appendChild(el('p', { class: 'muted small', text: 'Ainda não há referências suas neste versículo.' }));
+
+        if (builtin.length) {
+          body.appendChild(el('h3', { class: 'xref-section', text: 'Referências cruzadas' }));
+          body.appendChild(el('p', { class: 'muted small', text: `${builtin.length} ${builtin.length === 1 ? 'referência' : 'referências'}, da mais votada para a menos votada. Toque para abrir.` }));
+          builtin.forEach((x, i) => body.appendChild(makeItem(x, own.length + i)));
+          body.appendChild(el('p', { class: 'muted small attribution', text: XREF_ATTRIBUTION }));
         }
-      })();
-      if (focusIndex !== null) requestAnimationFrame(() => body.querySelector('.xref-item.focus')?.scrollIntoView({ block: 'center' }));
+        // Texto aos poucos (os mais votados primeiro), sem bloquear a folha
+        (async () => {
+          for (const { x, text } of items) {
+            if (sheet.closed || !text.isConnected) return;
+            const verses = await bible.getVerses(versionId, x.bookId, x.chapter, xrefVerses(x)).catch(() => []);
+            clear(text);
+            text.classList.remove('muted');
+            if (!verses.length) { text.textContent = `Não está em ${versionId}.`; text.classList.add('muted'); continue; }
+            verses.forEach((v) => text.append(...(verses.length > 1 ? [el('sup', { text: v.verse })] : []), ...verseNodes(v.text), ' '));
+          }
+        })();
+        if (focus !== null) requestAnimationFrame(() => body.querySelector('.xref-item.focus')?.scrollIntoView({ block: 'center' }));
+        if (first && (add || (!own.length && !list.length))) setTimeout(() => input.focus(), 260);
+        first = false;
+      };
+      render();
     }
   });
 }

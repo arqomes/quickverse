@@ -996,6 +996,21 @@ button.card:active, .card .as-button:active { opacity: 0.75; }
 .support-banner span { flex: 1; }
 .support-banner b { font-size: 16px; }
 .support-banner small { color: var(--muted); font-size: 13px; margin-top: 2px; }
+/* Convite para apoiar (a cada 14 dias), por cima da barra de separadores */
+.support-nudge {
+  position: fixed; left: 12px; right: 12px; bottom: calc(76px + var(--safe-bottom));
+  z-index: 55; padding: 14px 16px 12px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(16px); transition: opacity .3s ease, transform .3s ease;
+}
+.support-nudge.show { opacity: 1; transform: translateY(0); }
+.support-nudge-head { display: flex; align-items: center; gap: 8px; }
+.support-nudge-head .icon { color: var(--coral); fill: var(--coral); }
+.support-nudge-head b { font-size: 16px; }
+.support-nudge p { margin: 6px 0 10px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.support-nudge-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.support-nudge-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+@media (min-width: 600px) { .support-nudge { left: auto; width: 360px; } }
 
 .support-page .page-body { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; width: 100%; }
 .support-hero { text-align: center; padding: 12px 8px 4px; display: flex; flex-direction: column; align-items: center; }
@@ -1198,6 +1213,20 @@ body:has(.page.open) .player { bottom: calc(var(--safe-bottom) + 10px); }
 .xref-item.focus { background: var(--accent-soft); border-radius: 10px; }
 .xref-text { margin: 3px 0 0; font-family: var(--reader-font); font-size: 15.5px; line-height: 1.5; color: var(--text); }
 .xref-text.muted { color: var(--muted); }
+/* Referências do próprio utilizador: contorno no versículo e barra lateral na folha */
+.xref.user { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.xref-section { margin: 14px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.xref-add { margin: 0 0 6px; }
+.xref-add p { margin: 4px 0 0; }
+.xref-add-row { display: flex; gap: 6px; align-items: stretch; }
+.xref-add-row .field { flex: 1; min-width: 0; }
+.xref-add-row .btn { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.xref-add-error { color: var(--danger); }
+div.xref-item { padding: 0; }
+.xref-item-main { display: block; flex: 1; min-width: 0; text-align: left; padding: 10px 6px; }
+.xref-item-user { display: flex; align-items: flex-start; box-shadow: inset 3px 0 0 var(--accent); }
+.xref-remove { color: var(--muted); margin: 6px 2px 0 0; }
+.xref-remove:active { color: var(--danger); }
 .xref-text sup { font-family: var(--ui-font); font-size: 0.65em; color: var(--accent); font-weight: 700; margin-right: 2px; }
 
 /* ---------- consulta vinda de fora ---------- */

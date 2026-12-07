@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('qw', {
   getLibrary: () => ipcRenderer.invoke('qw-get-library'),
   getOriginalVerse: (request) => ipcRenderer.invoke('qw-original-verse', request),
   getXrefTexts: (request) => ipcRenderer.invoke('qw-xref-texts', request),
+  addUserXref: (request) => ipcRenderer.invoke('qw-user-xref-add', request),
+  removeUserXref: (request) => ipcRenderer.invoke('qw-user-xref-remove', request),
   getCodedVerse: (request) => ipcRenderer.invoke('qw-coded-verse', request),
   setHighlight: (request) => ipcRenderer.invoke('qw-highlight-set', request),
   topicPassages: (request) => ipcRenderer.invoke('qw-topic-passages', request),

@@ -36,7 +36,7 @@ function formatDate(value) {
 }
 
 function summaryText(summary) {
-  return ['favorites', 'notes', 'marks', 'documents', 'sermons', 'themes', 'plans', 'images']
+  return ['favorites', 'notes', 'marks', 'refs', 'documents', 'sermons', 'themes', 'plans', 'images']
     .filter((key) => summary[key] > 0)
     .map((key) => tr(`backup.count.${key}`, { count: summary[key] }))
     .join(' · ');

@@ -56,6 +56,7 @@ export function createReader(root) {
       el('button', { class: 'act', onclick: () => { const v = selectedList(); actions.compareSheet(state.bookId, state.chapter, v); } }, [icon('layers'), el('span', { text: 'Comparar' })]),
       commentButton,
       el('button', { class: 'act', onclick: () => openSelectedXrefs() }, [icon('link'), el('span', { text: 'Referências' })]),
+      el('button', { class: 'act', onclick: () => addSelectedXref() }, [icon('plus'), el('span', { text: 'Nova referência' })]),
       el('button', { class: 'act', onclick: () => { const v = selectedList(); clearSelection(); listen({ only: v }); } }, [icon('sound'), el('span', { text: 'Ouvir' })]),
       el('button', { class: 'act', onclick: () => { const v = selectedList(); clearSelection(); openCard(state.bookId, state.chapter, v); } }, [icon('image'), el('span', { text: 'Cartão' })]),
       el('button', { class: 'act accent', onclick: () => { const v = selectedList(); actions.addToSheet(state.bookId, state.chapter, v); clearSelection(); } }, [icon('plus'), el('span', { text: 'Adicionar a…' })])
@@ -245,6 +246,7 @@ export function createReader(root) {
   function render() {
     const settings = data.settings();
     const marks = data.chapterHighlights(state.bookId, state.chapter);
+    state.userXrefs = data.chapterUserXrefs(state.bookId, state.chapter);
     const commented = state.commentary?.verses || {};
     clear(content);
     content.classList.toggle('flow', !!settings.flow);
@@ -510,24 +512,42 @@ export function createReader(root) {
 
   // Referências cruzadas debaixo do versículo (como no QuickWord do desktop): as 3 mais votadas e "+N"
   const XREF_INLINE = 3;
+  // As referências do utilizador vêm antes das do OpenBible e aparecem todas
   function xrefLine(verse, settings) {
-    const list = state.xrefs?.[String(verse)];
-    if (settings.xrefs === false || settings.flow || !list?.length) return null;
+    const own = state.userXrefs?.[verse] || [];
+    const list = data.withoutOwnXrefs(state.xrefs?.[String(verse)], own);
+    if (settings.xrefs === false || settings.flow || (!own.length && !list.length)) return null;
     const shown = list.slice(0, XREF_INLINE);
-    const open = (index) => (event) => { event.stopPropagation(); actions.xrefSheet(state.bookId, state.chapter, verse, list, index); };
+    const open = (index) => (event) => { event.stopPropagation(); openXrefs(verse, index); };
     return el('span', { class: 'xrefs' }, [
-      ...shown.map((x, i) => el('button', { class: 'xref', text: xrefLabel(x), onclick: open(i) })),
+      ...own.map((x, i) => el('button', { class: 'xref user', text: xrefLabel(x), onclick: open(i) })),
+      ...shown.map((x, i) => el('button', { class: 'xref', text: xrefLabel(x), onclick: open(own.length + i) })),
       list.length > shown.length ? el('button', { class: 'xref more', text: `+${list.length - shown.length}`, onclick: open(null) }) : null
     ]);
+  }
+
+  function openXrefs(verse, index = null, options = {}) {
+    const bookId = state.bookId;
+    const chapter = state.chapter;
+    actions.xrefSheet(bookId, chapter, verse, state.xrefs?.[String(verse)] || [], index, {
+      ...options,
+      onChange: () => { if (state.bookId === bookId && state.chapter === chapter) render(); }
+    });
   }
 
   async function openSelectedXrefs() {
     const [verse] = selectedList();
     if (!verse) return;
-    const list = state.xrefs?.[String(verse)] || [];
-    if (!list.length) { toast('Sem referências cruzadas para este versículo'); return; }
     clearSelection();
-    actions.xrefSheet(state.bookId, state.chapter, verse, list, null);
+    openXrefs(verse, null);
+  }
+
+  /** Botão "Adicionar referência" da barra de seleção */
+  function addSelectedXref() {
+    const [verse] = selectedList();
+    if (!verse) return;
+    clearSelection();
+    openXrefs(verse, null, { add: true });
   }
 
   function textSheet() {

@@ -25,6 +25,7 @@ const DATA_FILES = {
   'quickword-themes.json': 'themes',
   'quickword-plans.json': 'plans',
   'quickword-highlights.json': 'marks',
+  'quickword-user-xrefs.json': 'refs',
   'quickword-signs.json': 'signs'
 };
 const IMAGE_DIR = 'share-backgrounds';
@@ -34,7 +35,7 @@ const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 const AUTO_PREFIX = 'QuickVerse-auto-';
 const AUTO_KEEP = 10;
 // Mudam só por usar o app; não justificam uma cópia automática nova
-const VOLATILE_CONFIG_KEYS = ['lastPosition', 'lastReference', 'firstRun'];
+const VOLATILE_CONFIG_KEYS = ['lastPosition', 'lastReference', 'firstRun', 'supportNudge'];
 
 class BackupError extends Error {
   constructor(code, message) {

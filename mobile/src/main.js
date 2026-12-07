@@ -13,6 +13,7 @@ import { createSabbath } from './ui/sabbath';
 import { mountPlayer } from './ui/player';
 import { startLookup } from './ui/lookup';
 import * as reminders from './core/reminders';
+import { maybeSupportNudge } from './ui/support';
 
 const TABS = [
   ['read', 'Ler', 'book'],
@@ -114,6 +115,7 @@ async function start() {
   reminders.start();
   let lastSchedule = Date.now();
   document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) maybeSupportNudge();
     if (document.hidden || Date.now() - lastSchedule < 60 * 60 * 1000) return;
     lastSchedule = Date.now();
     reminders.schedule();
@@ -122,6 +124,7 @@ async function start() {
   loadCommentaries();
   native.hideSplash();
   document.body.classList.add('ready');
+  maybeSupportNudge();
 }
 
 start().catch((error) => {

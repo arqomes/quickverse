@@ -40,7 +40,10 @@ public class FloatingLookupService extends Service {
     private static final String CHANNEL = "consulta";
     private static final String ACTION_HIDE = "com.quickverse.bible.HIDE_BUBBLE";
     private static final int NOTIFICATION_ID = 69001;
-    private static final int SIZE_DP = 54;
+    private static final int SIZE_DP = 50;
+    // Opacidade em repouso e durante o toque
+    private static final float REST_ALPHA = 0.65f;
+    private static final float TOUCH_ALPHA = 0.95f;
 
     private static FloatingLookupService instance = null;
     private static boolean appVisible = false;
@@ -190,17 +193,18 @@ public class FloatingLookupService extends Service {
         if (bubble != null) return;
         int size = dp(SIZE_DP);
         FrameLayout view = new FrameLayout(this);
+        // Discreto: cinza neutro translúcido, sem sombra; fica mais visível só enquanto é tocado
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(0xFF2B5A9E);
-        circle.setStroke(dp(1.5f), 0x66FFFFFF);
+        circle.setColor(0xB3383C42);
+        circle.setStroke(dp(1f), 0x33FFFFFF);
         view.setBackground(circle);
-        view.setElevation(dp(6));
-        view.setAlpha(0.92f);
+        view.setElevation(0);
+        view.setAlpha(REST_ALPHA);
         view.setContentDescription(getString(R.string.lookup_tile));
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.ic_stat_quickverse);
-        icon.setColorFilter(0xFFFFFFFF);
+        icon.setColorFilter(0xE6FFFFFF);
         int pad = dp(13);
         icon.setPadding(pad, pad, pad, pad);
         view.addView(icon, new FrameLayout.LayoutParams(size, size));
@@ -269,7 +273,7 @@ public class FloatingLookupService extends Service {
                     startX = params.x;
                     startY = params.y;
                     dragging = false;
-                    view.setAlpha(1f);
+                    view.setAlpha(TOUCH_ALPHA);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
                     float dx = event.getRawX() - downX;
@@ -284,7 +288,7 @@ public class FloatingLookupService extends Service {
                 }
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
-                    view.setAlpha(0.92f);
+                    view.setAlpha(REST_ALPHA);
                     if (dragging) snap(true);
                     else if (event.getActionMasked() == MotionEvent.ACTION_UP) lookup();
                     return true;

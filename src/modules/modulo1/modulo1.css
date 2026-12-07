@@ -918,6 +918,36 @@ body {
   transform: translateX(-50%) translateY(0);
 }
 
+/* ==================== CONVITE PARA APOIAR ==================== */
+.support-nudge {
+  position: fixed;
+  right: 14px;
+  bottom: 74px;
+  width: min(300px, calc(100% - 28px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  z-index: 1900;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.support-nudge.show { opacity: 1; transform: translateY(0); }
+.support-nudge strong { display: block; font-size: 14px; color: var(--accent); margin-bottom: 4px; }
+.support-nudge p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+.support-nudge-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.support-nudge-actions button {
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  border-radius: 8px; padding: 6px 12px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-secondary);
+}
+.support-nudge-actions .support-nudge-support { background: var(--accent); border-color: var(--accent); color: #fff; }
+.support-nudge-actions button:hover { filter: brightness(1.05); }
+
 /* ==================== SCROLLBAR ==================== */
 ::-webkit-scrollbar {
   width: 8px;

@@ -626,9 +626,11 @@
     const version = xrefVersion();
     const key = (x) => `${version}|${x.bookId}|${x.chapter}|${x.verse}|${x.endChapter}|${x.endVerse}`;
     const missing = items.filter((x) => !xrefTextCache.has(key(x)));
-    if (missing.length) {
-      const texts = await api.getXrefTexts({ items: missing, version });
-      missing.forEach((x, i) => xrefTextCache.set(key(x), texts[i]));
+    // O serviço responde a 40 passagens de cada vez
+    for (let start = 0; start < missing.length; start += 40) {
+      const chunk = missing.slice(start, start + 40);
+      const texts = await api.getXrefTexts({ items: chunk, version });
+      chunk.forEach((x, i) => xrefTextCache.set(key(x), texts[i]));
     }
     return items.map((x) => xrefTextCache.get(key(x)));
   }
@@ -665,43 +667,138 @@
     }, 280);
   }
 
-  /** Referências no fim do versículo: as mais relevantes e "+N" para as restantes */
+  // As do utilizador vêm primeiro (são poucas e foram escolhidas por ele); depois as do OpenBible
+  const userXrefsOf = (verse) => passage?.userXrefs?.[verse] || [];
+  const sameXref = (a, b) => a.bookId === b.bookId && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse)
+    && Number(a.endVerse || a.verse) === Number(b.endVerse || b.verse);
+  // As do OpenBible que o utilizador também acrescentou aparecem só uma vez (entre as dele)
+  const builtinXrefsOf = (verse) => {
+    if (!boot.crossrefs) return [];
+    const own = userXrefsOf(verse);
+    return (passage?.xrefs?.[verse] || []).filter((x) => !own.some((u) => sameXref(u, x)));
+  };
+  const xrefsOf = (verse) => [...userXrefsOf(verse), ...builtinXrefsOf(verse)];
+
+  /** Referências no fim do versículo: as próprias, as mais relevantes e "+N" para as restantes */
   function xrefLine(verse) {
-    const list = passage.xrefs?.[verse];
-    if (!boot.crossrefs || !state.showXrefs || !list?.length) return null;
-    const shown = list.slice(0, XREF_INLINE);
+    if (state.showXrefs === false) return null;
+    const own = userXrefsOf(verse);
+    const builtin = builtinXrefsOf(verse);
+    if (!own.length && !builtin.length) return null;
+    const shown = builtin.slice(0, XREF_INLINE);
     const button = (x, index) => el('button', {
-      class: 'xref',
+      class: `xref${x.user ? ' xref-user' : ''}`,
+      title: x.user ? t('qw.xref.userTitle') : null,
       text: xrefLabel(x),
       onclick: (event) => { event.stopPropagation(); hideXrefTip(); openXrefPanel(verse, index); },
       onmouseenter: (event) => showXrefTip(event.currentTarget, x),
       onmouseleave: hideXrefTip
     });
     return el('span', { class: 'xrefs', 'data-xrefs': verse }, [
-      ...shown.map(button),
-      list.length > shown.length ? el('button', {
+      ...own.map((x, i) => button(x, i)),
+      ...shown.map((x, i) => button(x, own.length + i)),
+      builtin.length > shown.length ? el('button', {
         class: 'xref xref-more',
-        title: t('qw.xref.moreTitle', { count: list.length }),
-        text: `+${list.length - shown.length}`,
+        title: t('qw.xref.moreTitle', { count: builtin.length }),
+        text: `+${builtin.length - shown.length}`,
         onclick: (event) => { event.stopPropagation(); openXrefPanel(verse, null); }
       }) : null
     ]);
   }
 
+  /** Grava as referências próprias de um versículo e atualiza o leitor e o painel */
+  async function addUserXrefs(verse, text) {
+    const bookId = state.bookId;
+    const chapter = state.chapter;
+    const result = await api.addUserXref({ bookId, chapter, verse, text, version: xrefVersion() });
+    if (!result?.ok) return result;
+    if (passage && passage.bookId === bookId && Number(passage.chapter) === Number(chapter)) {
+      passage.userXrefs = result.userXrefs || {};
+      renderPassage();
+      refreshSelection();
+    }
+    if (result.added) toast(t('qw.xref.added', { count: result.added }));
+    return result;
+  }
+
+  async function removeUserXref(verse, x) {
+    const bookId = state.bookId;
+    const chapter = state.chapter;
+    const map = await api.removeUserXref({ bookId, chapter, verse, id: x.id });
+    if (passage && passage.bookId === bookId && Number(passage.chapter) === Number(chapter)) {
+      passage.userXrefs = map || {};
+      renderPassage();
+      refreshSelection();
+      renderPanel();
+    }
+  }
+
+  /** Campo "Adicionar referência" (Rm 5:8; Is 53:5) do painel de referências */
+  function xrefAddForm(verse, autofocus) {
+    const input = el('input', {
+      type: 'text',
+      class: 'xref-add-input',
+      placeholder: t('qw.xref.addPlaceholder'),
+      'aria-label': t('qw.xref.addLabel'),
+      spellcheck: 'false'
+    });
+    const error = el('div', { class: 'xref-add-error small hidden' });
+    const form = el('form', {
+      class: 'xref-add',
+      onsubmit: async (event) => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) { input.focus(); return; }
+        const result = await addUserXrefs(verse, text);
+        const invalid = result?.invalid || [];
+        if (result?.ok && !result.added && !invalid.length) toast(t('qw.xref.addNone'));
+        // O painel é refeito com a lista nova; o que não foi reconhecido fica no campo para corrigir
+        renderPanel();
+        const panel = $('sign-panel');
+        const again = panel.querySelector('.xref-add-input');
+        const message = panel.querySelector('.xref-add-error');
+        if (invalid.length && again && message) {
+          message.textContent = t('qw.xref.addInvalid', { refs: invalid.join('; ') });
+          message.classList.remove('hidden');
+          again.value = invalid.join('; ');
+        }
+        again?.focus();
+      }
+    }, [
+      el('div', { class: 'xref-add-row' }, [
+        input,
+        el('button', { type: 'submit', class: 'btn', icon: 'plus' }, el('span', { text: t('qw.xref.add') }))
+      ]),
+      el('div', { class: 'muted small', text: t('qw.xref.addHint') }),
+      error
+    ]);
+    if (autofocus) requestAnimationFrame(() => input.focus());
+    return form;
+  }
+
   /** Painel com todas as referências de um versículo, com o texto de cada uma */
-  function openXrefPanel(verse, focusIndex) {
-    const list = passage.xrefs?.[verse] || [];
+  function openXrefPanel(verse, focusIndex, { add = false } = {}) {
     const bookId = state.bookId;
     const chapter = state.chapter;
     const source = passage.columns.find((c) => c.available && !c.original)?.verses.find((v) => v.verse === verse);
+    let first = true;
     pushPanel((panel) => {
+      // O painel é refeito a cada alteração: as listas leem-se sempre do capítulo atual
+      const own = bookId === state.bookId && chapter === state.chapter ? userXrefsOf(verse) : [];
+      const builtin = bookId === state.bookId && chapter === state.chapter ? builtinXrefsOf(verse) : [];
+      const list = [...own, ...builtin];
+      const focus = first ? focusIndex : null;
       panel.appendChild(el('div', { class: 'sign-kind', icon: 'link', text: `${t('qw.xref.title')} · ${bookName(bookId)} ${chapter}:${verse}` }));
       if (source) panel.appendChild(el('blockquote', { class: 'xref-source', text: plain(source.text) }));
-      panel.appendChild(el('p', { class: 'muted small', text: t('qw.xref.panelHint', { count: list.length }) }));
-      const items = list.map((x, index) => {
+
+      panel.appendChild(el('div', { class: 'eyebrow xref-section', text: t('qw.xref.userSection') }));
+      panel.appendChild(xrefAddForm(verse, first && (add || !list.length)));
+      first = false;
+
+      const makeItem = (x, index) => {
         const text = el('div', { class: 'xref-item-text muted', text: t('qw.loading') });
         const item = el('div', {
-          class: `xref-item${index === focusIndex ? ' focus' : ''}`,
+          class: `xref-item${x.user ? ' xref-item-user' : ''}${index === focus ? ' focus' : ''}`,
           'data-xref-index': index,
           title: t('qw.xref.menuHint'),
           oncontextmenu: (event) => openXrefMenu(event, x)
@@ -712,14 +809,31 @@
               class: 'btn btn-ghost xref-open',
               text: `${t('qw.xref.open')} ↗`,
               onclick: () => goTo(x.bookId, x.chapter, x.verse, x.endChapter && x.endChapter !== x.chapter ? null : x.endVerse)
-            })
+            }),
+            x.user ? el('button', {
+              class: 'btn btn-ghost icon-only xref-remove',
+              icon: 'trash',
+              title: t('qw.xref.remove'),
+              'aria-label': t('qw.xref.remove'),
+              onclick: () => removeUserXref(verse, x)
+            }) : null
           ]),
           text
         ]);
         return { item, text, x };
-      });
-      panel.appendChild(el('div', { class: 'xref-list' }, items.map((i) => i.item)));
-      panel.appendChild(el('p', { class: 'credits', text: boot.crossrefs.attribution }));
+      };
+      const items = list.map(makeItem);
+      const ownItems = items.slice(0, own.length);
+      const builtinItems = items.slice(own.length);
+      if (ownItems.length) panel.appendChild(el('div', { class: 'xref-list' }, ownItems.map((i) => i.item)));
+      else panel.appendChild(el('p', { class: 'muted small', text: t('qw.xref.userEmpty') }));
+
+      if (builtinItems.length) {
+        panel.appendChild(el('div', { class: 'eyebrow xref-section', text: t('qw.xref.title') }));
+        panel.appendChild(el('p', { class: 'muted small', text: t('qw.xref.panelHint', { count: builtin.length }) }));
+        panel.appendChild(el('div', { class: 'xref-list' }, builtinItems.map((i) => i.item)));
+        panel.appendChild(el('p', { class: 'credits', text: boot.crossrefs.attribution }));
+      }
       xrefTexts(list).then((texts) => {
         items.forEach(({ text }, i) => {
           const data = texts[i];
@@ -727,8 +841,8 @@
           text.classList.remove('muted');
           text.textContent = body ? `${body}${data.continues ? ` ${t('qw.xref.continues')}` : ''}` : t('qw.bible.notInVersion');
         });
-        if (focusIndex !== null && focusIndex !== undefined) {
-          items[focusIndex]?.item.scrollIntoView({ block: 'center' });
+        if (focus !== null && focus !== undefined) {
+          items[focus]?.item.scrollIntoView({ block: 'center' });
         }
       }).catch(() => {});
     }, true);
@@ -1279,7 +1393,7 @@
     const ref = formatRef(state.bookId, state.chapter, [verse]);
     const verses = selected.has(verse) ? [...selected].sort((a, b) => a - b) : [verse];
     const refs = formatRef(state.bookId, state.chapter, verses);
-    const xrefCount = passage.xrefs?.[verse]?.length || 0;
+    const xrefCount = xrefsOf(verse).length;
     const mainVersion = state.versions.find((id) => versionsById.has(id));
     const quoted = word.length > 28 ? `${word.slice(0, 28)}…` : word;
 
@@ -1290,6 +1404,7 @@
     if (boot.original) add('ctx-coded', 'languages', t('qw.ctx.codedVerse'), () => openConsultPanel(verse, ''), ref);
     if (boot.original) add('ctx-interlinear', 'layers', t('qw.ctx.interlinear'), () => showOriginalVerse(verse));
     if (xrefCount) add('ctx-xrefs', 'link', t('qw.ctx.xrefs', { count: xrefCount }), () => openXrefPanel(verse, null));
+    add('ctx-xref-add', 'plus', t('qw.ctx.addXref'), () => openXrefPanel(verse, null, { add: true }), ref);
     if (word) add('ctx-search', 'search', t('qw.ctx.searchBible', { word: quoted }), () => {
       $('search-input').value = selection || word;
       showSection('search');
@@ -2150,6 +2265,11 @@
       if (!selected.size) return;
       const version = state.versions.find((id) => versionsById.has(id));
       share.open({ reference: formatRef(state.bookId, state.chapter, [...selected]), version });
+    });
+    // Referência própria para o (primeiro) versículo selecionado
+    $('btn-add-xref').addEventListener('click', () => {
+      const first = [...selected].sort((x, y) => x - y)[0];
+      if (first) openXrefPanel(first, null, { add: true });
     });
     $('btn-original').addEventListener('click', () => {
       const first = [...selected].sort((x, y) => x - y)[0];

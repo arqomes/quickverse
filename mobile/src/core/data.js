@@ -7,6 +7,7 @@ import * as storage from './storage';
 import { getVersion, BIBLE_VERSIONS } from './bible';
 import SermonRefs from '../../../src/shared/utils/sermon-refs';
 import VerseTopics from '../../../src/shared/utils/verse-topics';
+import UserXrefs from '../../../src/shared/utils/user-xrefs';
 import TOPIC_DATA from '../../../src/shared/data/verse-topics.json';
 import { BOOKS } from './refs';
 
@@ -26,7 +27,7 @@ const DEFAULT_SETTINGS = {
   scrollY: 0
 };
 
-const FILES = ['settings', 'history', 'favorites', 'highlights', 'sermons', 'themes', 'documents', 'plans'];
+const FILES = ['settings', 'history', 'favorites', 'highlights', 'userXrefs', 'sermons', 'themes', 'documents', 'plans'];
 
 export const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -48,6 +49,7 @@ export async function init() {
     storage.load('history', []),
     storage.load('favorites', []),
     storage.load('highlights', {}),
+    storage.load('userXrefs', {}),
     storage.load('sermons', []),
     storage.load('themes', []),
     storage.load('documents', []),
@@ -141,6 +143,28 @@ export function setHighlight(bookId, chapter, verses, color, topic = null) {
   });
   storage.save('highlights', data);
 }
+// ---------- referências cruzadas do utilizador ----------
+// Mesmo formato do QuickWord do desktop (src/shared/utils/user-xrefs.js)
+
+export const userXrefs = () => storage.get('userXrefs');
+/** { versículo: [passagens com user: true] } do capítulo */
+export const chapterUserXrefs = (bookId, chapter) => UserXrefs.ofChapter(userXrefs(), bookId, chapter);
+/** Acrescenta passagens já validadas ({ bookId, chapter, verse, endChapter, endVerse }); devolve quantas entraram */
+export function addUserXrefs(bookId, chapter, verse, items) {
+  const data = userXrefs();
+  const added = UserXrefs.add(data, bookId, chapter, verse, items);
+  if (added) storage.save('userXrefs', data);
+  return added;
+}
+export function removeUserXref(bookId, chapter, verse, id) {
+  const data = userXrefs();
+  UserXrefs.remove(data, bookId, chapter, verse, id);
+  storage.save('userXrefs', data);
+}
+export const parseUserXrefs = (text, parseOne) => UserXrefs.parseList(text, parseOne);
+/** As do OpenBible sem as que o utilizador também acrescentou (aparecem só entre as dele) */
+export const withoutOwnXrefs = (list, own) => UserXrefs.withoutOwn(list, own);
+
 export function highlightList() {
   return Object.entries(highlights()).map(([key, mark]) => {
     const [bookId, chapter, verse] = key.split('|');
@@ -399,6 +423,12 @@ function importBackup(payload) {
   storage.save('favorites', favorites());
   if (data.highlights && typeof data.highlights === 'object') {
     storage.save('highlights', { ...data.highlights, ...highlights() });
+  }
+  // Aceita também o ficheiro do desktop ({ version, refs })
+  const incomingRefs = data.userXrefs?.refs || data.userXrefs;
+  if (incomingRefs && typeof incomingRefs === 'object') {
+    const added = UserXrefs.merge(userXrefs(), incomingRefs);
+    if (added) { storage.save('userXrefs', userXrefs()); count += added; }
   }
   return { ok: true, kind: 'backup', count };
 }

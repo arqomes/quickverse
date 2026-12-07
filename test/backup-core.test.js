@@ -36,7 +36,7 @@ test('ciclo completo da cópia de segurança', (t) => {
   const payload = Core.readBackup(file);
   assert.deepStrictEqual(Object.keys(payload.files).sort(), ['config.json', 'quickword-documents.json', 'quickword-highlights.json', 'quickword-sermons.json']);
   assert.deepStrictEqual(Object.keys(payload.images), [img]);
-  assert.deepStrictEqual(Core.summarize(payload), { favorites: 1, notes: 1, images: 1, documents: 1, sermons: 2, themes: 0, plans: 0, marks: 1, signs: 0 });
+  assert.deepStrictEqual(Core.summarize(payload), { favorites: 1, notes: 1, images: 1, documents: 1, sermons: 2, themes: 0, plans: 0, marks: 1, refs: 0, signs: 0 });
 
   // 2. estragar os dados e restaurar
   write('quickword-documents.json', { version: 1, documents: [] });

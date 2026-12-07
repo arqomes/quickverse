@@ -95,7 +95,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   // Carregar catálogo de livros
   await loadBookCatalog();
-  
+
+  // Convite discreto para apoiar o projeto (no máximo a cada 14 dias)
+  maybeShowSupportNudge();
+  window.addEventListener('focus', maybeShowSupportNudge);
+
   console.log('[RENDERER] Inicialização completa!');
 });
 
@@ -999,6 +1003,71 @@ function openFavorites() {
 function openSupport() {
   window.electronAPI.openExternal('https://www.paypal.com/ncp/payment/DHEWBDJXUXW2W');
   showToast(t('toast.thanksSupport'));
+  markSupportNudge();
+}
+
+// ==================== CONVITE PARA APOIAR ====================
+// Aparece a cada 14 dias (pelo menos duas vezes por mês), a partir do 3.º dia de uso,
+// só com a janela em foco e uma vez por sessão. As datas ficam em config.supportNudge
+// (o mesmo critério do app Android).
+const SUPPORT_NUDGE_EVERY_DAYS = 14;
+const SUPPORT_NUDGE_FIRST_DAYS = 3;
+const DAY_MS = 24 * 60 * 60 * 1000;
+let supportNudgeShown = false;
+
+function supportNudgeDue() {
+  const nudge = currentConfig?.supportNudge || {};
+  const now = Date.now();
+  if (!nudge.since) {
+    saveConfig({ supportNudge: { ...nudge, since: new Date(now).toISOString() } });
+    return false;
+  }
+  const since = Date.parse(nudge.since) || now;
+  const last = Date.parse(nudge.last) || 0;
+  return now - since >= SUPPORT_NUDGE_FIRST_DAYS * DAY_MS && now - last >= SUPPORT_NUDGE_EVERY_DAYS * DAY_MS;
+}
+
+function markSupportNudge() {
+  supportNudgeShown = true;
+  saveConfig({ supportNudge: { ...(currentConfig?.supportNudge || {}), last: new Date().toISOString() } });
+}
+
+function maybeShowSupportNudge() {
+  if (supportNudgeShown || !document.hasFocus() || !supportNudgeDue()) return;
+  supportNudgeShown = true;
+  setTimeout(showSupportNudge, 1500);
+}
+
+function showSupportNudge() {
+  if (document.getElementById('support-nudge')) return;
+  markSupportNudge();
+  const card = document.createElement('div');
+  card.id = 'support-nudge';
+  card.className = 'support-nudge';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-label', t('nudge.title'));
+  const close = () => {
+    card.classList.remove('show');
+    setTimeout(() => card.remove(), 300);
+  };
+  const title = document.createElement('strong');
+  title.textContent = `♥ ${t('nudge.title')}`;
+  const text = document.createElement('p');
+  text.textContent = t('nudge.text');
+  const actions = document.createElement('div');
+  actions.className = 'support-nudge-actions';
+  const later = document.createElement('button');
+  later.className = 'support-nudge-later';
+  later.textContent = t('nudge.later');
+  later.addEventListener('click', close);
+  const support = document.createElement('button');
+  support.className = 'support-nudge-support';
+  support.textContent = t('footer.support');
+  support.addEventListener('click', () => { close(); openSupport(); });
+  actions.append(later, support);
+  card.append(title, text, actions);
+  document.body.appendChild(card);
+  requestAnimationFrame(() => card.classList.add('show'));
 }
 
 // ==================== BOOK PICKER ====================
