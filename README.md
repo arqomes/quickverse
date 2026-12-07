@@ -50,7 +50,7 @@ As suas notas, destaques, documentos e sermões são mantidos. Para verificar à
 2. Carregue em **Ctrl + Alt + A**.
 3. O texto aparece numa janela pequena, por cima das outras.
 
-Na barra de baixo pode copiar o texto, ouvi-lo, marcá-lo como favorito, ver o histórico, escolher livro e capítulo à mão e escrever uma nota. O botão do topo abre a mesma passagem no QuickWord.
+Na barra de baixo pode copiar o texto, ouvi-lo, marcá-lo como favorito, ver o histórico, escolher livro e capítulo à mão e escrever uma nota. A seta junto ao nome abre a mesma passagem no QuickWord.
 
 O QuickVerse fica no ícone junto ao relógio e arranca com o Windows (pode desligar isso nas Configurações).
 
@@ -64,10 +64,11 @@ O QuickVerse fica no ícone junto ao relógio e arranca com o Windows (pode desl
 
 - **Ir a uma passagem:** escolha livro e capítulo, ou escreva a referência (`Jo 3:16`).
 - **Comparar versões:** em **+ Comparar**, junte outras traduções lado a lado.
-- **Referências cruzadas:** aparecem no fim de cada versículo; clique para ver o texto.
+- **Referências cruzadas:** aparecem no fim de cada versículo; clique para ver o texto. Com **Referência**, junte as suas próprias a um versículo.
 - **Comentário, dicas e alertas:** os ícones no fim do versículo abrem o comentário verso a verso (disponível para Daniel e Apocalipse), dicas de leitura e alertas sobre passagens difíceis.
 - **Línguas originais:** selecione um versículo e escolha **Original** para ver o hebraico ou o grego, palavra a palavra, com léxico.
 - **Destaques e favoritos:** selecione um versículo e escolha uma cor; dê um nome a cada cor nas Configurações.
+- **Assuntos:** marque versículos por assunto, cada um com a sua cor, e explore os **Assuntos da Bíblia** (versículos por tema e pelas 28 crenças adventistas).
 - **Partilhar:** crie um cartão de imagem com o versículo.
 
 Traduções incluídas: King James Atualizada, Bíblia Livre, Nova Bíblia Viva, Almeida 1911 e Bíblia Livre Para Todos (NT) em português; King James Version, World English Bible e Berean Standard Bible em inglês; Reina-Valera 1909 e Versión Biblia Libre em espanhol.
