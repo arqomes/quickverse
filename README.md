@@ -84,7 +84,7 @@ O QuickVerse fica no ícone junto ao relógio e arranca com o Windows (pode desl
 - **Ir a uma passagem:** escolha livro e capítulo, ou escreva a referência (`Jo 3:16`).
 - **Comparar versões:** em **+ Comparar**, junte outras traduções lado a lado.
 - **Referências cruzadas:** aparecem no fim de cada versículo; clique para ver o texto. Com **Referência**, junte as suas próprias a um versículo.
-- **Comentário, dicas e alertas:** os ícones no fim do versículo abrem o comentário verso a verso (disponível para Daniel e Apocalipse), dicas de leitura e alertas sobre passagens difíceis.
+- **Comentário, dicas e alertas:** os ícones no fim do versículo abrem o comentário verso a verso (Daniel e Apocalipse), o Comentário Positivo dos 57 textos polêmicos (acervo do Prof. Azenilto G. Brito), dicas de leitura e 30 alertas com correção clara de entendimentos comuns fora de contexto.
 - **Línguas originais:** selecione um versículo e escolha **Original** para ver o hebraico ou o grego, palavra a palavra, com léxico.
 - **Destaques e favoritos:** selecione um versículo e escolha uma cor; dê um nome a cada cor nas Configurações.
 - **Assuntos:** marque versículos por assunto, cada um com a sua cor, e explore os **Assuntos da Bíblia** (versículos por tema e pelas 28 crenças adventistas).
@@ -149,7 +149,7 @@ Para a igreja: escolha o segundo ecrã (projetor ou televisão), procure a passa
 O QuickVerse também está no celular e no tablet, sem internet:
 
 - **Ler:** a Bíblia com as mesmas traduções, comparação de versões, referências cruzadas, destaques e favoritos; **Ouvir** o capítulo em voz alta.
-- **Estudo:** sermões, estudos, assuntos, planos de leitura e comentários, e a **Escola Sabatina**.
+- **Estudo:** sermões, estudos, assuntos, planos de leitura, comentários (Daniel, Apocalipse e Comentário Positivo dos 57 textos polêmicos), alertas de entendimentos comuns e a **Escola Sabatina**.
 - **Leitor de documentos:** o mesmo do computador — referências ligadas, procura, lista de referências, leitura em voz alta e cor da folha. No gerenciador de arquivos ou no WhatsApp, escolha **Abrir com** ou **Compartilhar → QuickVerse** para abrir um PDF ou documento diretamente.
 - **Sincronizar com o computador:** com os dois na mesma rede Wi‑Fi, leia o código QR das **Configurações** do QuickWord. Sermões, estudos, documentos, planos de leitura, favoritos, destaques e referências próprias ficam iguais nos dois.
 
