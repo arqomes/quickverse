@@ -140,8 +140,8 @@ export function createStudy(root, { goTo }) {
       list.appendChild(el('button', { class: 'card', onclick: () => positiveCatalogSheet(studies, positive.credit) }, [
         el('div', { class: 'card-icon accent' }, [icon('message', 20)]),
         el('div', { class: 'card-main' }, [
-          el('b', { text: 'Comentário Positivo — Textos Polêmicos' }),
-          el('span', { class: 'muted', text: `${studies.length} passagens-chave de Gênesis a Apocalipse · Acervo Prof. Azenilto G. Brito` })
+          el('b', { text: 'Comentário — Acervo Prof. Azenilto G. Brito' }),
+          el('span', { class: 'muted', text: `${studies.length} passagens-chave de Gênesis a Apocalipse` })
         ]),
         icon('right', 18)
       ]));
@@ -160,7 +160,7 @@ export function createStudy(root, { goTo }) {
 
   function positiveCatalogSheet(studies, credit) {
     openSheet({
-      title: `Comentário Positivo (${studies.length})`,
+      title: `Comentário (${studies.length})`,
       tall: true,
       content: (body, sheet) => {
         const parts = new Map();

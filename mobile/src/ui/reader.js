@@ -272,12 +272,10 @@ export function createReader(root) {
     if (hasVerseByVerse || positiveList.length) {
       const firstVerse = hasVerseByVerse ? Object.keys(commented)[0] : positiveList[0].verse;
       const bannerText = hasVerseByVerse
-        ? (positiveList.length
-          ? 'Comentário verso a verso e Comentário Positivo neste capítulo. Toque aqui ou no balão ao lado do versículo.'
-          : 'Comentário verso a verso neste capítulo. Toque aqui ou no balão ao lado do versículo.')
+        ? 'Comentário neste capítulo. Toque aqui ou no balão ao lado do versículo.'
         : (positiveList.length === 1
-          ? `Comentário Positivo neste capítulo (${positiveList[0].title}). Toque para ler.`
-          : `${positiveList.length} estudos do Comentário Positivo neste capítulo. Toque para ler.`);
+          ? `Comentário neste capítulo (${positiveList[0].title}). Toque para ler.`
+          : `${positiveList.length} comentários neste capítulo. Toque para ler.`);
       content.appendChild(el('button', {
         class: 'commentary-banner',
         onclick: () => actions.commentarySheet(state.bookId, state.chapter, firstVerse)

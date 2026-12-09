@@ -108,7 +108,7 @@ function buildCommentaries() {
     : null;
   fs.writeFileSync(path.join(OUT, 'commentaries.json'), JSON.stringify({ version: raw.version || '', commentaries, positive }));
   const parts = commentaries.map((c) => `${c.book} (${Object.keys(c.chapters).length} cap.)`);
-  if (positive) parts.push(`Comentário Positivo (${Object.keys(positive.studies).length} estudos, ${positive.entries.length} passagens)`);
+  if (positive) parts.push(`Textos Polêmicos (${Object.keys(positive.studies).length} estudos, ${positive.entries.length} passagens)`);
   return parts.join(', ');
 }
 

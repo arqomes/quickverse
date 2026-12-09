@@ -169,7 +169,7 @@ export async function commentarySheet(bookId, chapter, verse) {
           nodes.push(el('div', { class: 'commentary-text' }, text.split(/\n{2,}/).map((part) => el('p', {}, richText(part)))));
         }
         if (text && studies.length) {
-          nodes.push(el('h3', { class: 'sheet-section', text: 'Comentário Positivo — Acervo Prof. Azenilto G. Brito' }));
+          nodes.push(el('h3', { class: 'sheet-section', text: 'Comentário — Acervo Prof. Azenilto G. Brito' }));
         }
         studies.forEach((study) => nodes.push(renderPositiveStudyBlock(study)));
         nodes.push(
@@ -203,7 +203,7 @@ export async function commentarySheet(bookId, chapter, verse) {
             items.push(...speech.itemsFrom(text, { verse: v }));
           }
           studies.forEach((study) => {
-            if (text) items.push({ verse: v, text: 'Comentário Positivo.' });
+            if (text) items.push({ verse: v, text: 'Comentário.' });
             items.push(...positiveStudySpeechItems(study, v));
           });
         }

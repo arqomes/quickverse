@@ -171,7 +171,7 @@ function parsePartFile(filePath, partMeta) {
 
     const sections = subParts.map((sub) => {
       const nl = sub.indexOf('\n');
-      const heading = stripInlineMarkdown(nl >= 0 ? sub.slice(0, nl) : sub);
+      const heading = stripInlineMarkdown(nl >= 0 ? sub.slice(0, nl) : sub).replace(/^Comentário\s+Positivo:\s*/i, '');
       const markdown = cleanSectionBody(nl >= 0 ? sub.slice(nl + 1) : '');
       return { heading, markdown };
     }).filter((s) => s.heading && s.markdown);
@@ -256,7 +256,7 @@ function build(sourceDir) {
   });
 
   return {
-    title: 'Comentário Bíblico Positivo — Textos Polêmicos (Acervo Prof. Azenilto G. Brito)',
+    title: 'Comentário — Acervo Prof. Azenilto G. Brito',
     language: 'pt',
     version: new Date().toISOString(),
     credit: CREDIT,
