@@ -12,8 +12,9 @@ const { BIBLE_VERSIONS, isValidVersion } = require('../../shared/data/bible-vers
 const { parseReference } = require('../../shared/utils/bible-parser');
 const I18n = require('../../shared/i18n');
 const BUILTIN_SIGNS = require('../../shared/data/quickword-signs.json');
-// Conteúdo do autor, gerado por scripts/build-quickword-content.js
+// Conteúdo do autor, gerado por scripts/build-quickword-content.js e scripts/build-positive-commentary.js
 const IDIOMS = require('../../shared/data/quickword-idioms.json');
+const POSITIVE = require('../../shared/data/quickword-positive-commentary.json');
 const CHAPTERS = require('../../shared/data/quickword-chapters.json');
 // Comentários verso a verso, gerados por scripts/build-commentary.js. Podem ser
 // atualizados sem reinstalar (ver src/modules/update/content-pack.js).
@@ -96,24 +97,55 @@ function commentaryByBook() {
   return commentaryIndex;
 }
 
+const positiveByChapter = new Map();
+(POSITIVE.entries || []).forEach((entry) => {
+  const study = POSITIVE.studies?.[entry.studyId];
+  if (!study) return;
+  const key = `${entry.book}:${entry.chapter}`;
+  if (!positiveByChapter.has(key)) positiveByChapter.set(key, []);
+  positiveByChapter.get(key).push({
+    id: entry.id,
+    studyId: study.id,
+    code: study.code || '',
+    part: study.part || 0,
+    partTitle: study.partTitle || '',
+    passage: study.passage || '',
+    book: entry.book,
+    chapter: Number(entry.chapter),
+    verse: Number(entry.verse),
+    verseEnd: Number(entry.verseEnd || entry.verse),
+    title: study.title || '',
+    sections: study.sections || [],
+    refs: Array.isArray(entry.refs) ? entry.refs : [],
+    credit: POSITIVE.credit || ''
+  });
+});
+positiveByChapter.forEach((list) => list.sort((a, b) => a.verse - b.verse));
+
 /**
- * Comentário verso a verso de um capítulo: { name, source, verses: { versículo: texto }, language } ou null.
- * O texto base é o português; havendo tradução para o idioma da interface (translations.en / .es),
- * usa-se essa, versículo a versículo, e o português fica de reserva para o que faltar.
+ * Comentário de um capítulo: { name, source, verses: { versículo: texto }, positive: [...], language } ou null.
+ * Combina o comentário verso a verso (Daniel, Apocalipse) com os estudos do Comentário Positivo
+ * (Acervo Prof. Azenilto G. Brito), sem sobrescrever um ao outro quando coincidem.
  */
 function chapterCommentary(bookId, chapter, language = 'pt') {
+  const positive = positiveByChapter.get(`${bookId}:${Number(chapter)}`) || [];
   const commentary = commentaryByBook().get(bookId);
   const data = commentary?.chapters?.[chapter];
-  if (!data || !Object.keys(data.verses || {}).length) return null;
+  const hasVerses = Boolean(data && Object.keys(data.verses || {}).length);
+  if (!hasVerses && !positive.length) return null;
+  if (!hasVerses) {
+    return { name: POSITIVE.title || '', source: '', verses: {}, positive, language: 'pt' };
+  }
   const translated = language !== 'pt' ? commentary.translations?.[language] : null;
   const local = translated?.chapters?.[chapter];
   if (!local || !Object.keys(local.verses || {}).length) {
-    return { name: commentary.name || '', source: data.source || '', verses: data.verses, language: 'pt' };
+    return { name: commentary.name || '', source: data.source || '', verses: data.verses, positive, language: 'pt' };
   }
   return {
     name: translated.name || commentary.name || '',
     source: local.source || data.source || '',
     verses: { ...data.verses, ...local.verses },
+    positive,
     language
   };
 }
@@ -1183,6 +1215,28 @@ function register({ getConfig, saveConfig, getWindow }) {
     return { ok: true, id: doc.id, created: true };
   });
 
+  // Estudo do Comentário Positivo (Acervo Prof. Azenilto G. Brito) como documento do editor
+  ipcMain.handle('qw-positive-commentary-document', (_event, { studyId } = {}) => {
+    const study = typeof studyId === 'string' ? POSITIVE.studies?.[studyId] : null;
+    if (!study) return { ok: false };
+    const key = `positive:${study.id}`;
+    const existing = documents.all().find((doc) => doc.sourceCommentary === key);
+    if (existing) return { ok: true, id: existing.id, created: false };
+    const { markdownToHtml } = require('./markdown-import');
+    const markdown = [
+      `# ${study.passage} — ${study.title}`,
+      ...(study.sections || []).map((sec) => `## ${sec.heading}\n\n${sec.markdown}`),
+      POSITIVE.credit ? `*${POSITIVE.credit}*` : ''
+    ].filter(Boolean).join('\n\n');
+    const doc = documents.save({
+      title: `${study.passage} — ${study.title}`,
+      html: markdownToHtml(markdown),
+      language: POSITIVE.language || 'pt',
+      sourceCommentary: key
+    });
+    return { ok: true, id: doc.id, created: true };
+  });
+
   // ---------- partilha ----------
   const safeFileName = (name, fallback) => String(name || fallback).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || fallback;
   const pngFromDataUrl = (dataUrl) => {
@@ -1409,4 +1463,4 @@ function register({ getConfig, saveConfig, getWindow }) {
   return { resolveReferenceText, quickVerseTargets, addFromQuickVerse, syncData };
 }
 
-module.exports = { register, resolveReferenceText, loadSigns };
+module.exports = { register, resolveReferenceText, loadSigns, chapterCommentary };

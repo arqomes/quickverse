@@ -51,7 +51,8 @@ const ICONS = {
   replace: 'M4 7h9a4 4 0 0 1 0 8H9M12 12l-3 3 3 3M4 4v6M20 14v6',
   heart: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
   calendar: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18',
-  external: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3'
+  external: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3',
+  alert: 'M12 3.5L2.5 20h19L12 3.5zM12 10v4.5M12 17.5h.01'
 };
 
 export function icon(name, size = 22) {
@@ -297,13 +298,78 @@ export function verseNodes(text) {
 
 export const plainVerse = (text) => String(text).replace(/[[\]]/g, '');
 
-/** **negrito** e *itálico* dos comentários (como o richText do desktop) */
+/** ***negrito itálico***, **negrito** e *itálico* (como o richText do desktop) */
 export function richText(text) {
-  return String(text).split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/).filter(Boolean).map((part) => {
+  return String(text).split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/).filter(Boolean).map((part) => {
+    if (/^\*\*\*[^*]+\*\*\*$/.test(part)) return el('b', {}, [el('i', { text: part.slice(3, -3) })]);
     if (/^\*\*[^*]+\*\*$/.test(part)) return el('b', { text: part.slice(2, -2) });
     if (/^\*[^*]+\*$/.test(part)) return el('i', { text: part.slice(1, -1) });
     return document.createTextNode(part);
   });
+}
+
+/** Converte blocos Markdown (parágrafos, citações, listas e tabelas) em nós DOM */
+export function markdownNodes(markdown) {
+  const nodes = [];
+  const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) { i += 1; continue; }
+    if (line.startsWith('> ')) {
+      const parts = [];
+      while (i < lines.length && lines[i].trim().startsWith('> ')) {
+        parts.push(lines[i].trim().slice(2).trim());
+        i += 1;
+      }
+      nodes.push(el('blockquote', { class: 'alert-quote' }, richText(parts.join(' '))));
+      continue;
+    }
+    if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
+      const parseRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const headers = parseRow(lines[i]);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(parseRow(lines[i]));
+        i += 1;
+      }
+      nodes.push(el('div', { class: 'alert-table-wrap' }, [
+        el('table', { class: 'alert-table' }, [
+          el('thead', {}, [el('tr', {}, headers.map((h) => el('th', {}, richText(h))))]),
+          el('tbody', {}, rows.map((r) => el('tr', {}, r.map((c) => el('td', {}, richText(c))))))
+        ])
+      ]));
+      continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+        i += 1;
+      }
+      nodes.push(el('ol', { class: 'alert-list' }, items.map((item) => el('li', {}, richText(item)))));
+      continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*]\s+/, ''));
+        i += 1;
+      }
+      nodes.push(el('ul', { class: 'alert-list' }, items.map((item) => el('li', {}, richText(item)))));
+      continue;
+    }
+    const para = [];
+    while (i < lines.length) {
+      const cur = lines[i].trim();
+      if (!cur || cur.startsWith('> ') || /^\d+\.\s+/.test(cur) || /^[-*]\s+/.test(cur) || cur.startsWith('|')) break;
+      para.push(cur);
+      i += 1;
+    }
+    if (para.length) nodes.push(el('p', {}, richText(para.join(' '))));
+  }
+  return nodes;
 }
 
 export function formatDate(iso) {

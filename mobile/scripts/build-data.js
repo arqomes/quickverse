@@ -3,7 +3,8 @@
 //
 //   www/data/bibles/<VERSÃO>/index.json     { books: { joao: [51, 25, ...] } }  (versículos por capítulo)
 //   www/data/bibles/<VERSÃO>/<livro>.json   [ [ [1, "texto"], [2, "texto"] ], ... ]  (um array por capítulo)
-//   www/data/commentaries.json              cópia de src/shared/data/quickword-commentaries.json
+//   www/data/commentaries.json              comentários verso a verso + Comentário Positivo (57 estudos)
+//   www/data/alerts.json                    alertas (❗) de correção de entendimentos comuns (quickword-signs.json)
 //
 // Um ficheiro por livro: o leitor e a comparação só carregam o livro aberto,
 // em vez de uma Bíblia inteira por versão. Precisa de Node 22+ (node:sqlite).
@@ -94,8 +95,30 @@ function buildCommentaries() {
     description: c.description || '',
     chapters: c.chapters || {}
   }));
-  fs.writeFileSync(path.join(OUT, 'commentaries.json'), JSON.stringify({ version: raw.version || '', commentaries }));
-  return commentaries.map((c) => `${c.book} (${Object.keys(c.chapters).length} cap.)`).join(', ');
+  const positiveFile = path.join(ROOT, 'src/shared/data/quickword-positive-commentary.json');
+  const positiveRaw = fs.existsSync(positiveFile) ? JSON.parse(fs.readFileSync(positiveFile, 'utf8')) : null;
+  const positive = positiveRaw
+    ? {
+      title: positiveRaw.title || '',
+      version: positiveRaw.version || '',
+      credit: positiveRaw.credit || '',
+      studies: positiveRaw.studies || {},
+      entries: (positiveRaw.entries || []).filter((e) => e && known.has(e.book))
+    }
+    : null;
+  fs.writeFileSync(path.join(OUT, 'commentaries.json'), JSON.stringify({ version: raw.version || '', commentaries, positive }));
+  const parts = commentaries.map((c) => `${c.book} (${Object.keys(c.chapters).length} cap.)`);
+  if (positive) parts.push(`Comentário Positivo (${Object.keys(positive.studies).length} estudos, ${positive.entries.length} passagens)`);
+  return parts.join(', ');
+}
+
+function buildAlerts() {
+  const known = new Set(BOOKS.map((book) => book.id));
+  const signsFile = path.join(ROOT, 'src/shared/data/quickword-signs.json');
+  const signsData = fs.existsSync(signsFile) ? JSON.parse(fs.readFileSync(signsFile, 'utf8')) : { signs: [] };
+  const alerts = (signsData.signs || []).filter((s) => s && s.type === 'alert' && known.has(s.book));
+  fs.writeFileSync(path.join(OUT, 'alerts.json'), JSON.stringify({ signs: alerts }));
+  return `${alerts.length} alertas de correção`;
 }
 
 /**
@@ -168,6 +191,7 @@ function main() {
     if (result) console.log(`  ${result.id}: ${result.books} livros, ${result.mb} MB`);
   });
   console.log(`Comentários: ${buildCommentaries()}`);
+  console.log(`Alertas: ${buildAlerts()}`);
   console.log(`Referências cruzadas: ${buildCrossrefs()}`);
 }
 

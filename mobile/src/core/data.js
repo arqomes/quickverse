@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
   theme: 'auto',            // auto | light | sepia | dark
   fontSize: 19,
   flow: false,              // texto corrido em vez de um versículo por linha
+  alerts: true,             // alertas (❗) de textos polêmicos ou mal compreendidos
   compare: ['KJA', 'NBV', 'ALM1911', 'BLP', 'KJV', 'BSB'],
   last: { bookId: 'joao', chapter: 1 },
   scrollY: 0

@@ -757,6 +757,14 @@
       toast(t('qw.commentary.listenHint'), 5000);
     }
 
+    /** Estudo do Comentário Positivo como documento no editor, para ouvir, anotar ou imprimir */
+    async function openPositiveCommentary(studyId) {
+      const result = await api.openPositiveCommentaryDocument({ studyId });
+      if (!result?.ok) return;
+      await open({ documentId: result.id });
+      toast(t('qw.commentary.positiveListenHint'), 5000);
+    }
+
     function bindContent(root) {
       root.addEventListener('input', () => { updateCount(); scheduleSave(); find?.contentChanged(); });
       root.addEventListener('keyup', updateToolbarState);
@@ -1006,6 +1014,7 @@
       open,
       openSermon: (id) => open({ sermonId: id }),
       openCommentary,
+      openPositiveCommentary,
       addFromOutside,
       leave: leaveCurrent,
       flushSave,

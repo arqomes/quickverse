@@ -498,14 +498,15 @@
   }
 
   function signButton(type, list) {
-    if (!list?.some((s) => s.type === type)) return null;
+    const filtered = list?.filter((s) => s.type === type);
+    if (!filtered?.length) return null;
     return el('button', {
       class: `sign-btn ${type}`,
       title: type === 'alert' ? t('qw.sign.alertLong') : t('qw.sign.tipLong'),
       icon: type === 'alert' ? 'signAlert' : 'signTip',
       onclick: (event) => {
         event.stopPropagation();
-        openSignPanel(list);
+        openSignPanel(filtered);
       }
     });
   }
@@ -517,13 +518,19 @@
     return marks.length ? el('span', { class: 'verse-marks' }, marks) : null;
   }
 
-  // ---------- comentário verso a verso ----------
+  // ---------- comentário (verso a verso + Comentário Positivo) ----------
   function commentaryVerses() {
-    return Object.keys(passage?.commentary?.verses || {}).map(Number).sort((a, b) => a - b);
+    const nums = new Set(Object.keys(passage?.commentary?.verses || {}).map(Number));
+    (passage?.commentary?.positive || []).forEach((item) => nums.add(Number(item.verse)));
+    return [...nums].filter(Number.isFinite).sort((a, b) => a - b);
+  }
+
+  function positiveAt(verse) {
+    return (passage?.commentary?.positive || []).filter((item) => Number(item.verse) === Number(verse));
   }
 
   function commentaryButtons(verse) {
-    if (!passage.commentary?.verses?.[verse]) return [];
+    if (!passage.commentary?.verses?.[verse] && !positiveAt(verse).length) return [];
     return [el('button', {
       class: 'comment-btn',
       title: t('qw.commentary.open'),
@@ -535,41 +542,145 @@
     })];
   }
 
-  /** Texto com **negrito** e *itálico* (Markdown dos comentários) como nós do DOM */
+  /** Texto com ***negrito itálico***, **negrito** e *itálico* (Markdown) como nós do DOM */
   function richText(text) {
-    return String(text).split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/).filter(Boolean).map((part) => {
+    return String(text).split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/).filter(Boolean).map((part) => {
+      if (/^\*\*\*[^*]+\*\*\*$/.test(part)) return el('b', {}, [el('i', { text: part.slice(3, -3) })]);
       if (/^\*\*[^*]+\*\*$/.test(part)) return el('b', { text: part.slice(2, -2) });
       if (/^\*[^*]+\*$/.test(part)) return el('i', { text: part.slice(1, -1) });
       return part;
     });
   }
 
-  /** Abre o comentário do versículo no painel lateral; as setas seguem para o versículo vizinho */
+  /** Converte blocos Markdown (parágrafos, citações, listas e tabelas) em nós DOM */
+  function markdownBlocks(markdown) {
+    const nodes = [];
+    const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i].trim();
+      if (!line) { i += 1; continue; }
+      if (line.startsWith('> ')) {
+        const parts = [];
+        while (i < lines.length && lines[i].trim().startsWith('> ')) {
+          parts.push(lines[i].trim().slice(2).trim());
+          i += 1;
+        }
+        nodes.push(el('blockquote', { class: 'sign-quote' }, richText(parts.join(' '))));
+        continue;
+      }
+      if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
+        const parseRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const headers = parseRow(lines[i]);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim().startsWith('|')) {
+          rows.push(parseRow(lines[i]));
+          i += 1;
+        }
+        nodes.push(el('div', { class: 'sign-table-wrap' }, [
+          el('table', { class: 'sign-table' }, [
+            el('thead', {}, [el('tr', {}, headers.map((h) => el('th', {}, richText(h))))]),
+            el('tbody', {}, rows.map((r) => el('tr', {}, r.map((c) => el('td', {}, richText(c))))))
+          ])
+        ]));
+        continue;
+      }
+      if (/^\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+          items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+          i += 1;
+        }
+        nodes.push(el('ol', { class: 'sign-list' }, items.map((item) => el('li', {}, richText(item)))));
+        continue;
+      }
+      if (/^[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+          items.push(lines[i].trim().replace(/^[-*]\s+/, ''));
+          i += 1;
+        }
+        nodes.push(el('ul', { class: 'sign-list' }, items.map((item) => el('li', {}, richText(item)))));
+        continue;
+      }
+      const para = [];
+      while (i < lines.length) {
+        const cur = lines[i].trim();
+        if (!cur || cur.startsWith('> ') || /^\d+\.\s+/.test(cur) || /^[-*]\s+/.test(cur) || cur.startsWith('|')) break;
+        para.push(cur);
+        i += 1;
+      }
+      if (para.length) nodes.push(el('p', {}, richText(para.join(' '))));
+    }
+    return nodes;
+  }
+
+  /** Abre o comentário do versículo no painel lateral (verso a verso e/ou Comentário Positivo) */
   function openCommentary(verse, replace = false) {
     const { bookId, chapter } = state;
     const build = (panel) => {
       const commentary = passage?.commentary;
       const text = commentary?.verses?.[verse];
-      if (!text || state.bookId !== bookId || state.chapter !== chapter) return;
+      const studies = positiveAt(verse);
+      if ((!text && !studies.length) || state.bookId !== bookId || state.chapter !== chapter) return;
       const list = commentaryVerses();
-      const index = list.indexOf(verse);
+      const index = list.indexOf(Number(verse));
       const go = (target) => {
         highlightVerses(target, target);
         openCommentary(target, true);
       };
+      const nav = el('div', { class: 'commentary-nav' }, [
+        el('button', { class: 'ref-link', text: index > 0 ? `‹ ${chapter}:${list[index - 1]}` : '‹', title: t('qw.commentary.prev'), disabled: index <= 0 ? '' : null, onclick: () => go(list[index - 1]) }),
+        el('button', { class: 'ref-link', text: index < list.length - 1 ? `${chapter}:${list[index + 1]} ›` : '›', title: t('qw.commentary.next'), disabled: index >= list.length - 1 ? '' : null, onclick: () => go(list[index + 1]) })
+      ]);
+
       panel.appendChild(el('div', { class: 'sign-kind', icon: 'message', text: `${t('qw.commentary.title')} · ${bookName(bookId)} ${chapter}:${verse}` }));
-      panel.appendChild(el('div', { class: 'sign-card commentary' }, [
-        ...text.split(/\n{2,}/).map((part) => el('p', {}, richText(part))),
-        el('button', {
-          class: 'btn commentary-listen', icon: 'sound', title: t('qw.commentary.listenTitle'), text: t('qw.commentary.listen'),
-          onclick: () => editor?.openCommentary(bookId, chapter, verse)
-        }),
-        el('div', { class: 'commentary-nav' }, [
-          el('button', { class: 'ref-link', text: index > 0 ? `‹ ${chapter}:${list[index - 1]}` : '‹', title: t('qw.commentary.prev'), disabled: index <= 0 ? '' : null, onclick: () => go(list[index - 1]) }),
-          el('button', { class: 'ref-link', text: index < list.length - 1 ? `${chapter}:${list[index + 1]} ›` : '›', title: t('qw.commentary.next'), disabled: index >= list.length - 1 ? '' : null, onclick: () => go(list[index + 1]) })
-        ])
-      ]));
-      if (commentary.source) {
+
+      if (text) {
+        panel.appendChild(el('div', { class: 'sign-card commentary' }, [
+          ...text.split(/\n{2,}/).map((part) => el('p', {}, richText(part))),
+          el('button', {
+            class: 'btn commentary-listen', icon: 'sound', title: t('qw.commentary.listenTitle'), text: t('qw.commentary.listen'),
+            onclick: () => editor?.openCommentary(bookId, chapter, verse)
+          }),
+          !studies.length ? nav : null
+        ].filter(Boolean)));
+      }
+
+      studies.forEach((study, sIdx) => {
+        const range = study.verseEnd && study.verseEnd !== study.verse ? `${study.verse}-${study.verseEnd}` : `${study.verse}`;
+        const refs = study.refs?.length
+          ? el('div', { class: 'sign-refs-wrap' }, [
+            el('h4', { text: t('qw.commentary.relatedRefs') }),
+            el('div', { class: 'sign-refs' }, study.refs.map((ref) => el('button', { class: 'ref-link', text: ref, onclick: () => openReferenceText(ref) })))
+          ])
+          : null;
+        panel.appendChild(el('div', { class: 'sign-card commentary positive-study' }, [
+          el('div', { class: 'sign-kind', icon: 'message', text: `${t('qw.commentary.positiveTitle')} · ${bookName(bookId)} ${chapter}:${range}` }),
+          el('h3', { text: study.title }),
+          study.passage ? el('div', { class: 'sign-passage', text: [study.passage, study.partTitle].filter(Boolean).join(' · ') }) : null,
+          study.studyId ? el('button', {
+            class: 'btn commentary-listen sign-listen', icon: 'sound', title: t('qw.commentary.positiveListenTitle'), text: t('qw.commentary.listen'),
+            onclick: () => editor?.openPositiveCommentary(study.studyId)
+          }) : null,
+          ...(study.sections || []).flatMap((sec, idx) => {
+            const isRefs = idx === study.sections.length - 1 && /refer[êe]ncias/i.test(sec.heading);
+            if (isRefs) {
+              return [el('details', { class: 'sign-references' }, [
+                el('summary', { text: sec.heading }),
+                ...markdownBlocks(sec.markdown)
+              ])];
+            }
+            return [el('h4', { text: sec.heading }), ...markdownBlocks(sec.markdown)];
+          }),
+          refs,
+          sIdx === studies.length - 1 && list.length > 1 ? nav : null,
+          study.credit ? el('p', { class: 'sign-credit', text: study.credit }) : null
+        ].filter(Boolean)));
+      });
+
+      if (text && commentary.source) {
         panel.appendChild(el('h4', { text: t('qw.commentary.source') }));
         panel.appendChild(el('p', { class: 'commentary-source' }, richText(commentary.source)));
       }
@@ -1031,8 +1142,14 @@
         const range = sign.verseEnd && sign.verseEnd !== sign.verse ? `${sign.verse}-${sign.verseEnd}` : `${sign.verse}`;
         const body = isAlert
           ? [
-            el('h4', { text: t('qw.sign.commonReading') }), el('p', { text: sign.common }),
-            el('h4', { text: t('qw.sign.authorMeaning') }), el('p', { text: sign.meaning })
+            el('div', { class: 'sign-callout wrong' }, [
+              el('h4', { text: t('qw.sign.commonReading') }),
+              el('p', { text: sign.common })
+            ]),
+            el('div', { class: 'sign-callout correct' }, [
+              el('h4', { text: t('qw.sign.authorMeaning') }),
+              el('p', { text: sign.meaning })
+            ])
           ]
           : [el('p', { text: sign.text })];
         const refs = sign.refs.length

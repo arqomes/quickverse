@@ -5,6 +5,7 @@ import * as bible from '../core/bible';
 import * as data from '../core/data';
 import { BOOKS, BOOK_BY_ID, bookName, bookAbbr, label } from '../core/refs';
 import { chapterCommentary, loadCommentaries } from '../core/commentary';
+import { chapterAlerts } from '../core/alerts';
 import * as actions from './actions';
 import * as speech from '../core/speech';
 import { openCard } from './card';
@@ -20,6 +21,7 @@ export function createReader(root) {
     selected: new Set(),
     target: new Set(), // versículos pedidos (busca, favoritos…): ficam marcados até mudar de capítulo
     commentary: null,
+    alerts: [],
     loading: 0
   };
 
@@ -43,6 +45,7 @@ export function createReader(root) {
   const actionLabel = el('div', { class: 'action-label' });
   const favButton = el('button', { class: 'act', onclick: () => toggleFavorite() }, [icon('star'), el('span', { text: 'Favorito' })]);
   const commentButton = el('button', { class: 'act', onclick: () => openSelectedCommentary() }, [icon('message'), el('span', { text: 'Comentário' })]);
+  const alertButton = el('button', { class: 'act', onclick: () => openSelectedAlert() }, [icon('alert'), el('span', { text: 'Alerta' })]);
   const actionBar = el('div', { class: 'action-bar', 'aria-hidden': 'true' }, [
     el('div', { class: 'action-head' }, [
       actionLabel,
@@ -55,6 +58,7 @@ export function createReader(root) {
       favButton,
       el('button', { class: 'act', onclick: () => { const v = selectedList(); actions.compareSheet(state.bookId, state.chapter, v); } }, [icon('layers'), el('span', { text: 'Comparar' })]),
       commentButton,
+      alertButton,
       el('button', { class: 'act', onclick: () => openSelectedXrefs() }, [icon('link'), el('span', { text: 'Referências' })]),
       el('button', { class: 'act', onclick: () => addSelectedXref() }, [icon('plus'), el('span', { text: 'Nova referência' })]),
       el('button', { class: 'act', onclick: () => { const v = selectedList(); clearSelection(); listen({ only: v }); } }, [icon('sound'), el('span', { text: 'Ouvir' })]),
@@ -107,14 +111,16 @@ export function createReader(root) {
       if (ticket === state.loading) renderError();
       return;
     }
-    const [commentary, xrefs] = await Promise.all([
+    const [commentary, alerts, xrefs] = await Promise.all([
       chapterCommentary(state.bookId, state.chapter),
+      chapterAlerts(state.bookId, state.chapter).catch(() => []),
       chapterXrefs(state.bookId, state.chapter).catch(() => ({}))
     ]);
     if (ticket !== state.loading) return;
 
     state.verses = chapterVerses;
     state.commentary = commentary;
+    state.alerts = alerts || [];
     state.xrefs = xrefs || {};
     bookButton.firstChild.textContent = `${bookName(state.bookId)} ${state.chapter}`;
     data.setSettings({ last: { bookId: state.bookId, chapter: state.chapter } });
@@ -248,20 +254,45 @@ export function createReader(root) {
     const marks = data.chapterHighlights(state.bookId, state.chapter);
     state.userXrefs = data.chapterUserXrefs(state.bookId, state.chapter);
     const commented = state.commentary?.verses || {};
+    const positiveList = state.commentary?.positive || [];
+    const positiveByVerse = new Map();
+    positiveList.forEach((p) => { if (!positiveByVerse.has(p.verse)) positiveByVerse.set(p.verse, p); });
+    const hasVerseByVerse = Object.keys(commented).length > 0;
+    const showAlerts = settings.alerts !== false;
+    const alertByVerse = new Map();
+    if (showAlerts) {
+      (state.alerts || []).forEach((a) => { if (!alertByVerse.has(a.verse)) alertByVerse.set(a.verse, a); });
+    }
     clear(content);
     content.classList.toggle('flow', !!settings.flow);
     content.appendChild(el('h1', { class: 'chapter-title' }, [
       el('span', { class: 'chapter-book', text: bookName(state.bookId) }),
       el('span', { class: 'chapter-number', text: state.chapter })
     ]));
-    if (state.commentary) {
+    if (hasVerseByVerse || positiveList.length) {
+      const firstVerse = hasVerseByVerse ? Object.keys(commented)[0] : positiveList[0].verse;
+      const bannerText = hasVerseByVerse
+        ? (positiveList.length
+          ? 'Comentário verso a verso e Comentário Positivo neste capítulo. Toque aqui ou no balão ao lado do versículo.'
+          : 'Comentário verso a verso neste capítulo. Toque aqui ou no balão ao lado do versículo.')
+        : (positiveList.length === 1
+          ? `Comentário Positivo neste capítulo (${positiveList[0].title}). Toque para ler.`
+          : `${positiveList.length} estudos do Comentário Positivo neste capítulo. Toque para ler.`);
       content.appendChild(el('button', {
         class: 'commentary-banner',
-        onclick: () => actions.commentarySheet(state.bookId, state.chapter, Object.keys(commented)[0])
-      }, [icon('message', 18), el('span', { text: 'Comentário verso a verso neste capítulo. Toque aqui ou no balão ao lado do versículo.' })]));
+        onclick: () => actions.commentarySheet(state.bookId, state.chapter, firstVerse)
+      }, [icon('message', 18), el('span', { text: bannerText })]));
+    }
+    if (showAlerts && state.alerts.length) {
+      const count = state.alerts.length;
+      content.appendChild(el('button', {
+        class: 'alert-banner',
+        onclick: () => actions.alertSheet(state.bookId, state.chapter, state.alerts[0].verse)
+      }, [icon('alert', 18), el('span', { text: count === 1 ? `Alerta de leitura comum neste capítulo (${state.alerts[0].title}). Toque para ver a correção.` : `${count} alertas de entendimentos comuns neste capítulo. Toque para ver as correções.` })]));
     }
     const body = el(settings.flow ? 'p' : 'div', { class: 'verses' });
     state.verses.forEach(({ verse, text }) => {
+      const hasComment = Boolean(commented[String(verse)] || positiveByVerse.has(verse));
       const node = el(settings.flow ? 'span' : 'p', {
         class: `v${marks[verse] ? ` hl-${marks[verse]}` : ''}${state.target.has(verse) ? ' target' : ''}`,
         dataset: { v: verse },
@@ -270,10 +301,14 @@ export function createReader(root) {
         el('sup', { class: 'vn', text: verse }),
         ...verseNodes(text),
         xrefLine(verse, settings),
-        commented[String(verse)] ? el('button', {
+        hasComment ? el('button', {
           class: 'cm', 'aria-label': `Comentário do versículo ${verse}`,
           onclick: (e) => { e.stopPropagation(); actions.commentarySheet(state.bookId, state.chapter, verse); }
-        }, [icon('message', 15)]) : null
+        }, [icon('message', 15)]) : null,
+        alertByVerse.has(verse) ? el('button', {
+          class: 'al', 'aria-label': `Alerta de entendimento comum do versículo ${verse}`,
+          onclick: (e) => { e.stopPropagation(); actions.alertSheet(state.bookId, state.chapter, verse); }
+        }, [icon('alert', 15)]) : null
       ]);
       body.appendChild(node);
       if (settings.flow) body.appendChild(document.createTextNode(' '));
@@ -354,7 +389,11 @@ export function createReader(root) {
     actionLabel.textContent = `${ref} · ${data.settings().version}`;
     favButton.classList.toggle('on', !!data.findFavorite(ref));
     const commented = state.commentary?.verses || {};
-    commentButton.hidden = !verses.some((v) => commented[String(v)]);
+    const positiveList = state.commentary?.positive || [];
+    const hasComment = verses.some((v) => commented[String(v)] || positiveList.some((p) => v >= p.verse && v <= (p.verseEnd || p.verse)));
+    commentButton.hidden = !hasComment;
+    const hasAlert = state.alerts.some((a) => verses.some((v) => v >= a.verse && v <= (a.verseEnd || a.verse)));
+    alertButton.hidden = !hasAlert;
   }
 
   function withSelection(fn) {
@@ -379,8 +418,14 @@ export function createReader(root) {
 
   function openSelectedCommentary() {
     const commented = state.commentary?.verses || {};
-    const verse = selectedList().find((v) => commented[String(v)]);
+    const positiveList = state.commentary?.positive || [];
+    const verse = selectedList().find((v) => commented[String(v)] || positiveList.some((p) => v >= p.verse && v <= (p.verseEnd || p.verse)));
     if (verse) actions.commentarySheet(state.bookId, state.chapter, verse);
+  }
+
+  function openSelectedAlert() {
+    const verse = selectedList().find((v) => state.alerts.some((a) => v >= a.verse && v <= (a.verseEnd || a.verse)));
+    if (verse) actions.alertSheet(state.bookId, state.chapter, verse);
   }
 
   /**
@@ -564,10 +609,13 @@ export function createReader(root) {
         flow.addEventListener('change', () => { data.setSettings({ flow: flow.checked }); render(); });
         const xrefs = el('input', { type: 'checkbox', checked: settings.xrefs !== false });
         xrefs.addEventListener('change', () => { data.setSettings({ xrefs: xrefs.checked }); render(); });
+        const alertsToggle = el('input', { type: 'checkbox', checked: settings.alerts !== false });
+        alertsToggle.addEventListener('change', () => { data.setSettings({ alerts: alertsToggle.checked }); render(); });
         body.append(
           el('label', { class: 'setting' }, [el('span', { text: 'Tamanho' }), el('div', { class: 'range-row' }, [el('small', { text: 'A' }), size, el('b', { text: 'A' })])]),
           el('label', { class: 'setting row' }, [el('span', { text: 'Texto corrido (sem quebra entre versículos)' }), flow]),
-          el('label', { class: 'setting row' }, [el('span', { text: 'Referências cruzadas debaixo de cada versículo' }), xrefs])
+          el('label', { class: 'setting row' }, [el('span', { text: 'Referências cruzadas debaixo de cada versículo' }), xrefs]),
+          el('label', { class: 'setting row' }, [el('span', { text: 'Alertas de textos mal compreendidos' }), alertsToggle])
         );
       }
     });

@@ -9,6 +9,7 @@ import { createStudy, createSaved } from './ui/study';
 import { createSettings } from './ui/settings';
 import { bindApp } from './ui/actions';
 import { loadCommentaries } from './core/commentary';
+import { loadAlerts } from './core/alerts';
 import { createSabbath } from './ui/sabbath';
 import { mountPlayer } from './ui/player';
 import { startLookup } from './ui/lookup';
@@ -123,6 +124,7 @@ async function start() {
   });
   await reader.start();
   loadCommentaries();
+  loadAlerts();
   native.hideSplash();
   document.body.classList.add('ready');
   maybeSupportNudge();

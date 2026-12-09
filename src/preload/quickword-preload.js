@@ -93,6 +93,7 @@ contextBridge.exposeInMainWorld('qw', {
   },
   importMarkdown: (request) => ipcRenderer.invoke('qw-markdown-import', request),
   openCommentaryDocument: (request) => ipcRenderer.invoke('qw-commentary-document', request),
+  openPositiveCommentaryDocument: (request) => ipcRenderer.invoke('qw-positive-commentary-document', request),
   shareCopyImage: (dataUrl) => ipcRenderer.invoke('qw-share-copy-image', dataUrl),
   shareSaveImage: (request) => ipcRenderer.invoke('qw-share-save-image', request),
   shareOpen: (request) => ipcRenderer.invoke('qw-share-open', request),

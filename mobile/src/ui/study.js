@@ -4,6 +4,8 @@ import { el, clear, icon, segmented, emptyState, openSheet, toast, formatDate } 
 import * as data from '../core/data';
 import * as bible from '../core/bible';
 import { loadCommentaries } from '../core/commentary';
+import { loadAlerts } from '../core/alerts';
+import { positiveStudySheet, alertItemSheet } from './actions';
 import { bookName } from '../core/refs';
 import { openSermon, openTheme, openDocument, htmlToText, THEME_COLOR_HEX } from './editors';
 import { pickTextFile } from '../core/native';
@@ -116,13 +118,14 @@ export function createStudy(root, { goTo }) {
   }
 
   async function renderCommentaries() {
-    const { list: commentaries } = await loadCommentaries();
+    const [{ list: commentaries, positive }, { list: alerts }] = await Promise.all([loadCommentaries(), loadAlerts()]);
     if (section !== 'commentaries') return;
-    if (!commentaries.length) {
-      list.appendChild(emptyState('message', 'Sem comentários', 'Os comentários verso a verso aparecem aqui quando forem incluídos no app.'));
+    const studies = positive?.studies || [];
+    if (!commentaries.length && !studies.length && !alerts.length) {
+      list.appendChild(emptyState('message', 'Sem comentários', 'Os comentários aparecem aqui quando forem incluídos no app.'));
       return;
     }
-    list.appendChild(el('p', { class: 'muted intro', text: 'Comentários verso a verso. No leitor, o ícone ao lado do versículo abre o comentário.' }));
+    list.appendChild(el('p', { class: 'muted intro', text: 'Comentários bíblicos e alertas de entendimentos comuns. No leitor, o balão abre o comentário e o triângulo mostra a correção.' }));
     commentaries.forEach((c) => {
       const chapters = Object.keys(c.chapters).map(Number).sort((a, b) => a - b);
       list.appendChild(el('button', { class: 'card', onclick: () => chapterSheet(c, chapters) }, [
@@ -132,6 +135,78 @@ export function createStudy(root, { goTo }) {
           el('span', { class: 'muted', text: `${chapters.length} capítulo${chapters.length === 1 ? '' : 's'}${c.description ? ` · ${c.description}` : ''}` })
         ])
       ]));
+    });
+    if (studies.length) {
+      list.appendChild(el('button', { class: 'card', onclick: () => positiveCatalogSheet(studies, positive.credit) }, [
+        el('div', { class: 'card-icon accent' }, [icon('message', 20)]),
+        el('div', { class: 'card-main' }, [
+          el('b', { text: 'Comentário Positivo — Textos Polêmicos' }),
+          el('span', { class: 'muted', text: `${studies.length} passagens-chave de Gênesis a Apocalipse · Acervo Prof. Azenilto G. Brito` })
+        ]),
+        icon('right', 18)
+      ]));
+    }
+    if (alerts.length) {
+      list.appendChild(el('button', { class: 'card', onclick: () => alertsCatalogSheet(alerts) }, [
+        el('div', { class: 'card-icon alert-icon' }, [icon('alert', 20)]),
+        el('div', { class: 'card-main' }, [
+          el('b', { text: 'Alertas — Correção de Entendimentos Comuns' }),
+          el('span', { class: 'muted', text: `${alerts.length} passagens frequentemente tiradas do contexto` })
+        ]),
+        icon('right', 18)
+      ]));
+    }
+  }
+
+  function positiveCatalogSheet(studies, credit) {
+    openSheet({
+      title: `Comentário Positivo (${studies.length})`,
+      tall: true,
+      content: (body, sheet) => {
+        const parts = new Map();
+        studies.forEach((s) => {
+          const key = s.partTitle || 'Estudos';
+          if (!parts.has(key)) parts.set(key, []);
+          parts.get(key).push(s);
+        });
+        parts.forEach((items, partTitle) => {
+          body.appendChild(el('h3', { class: 'sheet-section alert-part-head', text: `${partTitle} (${items.length})` }));
+          items.forEach((s) => {
+            body.appendChild(el('button', {
+              class: 'card alert-catalog-item',
+              onclick: () => { sheet.close(); positiveStudySheet(s, credit); }
+            }, [
+              el('div', { class: 'card-main' }, [
+                el('b', { text: `${s.code}. ${s.passage}` }),
+                el('span', { class: 'muted', text: s.title })
+              ]),
+              icon('right', 18)
+            ]));
+          });
+        });
+      }
+    });
+  }
+
+  function alertsCatalogSheet(alerts) {
+    openSheet({
+      title: `Alertas (${alerts.length})`,
+      tall: true,
+      content: (body, sheet) => {
+        alerts.forEach((a) => {
+          const range = a.verseEnd && a.verseEnd !== a.verse ? `${a.verse}-${a.verseEnd}` : `${a.verse}`;
+          body.appendChild(el('button', {
+            class: 'card alert-catalog-item',
+            onclick: () => { sheet.close(); alertItemSheet(a); }
+          }, [
+            el('div', { class: 'card-main' }, [
+              el('b', { text: `${bookName(a.book)} ${a.chapter}:${range}` }),
+              el('span', { class: 'muted', text: a.title })
+            ]),
+            icon('right', 18)
+          ]));
+        });
+      }
     });
   }
 

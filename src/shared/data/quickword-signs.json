@@ -1,25 +1,173 @@
 {
-  "_info": "Sinais do QuickWord. type: 'alert' (❗ texto mal compreendido) ou 'tip' (💡 cultura/idiomatismo). book = id do catálogo (book-catalog.js). Para 'alert' use common (leitura comum) e meaning (o que o autor quer dizer); para 'tip' use text. status 'draft' mostra o aviso 'Rascunho — por rever'; mude para 'reviewed' depois de rever. Pode acrescentar sinais próprios em %APPDATA%/QuickVerse/quickword-signs.json com o mesmo formato.",
+  "_info": "Sinais do QuickWord. type: 'alert' (❗ correção de entendimentos errados / fora de contexto) ou 'tip' (💡 cultura/idiomatismo). book = id do catálogo (book-catalog.js). Para 'alert' use common (entendimento errado / leitura comum) e meaning (correção: o que o texto realmente diz); para 'tip' use text. status 'draft' mostra o aviso 'Rascunho — por rever'; mude para 'reviewed' depois de rever. Pode acrescentar sinais próprios em %APPDATA%/QuickVerse/quickword-signs.json com o mesmo formato.",
   "signs": [
     {
-      "id": "fp-4-13",
+      "id": "gn-2-17",
       "type": "alert",
-      "book": "filipenses",
-      "chapter": 4,
-      "verse": 13,
-      "status": "draft",
-      "title": { "pt": "Força para qualquer circunstância", "en": "Strength for any circumstance", "es": "Fuerza para cualquier circunstancia" },
+      "book": "genesis",
+      "chapter": 2,
+      "verse": 17,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"No dia em que dela comeres, certamente morrerás\"",
+        "en": "\"In the day that you eat of it you shall surely die\"",
+        "es": "\"El día que de él comieres, ciertamente morirás\""
+      },
       "common": {
-        "pt": "Lido como promessa de que, com Cristo, se consegue alcançar qualquer objetivo pessoal.",
-        "en": "Read as a promise that, with Christ, one can achieve any personal goal.",
-        "es": "Leído como promesa de que, con Cristo, se puede lograr cualquier meta personal."
+        "pt": "Muitas vezes lido como contradição (já que Adão viveu 930 anos) ou como prova de que a morte aqui seria apenas \"espiritual\", sem morte física real.",
+        "en": "Often read as a contradiction (since Adam lived 930 years) or as proof that death here was merely \"spiritual\", not literal physical death.",
+        "es": "A menudo se lee como contradicción (pues Adán vivió 930 años) o como prueba de que la muerte aquí sería solo \"espiritual\", sin muerte física real."
       },
       "meaning": {
-        "pt": "Nos vv. 11-12, Paulo fala de contentamento: aprendeu a viver tanto na fartura como na necessidade. \"Tudo posso\" refere-se a suportar qualquer situação pela força de Cristo, não a conquistar o que se deseja.",
-        "en": "In vv. 11-12 Paul speaks of contentment: he has learned to live in plenty and in want. \"I can do all things\" means enduring any situation through Christ's strength, not achieving whatever one wants.",
-        "es": "En los vv. 11-12 Pablo habla de contentamiento: aprendió a vivir en abundancia y en necesidad. \"Todo lo puedo\" se refiere a soportar cualquier situación por la fuerza de Cristo, no a conseguir lo que uno desea."
+        "pt": "Não há contradição: a construção hebraica enfática (môt tāmût) anuncia uma sentença irrevogável — \"tornar-te-ás mortal, condenado à morte\" (como em 1 Reis 2:37). Naquele mesmo dia Adão perdeu o acesso à árvore da vida, rompeu a comunhão com Deus e iniciou o processo irreversível rumo ao pó (Gn 3:19, 22-24).",
+        "en": "There is no contradiction: the emphatic Hebrew construction (môt tāmût) pronounces an irrevocable sentence — \"you will become mortal, doomed to die\" (as in 1 Kings 2:37). That very day Adam lost access to the tree of life, broke fellowship with God, and began the irreversible return to dust (Gen 3:19, 22-24).",
+        "es": "No hay contradicción: la construcción hebrea enfática (môt tāmût) dicta una sentencia irrevocable: \"te volverás mortal, condenado a morir\" (como en 1 Reyes 2:37). Ese mismo día Adán perdió el acceso al árbol de la vida, rompió la comunión con Dios e inició el camino irreversible hacia el polvo (Gn 3:19, 22-24)."
       },
-      "refs": ["Filipenses 4:11-12"]
+      "refs": ["Gênesis 3:19", "Gênesis 3:22-24", "1 Reis 2:37"]
+    },
+    {
+      "id": "2cr-7-14",
+      "type": "alert",
+      "book": "2-cronicas",
+      "chapter": 7,
+      "verse": 14,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Sararei a sua terra\"",
+        "en": "\"I will heal their land\"",
+        "es": "\"Sanaré su tierra\""
+      },
+      "common": {
+        "pt": "Costuma ser citado como fórmula política garantida para qualquer nação moderna receber prosperidade econômica ou vitória eleitoral.",
+        "en": "Often quoted as a guaranteed political formula for any modern nation to receive economic prosperity or political success.",
+        "es": "Suele citarse como fórmula política garantizada para que cualquier nación moderna reciba prosperidad económica o éxito político."
+      },
+      "meaning": {
+        "pt": "No contexto (vv. 12-15), é uma promessa específica da aliança feita a Salomão na dedicação do templo, referente a Israel e à terra de Canaã quando houvesse seca, gafanhotos ou peste (v. 13). O texto ensina o princípio eterno de que Deus ouve o arrependimento sincero do Seu povo, mas não transforma Estados modernos em teocracias com promessas territoriais automáticas.",
+        "en": "In context (vv. 12-15), this is a specific covenant promise to Solomon at the temple dedication, addressing Israel and the land of Canaan during drought, locusts, or pestilence (v. 13). It teaches the timeless principle that God hears genuine repentance, without turning modern nations into theocracies with automatic territorial guarantees.",
+        "es": "En su contexto (vv. 12-15), es una promesa específica del pacto hecha a Salomón en la dedicación del templo, referida a Israel y a la tierra de Canaán ante sequía, langostas o pestilencia (v. 13). Enseña el principio eterno de que Dios oye el arrepentimiento sincero, sin convertir a los países modernos en teocracias con garantías territoriales automáticas."
+      },
+      "refs": ["2 Crônicas 7:12-15", "Deuteronômio 28:1-14"]
+    },
+    {
+      "id": "sl-37-4",
+      "type": "alert",
+      "book": "salmos",
+      "chapter": 37,
+      "verse": 4,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Satisfará os desejos do teu coração\"",
+        "en": "\"He will give you the desires of your heart\"",
+        "es": "\"Él te concederá las peticiones de tu corazón\""
+      },
+      "common": {
+        "pt": "Lido como cheque em branco: se você gostar de Deus, Ele concederá qualquer sonho material, profissional ou afetivo que você quiser.",
+        "en": "Read as a blank check: if you enjoy God, He will grant whatever material, career, or personal dream you happen to want.",
+        "es": "Leído como un cheque en blanco: si te deleitas en Dios, Él te concederá cualquier sueño material, profesional o personal que desees."
+      },
+      "meaning": {
+        "pt": "O versículo não promete realizar caprichos egoístas. \"Deleitar-se no SENHOR\" significa fazer do próprio Deus o maior prazer da vida (vv. 3-7). Quando o coração se alegra em Deus, os próprios desejos são transformados e alinhados à vontade divina — e esses desejos moldados por Deus Ele tem prazer em cumprir.",
+        "en": "This verse does not promise to fulfill selfish whims. \"Delighting in the LORD\" means making God Himself your highest joy (vv. 3-7). When your heart delights in God, your very desires are reshaped to match His will — and those God-shaped desires He gladly fulfills.",
+        "es": "El versículo no promete cumplir caprichos egoístas. \"Deleitarse en el SEÑOR\" significa hacer de Dios mismo el mayor gozo de la vida (vv. 3-7). Cuando el corazón se deleita en Dios, los propios deseos se transforman conforme a Su voluntad, y esos deseos moldeados por Él los cumple con gozo."
+      },
+      "refs": ["Salmos 37:3-7", "Mateus 6:33", "1 João 5:14"]
+    },
+    {
+      "id": "sl-46-10",
+      "type": "alert",
+      "book": "salmos",
+      "chapter": 46,
+      "verse": 10,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Aquietai-vos e sabei que eu sou Deus\"",
+        "en": "\"Be still, and know that I am God\"",
+        "es": "\"Estad quietos, y conoced que yo soy Dios\""
+      },
+      "common": {
+        "pt": "Usado quase sempre apenas como um convite suave para ficar em silêncio relaxante ou fazer uma pausa meditativa.",
+        "en": "Almost always used merely as a gentle invitation to sit in quiet relaxation or take a peaceful pause.",
+        "es": "Usado casi siempre solo como una invitación suave a guardar silencio relajante o hacer una pausa meditativa."
+      },
+      "meaning": {
+        "pt": "No contexto dos vv. 6-9, o cenário é de guerra: reinos se agitam e Deus quebra arcos e queima carros de combate. O verbo hebraico (raphah) significa \"baixem as armas, parem de lutar\". É uma ordem soberana de Deus às nações hostis para cessarem sua rebelião — e é dessa soberania inabalável que nasce a paz segura do povo de Deus (v. 11).",
+        "en": "In the context of vv. 6-9, the scene is warfare: nations rage and God breaks bows and burns chariots. The Hebrew verb (raphah) means \"drop your weapons, cease striving.\" It is God's sovereign command to hostile nations to stop fighting Him — and from that unshakable sovereignty comes His people's true peace (v. 11).",
+        "es": "En el contexto de los vv. 6-9, el escenario es de guerra: las naciones braman y Dios quiebra arcos y quema carros. El verbo hebreo (raphah) significa \"bajen las armas, dejen de luchar\". Es una orden soberana a las naciones hostiles para que cesen su rebelión, y de esa soberanía nace la paz segura del pueblo de Dios (v. 11)."
+      },
+      "refs": ["Salmos 46:6-11"]
+    },
+    {
+      "id": "pv-22-6",
+      "type": "alert",
+      "book": "proverbios",
+      "chapter": 22,
+      "verse": 6,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Ensina a criança no caminho em que deve andar\"",
+        "en": "\"Train up a child in the way he should go\"",
+        "es": "\"Instruye al niño en su camino\""
+      },
+      "common": {
+        "pt": "Lido como garantia absoluta e mecânica de que um filho educado na fé nunca se desviará — gerando culpa esmagadora em pais fiéis cujos filhos adultos escolheram outro rumo.",
+        "en": "Read as an absolute, mechanical guarantee that a child raised in faith will never stray — causing crushing guilt for faithful parents whose adult children choose another path.",
+        "es": "Leído como garantía absoluta y mecánica de que un hijo educado en la fe nunca se desviará, generando culpa abrumadora en padres fieles cuyos hijos adultos eligieron otro rumbo."
+      },
+      "meaning": {
+        "pt": "Provérbios são princípios gerais de sabedoria, não promessas incondicionais que anulam o livre-arbítrio humano. O versículo ensina que uma formação fiel desde cedo deixa raízes profundas que normalmente acompanham a pessoa por toda a vida; porém, na idade adulta, cada filho responde pessoalmente diante de Deus (Ez 18:20).",
+        "en": "Proverbs are general wisdom principles, not ironclad promises that override human free will. This verse teaches that faithful early training lays deep roots that ordinarily last a lifetime; yet as adults, every child remains personally accountable before God (Ezek 18:20).",
+        "es": "Los proverbios son principios generales de sabiduría, no promesas incondicionales que anulen el libre albedrío. El versículo enseña que una formación fiel desde temprano deja raíces profundas que normalmente perduran toda la vida; sin embargo, cada hijo adulto responde personalmente ante Dios (Ez 18:20)."
+      },
+      "refs": ["Ezequiel 18:20", "Deuteronômio 6:6-7"]
+    },
+    {
+      "id": "pv-29-18",
+      "type": "alert",
+      "book": "proverbios",
+      "chapter": 29,
+      "verse": 18,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Não havendo profecia, o povo se corrompe\"",
+        "en": "\"Where there is no prophetic vision the people cast off restraint\"",
+        "es": "\"Sin profecía el pueblo se desenfrena\""
+      },
+      "common": {
+        "pt": "Muito citado em palestras de liderança como se \"visão\" significasse metas empresariais, planejamento estratégico ou sonhos pessoais de sucesso.",
+        "en": "Frequently quoted in leadership talks as if \"vision\" meant corporate goals, strategic planning, or personal dreams of success.",
+        "es": "Muy citado en charlas de liderazgo como si \"visión\" significara metas empresariales, planificación estratégica o sueños personales de éxito."
+      },
+      "meaning": {
+        "pt": "O termo hebraico chāzôn não significa \"visão empreendedora\", mas revelação profética vinda de Deus. O paralelismo da segunda metade do próprio versículo deixa isso claro: \"mas o que guarda a lei, esse é feliz\". Sem a direção da Palavra revelada de Deus, a sociedade perde o freio moral.",
+        "en": "The Hebrew word chāzôn does not mean \"entrepreneurial vision,\" but prophetic revelation from God. The second half of the verse makes this unmistakable: \"but blessed is he who keeps the law.\" Without God's revealed Word, a community loses moral restraint.",
+        "es": "El término hebreo chāzôn no significa \"visión empresarial\", sino revelación profética de Dios. La segunda mitad del versículo lo aclara: \"mas el que guarda la ley es bienaventurado\". Sin la dirección de la Palabra revelada de Dios, el pueblo pierde el freno moral."
+      },
+      "refs": ["1 Samuel 3:1", "Salmos 119:105"]
+    },
+    {
+      "id": "is-53-5",
+      "type": "alert",
+      "book": "isaias",
+      "chapter": 53,
+      "verse": 5,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Pelas suas pisaduras fomos sarados\"",
+        "en": "\"With his wounds we are healed\"",
+        "es": "\"Por su llaga fuimos nosotros curados\""
+      },
+      "common": {
+        "pt": "Lido como garantia de que todo cristão fiel será automaticamente curado de qualquer doença física nesta vida e que permanecer doente prova falta de fé.",
+        "en": "Read as a guarantee that every faithful Christian will automatically be healed of every physical illness in this life, implying that sickness proves a lack of faith.",
+        "es": "Leído como garantía de que todo cristiano fiel será sanado automáticamente de toda enfermedad física en esta vida y que seguir enfermo prueba falta de fe."
+      },
+      "meaning": {
+        "pt": "No contexto imediato (vv. 4-6), as \"dores\" e \"feridas\" estão ligadas às \"nossas transgressões\" e \"iniquidades\". Quando Pedro cita exatamente este versículo em 1 Pedro 2:24, aplica-o diretamente ao perdão e à libertação do pecado. Deus pode curar hoje (e na cruz garantiu a eliminação final de toda doença na ressurreição — Ap 21:4), mas a cura física imediata nesta vida não é automática (cf. 2Co 12:7-9; 1Tm 5:23).",
+        "en": "In context (vv. 4-6), the wounds are directly tied to \"our transgressions\" and \"iniquities.\" When Peter quotes this exact verse in 1 Peter 2:24, he applies it to forgiveness and freedom from sin. God can heal today and secured final physical healing at the resurrection (Rev 21:4), yet immediate physical healing in this life is not automatic (cf. 2 Cor 12:7-9; 1 Tim 5:23).",
+        "es": "En su contexto (vv. 4-6), las heridas están ligadas a \"nuestras rebeliones\" y \"pecados\". Cuando Pedro cita exactamente este versículo en 1 Pedro 2:24, lo aplica al perdón y a la liberación del pecado. Dios puede sanar hoy y aseguró la sanidad definitiva en la resurrección (Ap 21:4), pero la curación física inmediata en esta vida no es automática (cf. 2Co 12:7-9; 1Tm 5:23)."
+      },
+      "refs": ["1 Pedro 2:24", "Isaías 53:4-6", "2 Coríntios 12:7-9"]
     },
     {
       "id": "jr-29-11",
@@ -27,19 +175,71 @@
       "book": "jeremias",
       "chapter": 29,
       "verse": 11,
-      "status": "draft",
-      "title": { "pt": "Uma promessa aos exilados", "en": "A promise to the exiles", "es": "Una promesa a los exiliados" },
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Planos de paz e não de mal\"",
+        "en": "\"Plans for welfare and not for evil\"",
+        "es": "\"Pensamientos de paz, y no de mal\""
+      },
       "common": {
-        "pt": "Lido como garantia individual de prosperidade e sucesso imediatos.",
-        "en": "Read as an individual guarantee of immediate prosperity and success.",
-        "es": "Leído como garantía individual de prosperidad y éxito inmediatos."
+        "pt": "Lido fora de contexto como garantia individual de prosperidade financeira rápida, conforto imediato e ausência de dificuldades.",
+        "en": "Read out of context as an individual guarantee of quick financial prosperity, immediate comfort, and a trouble-free life.",
+        "es": "Leído fuera de contexto como garantía individual de prosperidad económica rápida, comodidad inmediata y ausencia de dificultades."
       },
       "meaning": {
-        "pt": "É uma carta aos judeus exilados na Babilônia (v. 1). Deus promete restaurar o povo depois de setenta anos (v. 10); antes disso, manda-os construir casas e procurar o bem da cidade onde estão (vv. 5-7).",
-        "en": "It is a letter to the Jews exiled in Babylon (v. 1). God promises to restore the people after seventy years (v. 10); meanwhile they are told to build houses and seek the welfare of the city (vv. 5-7).",
-        "es": "Es una carta a los judíos exiliados en Babilonia (v. 1). Dios promete restaurar al pueblo después de setenta años (v. 10); mientras tanto, les manda edificar casas y procurar el bien de la ciudad (vv. 5-7)."
+        "pt": "É uma carta dirigida aos judeus exilados na Babilônia (v. 1) para desmentir falsos profetas que prometiam alívio imediato (vv. 8-9). Deus promete restaurar o povo somente depois de setenta anos (v. 10); enquanto isso, manda-os viver com fidelidade no exílio (vv. 5-7). O texto revela o caráter fiel de Deus que conduz Seus filhos à esperança final, mesmo atravessando longas provações.",
+        "en": "This is a letter to Jewish exiles in Babylon (v. 1) refuting false prophets who promised instant relief (vv. 8-9). God promises restoration only after seventy years (v. 10); meanwhile they are told to live faithfully in exile (vv. 5-7). It reveals God's faithful character leading His people to ultimate hope even through long trials.",
+        "es": "Es una carta a los judíos exiliados en Babilonia (v. 1) para desmentir a falsos profetas que prometían alivio inmediato (vv. 8-9). Dios promete restaurar al pueblo solo después de setenta años (v. 10); mientras tanto les manda vivir fielmente en el exilio (vv. 5-7). Revela la fidelidad de Dios aun en medio de pruebas prolongadas."
       },
       "refs": ["Jeremias 29:1", "Jeremias 29:4-10"]
+    },
+    {
+      "id": "os-4-6",
+      "type": "alert",
+      "book": "oseias",
+      "chapter": 4,
+      "verse": 6,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"O meu povo foi destruído, porque lhe faltou o conhecimento\"",
+        "en": "\"My people are destroyed for lack of knowledge\"",
+        "es": "\"Mi pueblo fue destruido, porque le faltó conocimiento\""
+      },
+      "common": {
+        "pt": "Citado muitas vezes como se Deus estivesse lamentando falta de escolaridade, informação técnica ou segredos místicos.",
+        "en": "Often quoted as if God were lamenting a lack of formal schooling, technical information, or hidden mystical secrets.",
+        "es": "Citado a menudo como si Dios lamentara la falta de escolaridad, información técnica o secretos místicos."
+      },
+      "meaning": {
+        "pt": "A segunda metade do próprio versículo corrige essa leitura: \"porque tu rejeitaste o conhecimento... visto que te esqueceste da lei do teu Deus\". Não se trata de ignorância involuntária nem de estudo secular, mas da recusa deliberada dos sacerdotes e do povo em conhecer e obedecer a Deus e à Sua Palavra (vv. 1-6).",
+        "en": "The second half of the verse corrects that reading: \"because you have rejected knowledge... since you have forgotten the law of your God.\" It is not involuntary ignorance or secular education, but the deliberate refusal of priests and people to know and obey God and His Word (vv. 1-6).",
+        "es": "La segunda mitad del versículo corrige esa lectura: \"por cuanto desechaste el conocimiento... porque olvidaste la ley de tu Dios\". No se trata de ignorancia involuntaria ni de estudios seculares, sino del rechazo deliberado de los sacerdotes y del pueblo a conocer y obedecer la Palabra de Dios (vv. 1-6)."
+      },
+      "refs": ["Oseias 4:1-6", "Oseias 6:6"]
+    },
+    {
+      "id": "mt-5-39",
+      "type": "alert",
+      "book": "mateus",
+      "chapter": 5,
+      "verse": 39,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Oferece-lhe também a outra face\"",
+        "en": "\"Turn to him the other cheek also\"",
+        "es": "\"Vuélvele también la otra mejilla\""
+      },
+      "common": {
+        "pt": "Lido de modo equivocado como obrigação de suportar passivamente violência doméstica, abusos contínuos ou injustiças criminais sem buscar proteção.",
+        "en": "Misread as an obligation to passively endure domestic violence, ongoing abuse, or criminal assault without seeking protection.",
+        "es": "Mal interpretado como obligación de soportar pasivamente violencia doméstica, abusos continuos o agresiones sin buscar protección."
+      },
+      "meaning": {
+        "pt": "No contexto da lei de talião (v. 38), uma bofetada na \"face direita\" (dada com as costas da mão) era no mundo antigo um insulto de honra, não um ataque letal. Jesus proíbe a vingança pessoal e a retaliação mesquinha — não a autoproteção justa, a denúncia de abusos nem a ação das autoridades civis (cf. Jo 18:22-23; Rm 13:4).",
+        "en": "In the context of retaliation (v. 38), a slap on the \"right cheek\" (a backhanded blow) was a public insult in the ancient world, not a life-threatening assault. Jesus forbids personal vengeance and petty retaliation — not rightful protection from abuse or recourse to civil justice (cf. John 18:22-23; Rom 13:4).",
+        "es": "En el contexto de la ley del talión (v. 38), una bofetada en la \"mejilla derecha\" era en el mundo antiguo un insulto de honor, no una agresión letal. Jesús prohíbe la venganza personal, no la protección legítima ante el abuso ni el recurso a las autoridades (cf. Jn 18:22-23; Rm 13:4)."
+      },
+      "refs": ["Mateus 5:38-42", "João 18:22-23", "Romanos 12:19"]
     },
     {
       "id": "mt-7-1",
@@ -47,19 +247,480 @@
       "book": "mateus",
       "chapter": 7,
       "verse": 1,
-      "status": "draft",
-      "title": { "pt": "\"Não julgueis\"", "en": "\"Judge not\"", "es": "\"No juzguéis\"" },
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Não julgueis, para que não sejais julgados\"",
+        "en": "\"Judge not, that you be not judged\"",
+        "es": "\"No juzguéis, para que no seáis juzgados\""
+      },
       "common": {
-        "pt": "Lido como proibição de qualquer avaliação moral sobre o comportamento de outros.",
-        "en": "Read as a ban on any moral evaluation of other people's behavior.",
-        "es": "Leído como prohibición de toda evaluación moral sobre la conducta de otros."
+        "pt": "Usado como proibição absoluta de qualquer discernimento moral, correção bíblica ou avaliação de comportamentos e ensinos.",
+        "en": "Used as a total ban on any moral discernment, biblical correction, or evaluation of actions and teachings.",
+        "es": "Usado como prohibición absoluta de todo discernimiento moral, corrección bíblica o evaluación de conductas y enseñanzas."
       },
       "meaning": {
-        "pt": "Jesus condena o julgamento hipócrita e severo. O v. 5 manda tirar primeiro a trave do próprio olho para depois ajudar o irmão, e o v. 6 e os vv. 15-20 pedem discernimento.",
-        "en": "Jesus condemns hypocritical, harsh judgment. Verse 5 says to remove the log from your own eye first and then help your brother, and v. 6 and vv. 15-20 call for discernment.",
-        "es": "Jesús condena el juicio hipócrita y severo. El v. 5 manda sacar primero la viga del propio ojo para luego ayudar al hermano, y el v. 6 y los vv. 15-20 piden discernimiento."
+        "pt": "Jesus não proíbe o discernimento — Ele condena o julgamento hipócrita, severo e condenatório (vv. 2-4). Logo no v. 5 manda tirar primeiro a trave do próprio olho para depois ajudar o irmão; no v. 6 e nos vv. 15-20 exige avaliar falsos profetas \"pelos seus frutos\", e em João 7:24 ordena: \"julgai segundo a reta justiça\".",
+        "en": "Jesus does not forbid discernment — He condemns hypocritical, harsh, self-righteous condemnation (vv. 2-4). In v. 5 He tells us to remove the log from our own eye first so we can help our brother; in vv. 6 and 15-20 He requires judging false prophets \"by their fruits,\" and in John 7:24 commands, \"judge with right judgment.\"",
+        "es": "Jesús no prohíbe el discernimiento: condena el juicio hipócrita y severo (vv. 2-4). En el v. 5 manda sacar primero la viga del propio ojo para luego ayudar al hermano; en los vv. 6 y 15-20 pide discernir a los falsos profetas \"por sus frutos\", y en Juan 7:24 ordena: \"juzgad con justo juicio\"."
       },
-      "refs": ["Mateus 7:5", "Mateus 7:15-20"]
+      "refs": ["Mateus 7:2-6", "Mateus 7:15-20", "João 7:24"]
+    },
+    {
+      "id": "mt-18-20",
+      "type": "alert",
+      "book": "mateus",
+      "chapter": 18,
+      "verse": 20,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Onde estiverem dois ou três reunidos em meu nome\"",
+        "en": "\"Where two or three are gathered in my name\"",
+        "es": "\"Donde están dos o tres congregados en mi nombre\""
+      },
+      "common": {
+        "pt": "Citado geralmente como se Jesus só estivesse presente quando há pelo menos duas pessoas orando juntas (ou apenas como consolo para cultos com pouca gente).",
+        "en": "Usually quoted as if Jesus were only present when at least two people pray together (or merely as consolation for small attendance).",
+        "es": "Citado normalmente como si Jesús solo estuviera presente cuando oran al menos dos personas juntas (o solo como consuelo para reuniones con poca asistencia)."
+      },
+      "meaning": {
+        "pt": "Deus está igualmente presente com quem ora sozinho (Mt 6:6; 28:20). No contexto imediato (vv. 15-19), \"duas ou três testemunhas\" (v. 16, citando Dt 19:15) refere-se à disciplina restauradora e à reconciliação na igreja: Jesus assegura que respalda com Sua presença e autoridade as decisões tomadas pela comunidade em conformidade com a Sua vontade.",
+        "en": "God is equally present with someone praying alone (Matt 6:6; 28:20). In context (vv. 15-19), \"two or three witnesses\" (v. 16, citing Deut 19:15) refers to restorative church discipline and reconciliation: Jesus assures His presence and backing when the church acts faithfully in His name.",
+        "es": "Dios está igualmente presente con quien ora a solas (Mt 6:6; 28:20). En su contexto (vv. 15-19), \"dos o tres testigos\" (v. 16, citando Dt 19:15) se refiere a la disciplina restauradora y reconciliación en la iglesia: Jesús garantiza Su presencia y respaldo cuando la comunidad actúa conforme a Su voluntad."
+      },
+      "refs": ["Mateus 18:15-19", "Deuteronômio 19:15", "Mateus 28:20"]
+    },
+    {
+      "id": "mt-19-24",
+      "type": "alert",
+      "book": "mateus",
+      "chapter": 19,
+      "verse": 24,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Um camelo passar pelo fundo de uma agulha\"",
+        "en": "\"A camel to go through the eye of a needle\"",
+        "es": "\"Pasar un camello por el ojo de una aguja\""
+      },
+      "common": {
+        "pt": "Frequentemente explicado pela lenda popular de que \"fundo de agulha\" seria um portão estreito em Jerusalém onde o camelo passava de joelhos e sem carga.",
+        "en": "Frequently explained using the popular myth that the \"eye of a needle\" was a small gate in Jerusalem that camels could squeeze through on their knees without cargo.",
+        "es": "Explicado a menudo con la leyenda popular de que el \"ojo de una aguja\" era una puerta estrecha en Jerusalén por donde el camello pasaba de rodillas sin carga."
+      },
+      "meaning": {
+        "pt": "Não existe nenhuma evidência histórica ou arqueológica desse portão — a história surgiu séculos depois e enfraquece exatamente o ponto de Jesus. Ele usou uma hipérbole proposital (o maior animal conhecido e o menor orifício, uma agulha literal) para mostrar que salvar a si mesmo é impossível; por isso os discípulos se assustam e Jesus conclui no v. 26: \"Aos homens isto é impossível, mas a Deus tudo é possível\".",
+        "en": "There is no historical or archaeological evidence for such a gate — the story arose centuries later and actually blunts Jesus' point. He used deliberate hyperbole (a huge animal and a literal sewing needle) to show that self-salvation is impossible; that is why the disciples are astonished and Jesus replies in v. 26: \"With man this is impossible, but with God all things are possible.\"",
+        "es": "No existe evidencia histórica ni arqueológica de tal puerta; la historia surgió siglos después y debilita el punto de Jesús. Él usó una hipérbole deliberada (un animal enorme y una aguja literal) para mostrar que salvarse por esfuerzo propio es imposible; por eso en el v. 26 concluye: \"Para los hombres esto es imposible; mas para Dios todo es posible\"."
+      },
+      "refs": ["Mateus 19:23-26", "Lucas 18:25-27"]
+    },
+    {
+      "id": "mc-11-24",
+      "type": "alert",
+      "book": "marcos",
+      "chapter": 11,
+      "verse": 24,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Tudo quanto em oração pedirdes, crede que recebestes\"",
+        "en": "\"Whatever you ask in prayer, believe that you have received it\"",
+        "es": "\"Todo lo que pidiereis orando, creed que lo recibiréis\""
+      },
+      "common": {
+        "pt": "Lido como técnica de \"confissão positiva\" ou visualização mental, como se a força da nossa mente obrigasse Deus a conceder qualquer desejo.",
+        "en": "Read as a \"positive confession\" or mental-visualization technique, as if sheer willpower forces God to grant any wish.",
+        "es": "Leído como técnica de \"confesión positiva\" o visualización mental, como si la fuerza de nuestra mente obligara a Dios a conceder cualquier deseo."
+      },
+      "meaning": {
+        "pt": "A fé bíblica não manipula Deus — ela confia em Deus (v. 22: \"Tende fé em Deus\") e se submete à Sua vontade (Mc 14:36; 1Jo 5:14). Além disso, no versículo seguinte (v. 25), Jesus liga diretamente a oração atendida a um coração perdoador e reconciliado. O foco não é a força da mente humana, mas a fidelidade de Deus em responder orações alinhadas ao Seu propósito.",
+        "en": "Biblical faith does not manipulate God — it trusts God (v. 22: \"Have faith in God\") and submits to His will (Mark 14:36; 1 John 5:14). Moreover, the very next verse (v. 25) ties answered prayer to a forgiving heart. The focus is not mental force, but God's faithfulness in answering prayers aligned with His purpose.",
+        "es": "La fe bíblica no manipula a Dios: confía en Dios (v. 22: \"Tened fe en Dios\") y se somete a Su voluntad (Mc 14:36; 1Jn 5:14). Además, el versículo siguiente (v. 25) vincula la oración respondida con un corazón perdonador. El foco no es la fuerza mental, sino la fidelidad de Dios."
+      },
+      "refs": ["Marcos 11:22-25", "Marcos 14:36", "1 João 5:14"]
+    },
+    {
+      "id": "jo-10-10",
+      "type": "alert",
+      "book": "joao",
+      "chapter": 10,
+      "verse": 10,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"O ladrão vem somente para roubar, matar e destruir\"",
+        "en": "\"The thief comes only to steal and kill and destroy\"",
+        "es": "\"El ladrón no viene sino para hurtar y matar y destruir\""
+      },
+      "common": {
+        "pt": "Aplicado quase exclusivamente ao diabo como ladrão de bens materiais e citado com \"vida em abundância\" no sentido de riqueza financeira.",
+        "en": "Applied almost exclusively to the devil as a thief of material possessions, reading \"abundant life\" mainly as financial wealth.",
+        "es": "Aplicado casi exclusivamente al diablo como ladrón de bienes materiales, leyendo \"vida en abundancia\" sobre todo como riqueza financiera."
+      },
+      "meaning": {
+        "pt": "No contexto de João 9 e 10 (vv. 1-13), os \"ladrões e salteadores\" são os falsos líderes religiosos que exploravam e expulsavam as ovelhas de Israel (ecoando Ez 34), em contraste com Jesus, o Bom Pastor que dá a própria vida pelo rebanho (v. 11). E a \"vida em abundância\" que Cristo oferece não é acúmulo de luxos, mas salvação eterna e comunhão plena com Deus (vv. 27-28).",
+        "en": "In the context of John 9–10 (vv. 1-13), the \"thieves and robbers\" are false religious leaders who exploited Israel's flock (echoing Ezek 34), contrasted with Jesus the Good Shepherd who lays down His life for the sheep (v. 11). \"Abundant life\" means eternal salvation and full communion with God (vv. 27-28), not material luxury.",
+        "es": "En el contexto de Juan 9–10 (vv. 1-13), los \"ladrones y salteadores\" son los falsos líderes religiosos que explotaban al rebaño (eco de Ez 34), en contraste con Jesús, el Buen Pastor que da Su vida por las ovejas (v. 11). La \"vida en abundancia\" es salvación eterna y comunión con Dios (vv. 27-28), no lujo material."
+      },
+      "refs": ["João 10:1-14", "João 10:27-28", "Ezequiel 34:2-10"]
+    },
+    {
+      "id": "jo-14-13",
+      "type": "alert",
+      "book": "joao",
+      "chapter": 14,
+      "verse": 13,
+      "verseEnd": 14,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Tudo quanto pedirdes em meu nome, isso farei\"",
+        "en": "\"Whatever you ask in my name, this I will do\"",
+        "es": "\"Todo lo que pidiereis al Padre en mi nombre, lo haré\""
+      },
+      "common": {
+        "pt": "Entendido como se acrescentar a frase \"em nome de Jesus\" no final de qualquer pedido funcionasse como senha mágica que garante resposta automática.",
+        "en": "Understood as if tacking \"in Jesus' name\" onto the end of any request works like a magic password guaranteeing an automatic yes.",
+        "es": "Entendido como si añadir la frase \"en el nombre de Jesús\" al final de cualquier petición funcionara como contraseña mágica que garantiza respuesta automática."
+      },
+      "meaning": {
+        "pt": "Na cultura bíblica, agir ou pedir \"em nome de alguém\" significa agir como representante do caráter, dos propósitos e da vontade dessa pessoa. O próprio versículo dá a medida: \"a fim de que o Pai seja glorificado no Filho\". Orar em nome de Jesus é pedir segundo a Sua vontade e para a glória de Deus, nunca para interesses contrários ao evangelho (Tg 4:3; 1Jo 5:14).",
+        "en": "In biblical usage, acting or asking \"in someone's name\" means representing that person's character, mission, and will. The verse itself gives the purpose: \"that the Father may be glorified in the Son.\" Praying in Jesus' name means asking in harmony with His will and for God's glory, never for selfish motives (Jas 4:3; 1 John 5:14).",
+        "es": "En el lenguaje bíblico, pedir \"en nombre de alguien\" significa actuar en representación de su carácter y voluntad. El propio versículo da el propósito: \"para que el Padre sea glorificado en el Hijo\". Orar en el nombre de Jesús es pedir conforme a Su voluntad y para la gloria de Dios (Stg 4:3; 1Jn 5:14)."
+      },
+      "refs": ["Tiago 4:3", "1 João 5:14", "João 15:7"]
+    },
+    {
+      "id": "rm-8-28",
+      "type": "alert",
+      "book": "romanos",
+      "chapter": 8,
+      "verse": 28,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Todas as coisas cooperam para o bem\"",
+        "en": "\"All things work together for good\"",
+        "es": "\"Todas las cosas les ayudan a bien\""
+      },
+      "common": {
+        "pt": "Muitas vezes simplificado como \"tudo o que acontece é bom\" ou usado como promessa de que toda tragédia terminará logo em sucesso e conforto terreno.",
+        "en": "Often oversimplified as \"everything that happens is good\" or used as a promise that every tragedy will soon end in earthly comfort and success.",
+        "es": "A menudo simplificado como \"todo lo que pasa es bueno\" o usado como promesa de que toda tragedia terminará pronto en éxito y comodidad terrenal."
+      },
+      "meaning": {
+        "pt": "Paulo não diz que o mal e o sofrimento são bons em si mesmos, nem faz promessa de prosperidade imediata. Ele afirma que Deus atua soberanamente em todas as circunstâncias para o bem supremo dos que O amam — e o versículo seguinte (v. 29) define qual é esse bem: sermos transformados \"à imagem de Seu Filho\" até a glorificação final (vv. 29-30).",
+        "en": "Paul never says that evil or suffering is good in itself, nor does he promise immediate earthly ease. He states that God works in all circumstances for the ultimate good of those who love Him — and the very next verse (v. 29) defines that good: being conformed \"to the image of His Son\" unto final glory (vv. 29-30).",
+        "es": "Pablo no dice que el mal o el sufrimiento sean buenos en sí mismos, ni promete comodidad inmediata. Afirma que Dios obra en todas las circunstancias para el bien supremo de quienes lo aman, y el v. 29 define cuál es ese bien: ser hechos \"conformes a la imagen de Su Hijo\" hasta la glorificación final (vv. 29-30)."
+      },
+      "refs": ["Romanos 8:29-30", "Romanos 8:35-39", "Gênesis 50:20"]
+    },
+    {
+      "id": "1co-2-9",
+      "type": "alert",
+      "book": "1-corintios",
+      "chapter": 2,
+      "verse": 9,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Nem olhos viram, nem ouvidos ouviram\"",
+        "en": "\"What no eye has seen, nor ear heard\"",
+        "es": "\"Cosas que ojo no vio, ni oído oyó\""
+      },
+      "common": {
+        "pt": "Citado isoladamente como se a Bíblia dissesse que é impossível saber qualquer coisa sobre o céu ou sobre os planos de Deus nesta vida.",
+        "en": "Quoted in isolation as if the Bible were saying we cannot know anything about heaven or God's plans in this life.",
+        "es": "Citado aisladamente como si la Biblia dijera que no podemos saber nada acerca del cielo ni de los planes de Dios en esta vida."
+      },
+      "meaning": {
+        "pt": "Basta ler o versículo seguinte (v. 10) para corrigir a leitura: \"Mas Deus no-lo revelou pelo Espírito\". Paulo fala principalmente da sabedoria de Deus revelada na cruz de Cristo (vv. 7-8), inacessível à sabedoria humana orgulhosa, mas já revelada aos crentes pelo Espírito Santo — incluindo a esperança segura da glória futura.",
+        "en": "Simply reading the next verse (v. 10) corrects the misunderstanding: \"These things God has revealed to us through the Spirit.\" Paul is speaking primarily of God's wisdom revealed in the cross of Christ (vv. 7-8), hidden from proud human wisdom yet already revealed to believers by the Spirit — including the sure hope of future glory.",
+        "es": "Basta leer el versículo siguiente (v. 10) para corregir la lectura: \"Pero Dios nos las reveló a nosotros por el Espíritu\". Pablo habla principalmente de la sabiduría de Dios revelada en la cruz (vv. 7-8), oculta a la sabiduría humana pero ya revelada a los creyentes por el Espíritu."
+      },
+      "refs": ["1 Coríntios 2:7-12"]
+    },
+    {
+      "id": "1co-6-19",
+      "type": "alert",
+      "book": "1-corintios",
+      "chapter": 6,
+      "verse": 19,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"O vosso corpo é santuário do Espírito Santo\"",
+        "en": "\"Your body is a temple of the Holy Spirit\"",
+        "es": "\"Vuestro cuerpo es templo del Espíritu Santo\""
+      },
+      "common": {
+        "pt": "Citado muitas vezes como se falasse apenas de estética física, dieta ou exercícios, desconectado do argumento do capítulo.",
+        "en": "Often quoted as if it were solely about fitness, appearance, or diet, disconnected from the chapter's argument.",
+        "es": "Citado a menudo como si tratara únicamente de estética, dieta o ejercicio físico, desconectado del argumento del capítulo."
+      },
+      "meaning": {
+        "pt": "Embora o princípio bíblico abranja o cuidado responsável com a saúde integral (cf. 1Co 10:31), o foco direto de Paulo aqui (vv. 15-20) é a pureza sexual: \"Fugi da impureza\" (v. 18). Nosso corpo não nos pertence para ser usado de qualquer modo; fomos comprados por Cristo e chamados a glorificar a Deus com o corpo inteiro.",
+        "en": "While the biblical principle certainly includes responsible stewardship of physical health (cf. 1 Cor 10:31), Paul's direct point here (vv. 15-20) is sexual purity: \"Flee from sexual immorality\" (v. 18). Our bodies belong to Christ, who bought us at a price, so we are called to honor God with our whole body.",
+        "es": "Aunque el principio incluye el cuidado responsable de la salud integral (cf. 1Co 10:31), el argumento directo de Pablo aquí (vv. 15-20) es la pureza sexual: \"Huid de la fornicación\" (v. 18). Nuestro cuerpo pertenece a Cristo, quien nos compró por precio, y estamos llamados a glorificar a Dios con él."
+      },
+      "refs": ["1 Coríntios 6:15-20", "1 Coríntios 10:31"]
+    },
+    {
+      "id": "1co-10-13",
+      "type": "alert",
+      "book": "1-corintios",
+      "chapter": 10,
+      "verse": 13,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Não permitirá que sejais tentados além das vossas forças\"",
+        "en": "\"He will not let you be tempted beyond your ability\"",
+        "es": "\"No os dejará ser tentados más de lo que podéis resistir\""
+      },
+      "common": {
+        "pt": "Parafraseado no senso comum como \"Deus nunca lhe dá um sofrimento maior do que você consegue aguentar sozinho\".",
+        "en": "Commonly paraphrased as \"God will never give you more suffering than you can handle on your own.\"",
+        "es": "Parafraseado comúnmente como \"Dios nunca te dará un sufrimiento mayor de lo que puedes soportar solo\"."
+      },
+      "meaning": {
+        "pt": "O texto fala especificamente de tentação para pecar (vv. 6-12), prometendo que Deus sempre provê uma saída para que nunca sejamos obrigados a cair em pecado. Quanto às aflições e dores da vida, o próprio Paulo diz em 2 Coríntios 1:8-9 que foi sobrecarregado \"acima das nossas forças\" justamente para não confiar em si mesmo, mas em Deus que ressuscita os mortos.",
+        "en": "This verse addresses temptation to sin (vv. 6-12), promising that God always provides a way of escape so we are never forced to sin. Regarding life's hardships and grief, Paul himself says in 2 Corinthians 1:8-9 that he was burdened \"beyond our strength\" specifically so he would rely not on himself, but on God who raises the dead.",
+        "es": "El texto trata específicamente de la tentación al pecado (vv. 6-12), prometiendo que Dios siempre da una salida para no caer. En cuanto a las aflicciones de la vida, el propio Pablo dice en 2 Corintios 1:8-9 que fue abrumado \"más allá de nuestras fuerzas\" precisamente para no confiar en sí mismo, sino en Dios."
+      },
+      "refs": ["1 Coríntios 10:6-12", "2 Coríntios 1:8-9"]
+    },
+    {
+      "id": "2co-3-6",
+      "type": "alert",
+      "book": "2-corintios",
+      "chapter": 3,
+      "verse": 6,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"A letra mata, mas o Espírito vivifica\"",
+        "en": "\"The letter kills, but the Spirit gives life\"",
+        "es": "\"La letra mata, mas el Espíritu vivifica\""
+      },
+      "common": {
+        "pt": "Usado contra o estudo cuidadoso das Escrituras (como se ler o sentido literal da Bíblia \"matasse\") ou para afirmar que a Lei moral de Deus foi abolida.",
+        "en": "Used against careful Bible study (as if reading Scripture carefully \"kills\") or to claim that God's moral law was abolished.",
+        "es": "Usado contra el estudio cuidadoso de la Biblia (como si leer el texto con rigor \"matara\") o para afirmar que la ley moral de Dios fue abolida."
+      },
+      "meaning": {
+        "pt": "\"A letra\" não é o estudo bíblico, mas a Lei encarada apenas como código externo, sem Cristo e sem o Espírito — que só pode condenar o pecador (vv. 7-9). Na Nova Aliança, o Espírito Santo não apaga a Lei: Ele grava a mesma vontade santa de Deus no coração do crente (v. 3; Jr 31:33), produzindo vida e obediência genuínas.",
+        "en": "\"The letter\" is not careful Bible study, but the Law treated merely as an external code apart from Christ and the Spirit — which can only condemn sinners (vv. 7-9). In the New Covenant, the Holy Spirit does not erase God's Law; He writes it on the believer's heart (v. 3; Jer 31:33), producing real life and obedience.",
+        "es": "\"La letra\" no es el estudio bíblico, sino la Ley usada solo como código externo sin Cristo ni el Espíritu, que solo puede condenar al pecador (vv. 7-9). En el Nuevo Pacto, el Espíritu no borra la Ley: la escribe en el corazón del creyente (v. 3; Jer 31:33), produciendo vida y obediencia verdaderas."
+      },
+      "refs": ["2 Coríntios 3:3-9", "Jeremias 31:33", "Romanos 7:12"]
+    },
+    {
+      "id": "2co-6-14",
+      "type": "alert",
+      "book": "2-corintios",
+      "chapter": 6,
+      "verse": 14,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Não vos ponhais em jugo desigual\"",
+        "en": "\"Do not be unequally yoked\"",
+        "es": "\"No os unáis en yugo desigual\""
+      },
+      "common": {
+        "pt": "Interpretado às vezes como ordem para cortar amizades, evitar vizinhos ou não ter nenhum convívio cotidiano com pessoas não cristãs.",
+        "en": "Sometimes interpreted as a command to cut off friendships, avoid neighbors, or have no everyday interaction with non-Christians.",
+        "es": "Interpretado a veces como orden de cortar amistades, evitar vecinos o no tener convivencia cotidiana con personas no cristianas."
+      },
+      "meaning": {
+        "pt": "Paulo já havia esclarecido em 1 Coríntios 5:9-10 que os cristãos não devem isolar-se do mundo (e Jesus era amigo de pecadores para salvá-los). O \"jugo\" refere-se a vínculos vinculantes e parcerias espirituais que comprometem a fidelidade a Cristo ou unem o crente a práticas idólatras (vv. 15-17), princípio sabiamente aplicado também a compromissos de vida como o casamento (1Co 7:39).",
+        "en": "Paul already clarified in 1 Corinthians 5:9-10 that believers are not called to withdraw from the world. A \"yoke\" refers to binding partnerships and spiritual alliances that compromise loyalty to Christ or tie believers to idolatry (vv. 15-17) — a principle wisely applied to lifelong covenants such as marriage (1 Cor 7:39).",
+        "es": "Pablo ya aclaró en 1 Corintios 5:9-10 que los cristianos no deben aislarse del mundo. El \"yugo\" se refiere a alianzas vinculantes y compromisos espirituales que comprometen la fidelidad a Cristo o unen al creyente con la idolatría (vv. 15-17), principio aplicado también a compromisos de vida como el matrimonio (1Co 7:39)."
+      },
+      "refs": ["2 Coríntios 6:14-18", "1 Coríntios 5:9-10", "1 Coríntios 7:39"]
+    },
+    {
+      "id": "gl-6-7",
+      "type": "alert",
+      "book": "galatas",
+      "chapter": 6,
+      "verse": 7,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Aquilo que o homem semear, isso também ceifará\"",
+        "en": "\"Whatever one sows, that will he also reap\"",
+        "es": "\"Todo lo que el hombre sembrare, eso también segará\""
+      },
+      "common": {
+        "pt": "Usado como se fosse uma lei impessoal de \"carma\" — sugerindo que toda doença ou infortúnio é castigo automático por algum pecado escondido.",
+        "en": "Used as if it were an impersonal law of \"karma\" — suggesting that every illness or misfortune is automatic payback for some hidden sin.",
+        "es": "Usado como si fuera una ley impersonal de \"karma\", sugiriendo que toda enfermedad o desgracia es castigo automático por algún pecado oculto."
+      },
+      "meaning": {
+        "pt": "No v. 8, Paulo explica o sentido exato da metáfora: quem semeia na carne colhe corrupção, mas quem semeia no Espírito colhe vida eterna — e no v. 9 encoraja a não cansar de fazer o bem. O texto alerta contra a ilusão de zombar de Deus sem consequências morais, mas não ensina carma nem nega a graça perdoadora de Cristo (cf. Jo 9:1-3).",
+        "en": "In v. 8 Paul explains the metaphor: sowing to the flesh reaps corruption, while sowing to the Spirit reaps eternal life — and in v. 9 he urges us not to grow weary of doing good. It warns against mocking God without moral consequence, but does not teach karma or imply that all suffering is punishment (cf. John 9:1-3).",
+        "es": "En el v. 8 Pablo explica la metáfora: sembrar para la carne siega corrupción, y sembrar para el Espíritu siega vida eterna, animando en el v. 9 a no cansarse de hacer el bien. Advierte contra burlarse de Dios sin consecuencias morales, pero no enseña karma ni que todo sufrimiento sea castigo (cf. Jn 9:1-3)."
+      },
+      "refs": ["Gálatas 6:7-10", "João 9:1-3"]
+    },
+    {
+      "id": "fp-4-13",
+      "type": "alert",
+      "book": "filipenses",
+      "chapter": 4,
+      "verse": 13,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Tudo posso naquele que me fortalece\"",
+        "en": "\"I can do all things through him who strengthens me\"",
+        "es": "\"Todo lo puedo en Cristo que me fortalece\""
+      },
+      "common": {
+        "pt": "Lido como promessa de que, com Cristo, você conseguirá vencer qualquer competição, exame ou meta pessoal que desejar.",
+        "en": "Read as a promise that, with Christ, you will win any contest, exam, or personal goal you set your mind to.",
+        "es": "Leído como promesa de que, con Cristo, lograrás ganar cualquier competencia, examen o meta personal que te propongas."
+      },
+      "meaning": {
+        "pt": "Nos vv. 11-12, Paulo fala de contentamento cristão em meio à prisão: ele aprendeu a viver tanto na fartura quanto na fome e na necessidade. \"Tudo posso\" significa suportar qualquer circunstância — boa ou adversa — pela força de Cristo, não conquistar qualquer ambição pessoal.",
+        "en": "In vv. 11-12 Paul writes from prison about Christian contentment: he has learned to live in both plenty and hunger. \"I can do all things\" means enduring any circumstance — abundance or want — through Christ's strength, not achieving every personal ambition.",
+        "es": "En los vv. 11-12 Pablo habla desde la prisión acerca del contentamiento: aprendió a vivir tanto en abundancia como en escasez. \"Todo lo puedo\" significa soportar cualquier circunstancia por la fuerza de Cristo, no conseguir cualquier ambición personal."
+      },
+      "refs": ["Filipenses 4:11-12"]
+    },
+    {
+      "id": "1tm-6-10",
+      "type": "alert",
+      "book": "1-timoteo",
+      "chapter": 6,
+      "verse": 10,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"O amor do dinheiro é raiz de todos os males\"",
+        "en": "\"The love of money is a root of all kinds of evils\"",
+        "es": "\"Raíz de todos los males es el amor al dinero\""
+      },
+      "common": {
+        "pt": "Citado incorretamente como \"o dinheiro é a raiz de todo mal\", como se possuir recursos ou prosperar honestamente fosse pecado.",
+        "en": "Misquoted as \"money is the root of all evil,\" as if owning resources or earning honestly were sinful in itself.",
+        "es": "Citado erróneamente como \"el dinero es la raíz de todo mal\", como si poseer recursos o prosperar honestamente fuera pecado en sí mismo."
+      },
+      "meaning": {
+        "pt": "O texto não condena o dinheiro, mas o amor ao dinheiro (a ganância e o desejo obsessivo de enriquecer, v. 9). A expressão grega indica que a cobiça está na raiz de toda sorte de males. No mesmo capítulo (vv. 17-19), Paulo não manda os ricos desprezarem os bens como malditos, mas a não confiarem neles e a serem generosos para fazer o bem.",
+        "en": "The verse does not condemn money, but the love of money (greed and the craving to get rich, v. 9). The Greek phrasing shows that greed is a root of all kinds of evils. Later in the same chapter (vv. 17-19), Paul instructs the wealthy not to trust in riches, but to use them generously to do good.",
+        "es": "El texto no condena el dinero, sino el amor al dinero (la codicia, v. 9). En el mismo capítulo (vv. 17-19), Pablo no dice que los recursos sean malos en sí, sino que exhorta a los ricos a no poner su esperanza en las riquezas y a ser generosos en buenas obras."
+      },
+      "refs": ["1 Timóteo 6:8-10", "1 Timóteo 6:17-19"]
+    },
+    {
+      "id": "hb-11-1",
+      "type": "alert",
+      "book": "hebreus",
+      "chapter": 11,
+      "verse": 1,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"A fé é a certeza de coisas que se esperam\"",
+        "en": "\"Faith is the assurance of things hoped for\"",
+        "es": "\"Es, pues, la fe la certeza de lo que se espera\""
+      },
+      "common": {
+        "pt": "Lido como \"acreditar sem evidências\", salto cego no escuro ou força mental capaz de fabricar realidades só por acreditar muito.",
+        "en": "Read as \"believing without evidence,\" a blind leap in the dark, or mental energy that manufactures reality if you believe hard enough.",
+        "es": "Leído como \"creer sin evidencias\", un salto ciego al vacío o fuerza mental capaz de crear realidades con solo desearlo intensamente."
+      },
+      "meaning": {
+        "pt": "Na Bíblia, fé não é credulidade cega nem pensamento positivo: é confiança sólida baseada no caráter fiel de Deus e no que Ele já revelou e prometeu. Todo o capítulo 11 ilustra isso — Noé, Abraão e Moisés não inventaram desejos próprios; eles responderam em obediência a palavras e promessas concretas de Deus.",
+        "en": "In Scripture, faith is neither blind credulity nor wishful thinking: it is well-grounded trust in God's faithful character and revealed promises. The rest of chapter 11 proves this — Noah, Abraham, and Moses did not invent personal wishes; they acted in obedience to concrete promises spoken by God.",
+        "es": "En la Biblia, la fe no es credulidad ciega ni pensamiento positivo: es confianza firme fundada en el carácter fiel de Dios y en Sus promesas reveladas. Todo el capítulo 11 lo demuestra: Noé, Abraham y Moisés respondieron en obediencia a promesas concretas de Dios."
+      },
+      "refs": ["Hebreus 11:1-13", "Romanos 10:17"]
+    },
+    {
+      "id": "tg-2-24",
+      "type": "alert",
+      "book": "tiago",
+      "chapter": 2,
+      "verse": 24,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Justificado por obras e não somente pela fé\"",
+        "en": "\"Justified by works and not by faith alone\"",
+        "es": "\"Justificado por las obras, y no solamente por la fe\""
+      },
+      "common": {
+        "pt": "Lido como contradição direta ao apóstolo Paulo (Rm 3:28), como se Tiago ensinasse salvação conquistada por méritos humanos.",
+        "en": "Read as a direct contradiction to the apostle Paul (Rom 3:28), as if James taught salvation earned by human merit.",
+        "es": "Leído como contradicción directa al apóstol Pablo (Rm 3:28), como si Santiago enseñara salvación ganada por méritos humanos."
+      },
+      "meaning": {
+        "pt": "Paulo e Tiago combatem erros opostos e se complementam perfeitamente. Paulo refuta quem tenta comprar a salvação por obras meritórias (Ef 2:8-9). Tiago refuta quem chama de \"fé\" uma crença apenas verbal e morta, igual à dos demônios (vv. 14-19). As obras não produzem a salvação, mas demonstram e confirmam (\"justificam\" diante de todos) que a fé salvadora é viva e real (vv. 18, 22).",
+        "en": "Paul and James confront opposite errors and fit together seamlessly. Paul refutes trying to earn salvation by merit (Eph 2:8-9). James refutes calling a bare, dead verbal profession \"faith\" — like that of demons (vv. 14-19). Works do not earn salvation; they demonstrate and vindicate that saving faith is genuinely alive (vv. 18, 22).",
+        "es": "Pablo y Santiago combaten errores opuestos y se complementan. Pablo refuta intentar comprar la salvación por méritos (Ef 2:8-9). Santiago refuta llamar \"fe\" a una creencia muerta y solo verbal, como la de los demonios (vv. 14-19). Las obras no producen la salvación, pero demuestran que la fe salvadora es viva y real (vv. 18, 22)."
+      },
+      "refs": ["Tiago 2:14-26", "Romanos 3:28", "Efésios 2:8-10"]
+    },
+    {
+      "id": "1pe-4-8",
+      "type": "alert",
+      "book": "1-pedro",
+      "chapter": 4,
+      "verse": 8,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"O amor cobre multidão de pecados\"",
+        "en": "\"Love covers a multitude of sins\"",
+        "es": "\"El amor cubrirá multitud de pecados\""
+      },
+      "common": {
+        "pt": "Entendido erroneamente como se boas obras de caridade apagassem os próprios pecados diante de Deus, ou como desculpa para acobertar crimes e abusos.",
+        "en": "Misunderstood as if charitable acts erase one's own sins before God, or as an excuse to cover up crimes and abuse.",
+        "es": "Mal entendido como si hacer caridad borrara los propios pecados ante Dios, o como excusa para encubrir delitos y abusos."
+      },
+      "meaning": {
+        "pt": "Pedro cita Provérbios 10:12 (\"o ódio excita contendas, mas o amor cobre todas as transgressões\"). O sentido é relacional: o amor cristão está pronto a perdoar ofensas pessoais em vez de guardar rancor ou espalhar falhas alheias na comunidade. Somente o sangue de Cristo expia pecados diante de Deus (1Pe 1:18-19), e o amor verdadeiro jamais acoberta injustiças graves.",
+        "en": "Peter quotes Proverbs 10:12 (\"hatred stirs up strife, but love covers all offenses\"). The point is relational: Christian love readily forgives personal slights rather than nursing grudges or broadcasting others' faults. Only Christ's blood atones for sin before God (1 Pet 1:18-19), and true love never conceals grave injustice.",
+        "es": "Pedro cita Proverbios 10:12 (\"el odio despierta rencillas; pero el amor cubrirá todas las faltas\"). El sentido es relacional: el amor cristiano perdona ofensas personales en vez de guardar rencor o divulgar faltas ajenas. Solo la sangre de Cristo expía pecados (1Pe 1:18-19), y el amor verdadero nunca encubre abusos."
+      },
+      "refs": ["Provérbios 10:12", "1 Pedro 1:18-19", "Efésios 4:32"]
+    },
+    {
+      "id": "ap-3-16",
+      "type": "alert",
+      "book": "apocalipse",
+      "chapter": 3,
+      "verse": 16,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Porque és morno... estou a ponto de vomitar-te\"",
+        "en": "\"Because you are lukewarm... I will spit you out\"",
+        "es": "\"Por cuanto eres tibio... te vomitaré de mi boca\""
+      },
+      "common": {
+        "pt": "Lido frequentemente como se Deus preferisse que alguém fosse completamente ateu ou rebelde (\"frio\") em vez de ser um cristão indeciso (\"morno\").",
+        "en": "Frequently read as if God would rather someone be a total atheist or rebel (\"cold\") than an undecided Christian (\"lukewarm\").",
+        "es": "Leído a menudo como si Dios prefiriera que alguien fuera completamente ateo o rebelde (\"frío\") antes que un cristiano indeciso (\"tibio\")."
+      },
+      "meaning": {
+        "pt": "Deus jamais deseja que alguém O rejeite! A metáfora vem da geografia local: Hierápolis (vizinha) tinha fontes termais medicinais (\"quente\"), Colossos tinha água fria e refrescante (\"frio\"), mas a água de Laodiceia chegava por aquedutos morna, mineralizada e nauseante. Tanto \"quente\" quanto \"frio\" representam utilidade espiritual; o \"morno\" é a autossuficiência religiosa estéril que acha não precisar de nada (v. 17).",
+        "en": "God never wishes anyone to reject Him! The metaphor comes from local geography: nearby Hierapolis had healing hot springs (\"hot\"), Colossae had refreshing cold water (\"cold\"), while Laodicea's aqueduct water arrived lukewarm and nauseating. Both \"hot\" and \"cold\" picture spiritual usefulness; \"lukewarm\" is barren self-sufficiency thinking it needs nothing (v. 17).",
+        "es": "¡Dios jamás desea que alguien lo rechace! La metáfora proviene de la geografía local: Hierápolis tenía aguas termales medicinales (\"caliente\"), Colosas tenía agua fresca potable (\"frío\"), mientras que el agua de Laodicea llegaba tibia y nauseabunda. Tanto \"caliente\" como \"frío\" son útiles; lo \"tibio\" representa la autosuficiencia espiritual estéril (v. 17)."
+      },
+      "refs": ["Apocalipse 3:14-19"]
+    },
+    {
+      "id": "ap-3-20",
+      "type": "alert",
+      "book": "apocalipse",
+      "chapter": 3,
+      "verse": 20,
+      "status": "reviewed",
+      "title": {
+        "pt": "\"Eis que estou à porta e bato\"",
+        "en": "\"Behold, I stand at the door and knock\"",
+        "es": "\"He aquí, yo estoy a la puerta y llamo\""
+      },
+      "common": {
+        "pt": "Aplicado quase somente como apelo evangelístico inicial a pessoas que nunca conheceram a Cristo.",
+        "en": "Applied almost exclusively as an initial evangelistic appeal to people who have never known Christ.",
+        "es": "Aplicado casi exclusivamente como un llamado evangelístico inicial a personas que nunca conocieron a Cristo."
+      },
+      "meaning": {
+        "pt": "Embora a graça do convite também alcance quem ainda não crê, no contexto imediato Jesus fala a uma igreja cristã — Laodiceia (v. 14). É um alerta comovente: uma igreja ou um crente pode manter atividades religiosas e se considerar \"rico\" (v. 17) enquanto deixou o próprio Cristo do lado de fora, precisando abrir a porta para restaurar a comunhão viva com Ele.",
+        "en": "While the gracious invitation also reaches unbelievers, in its immediate context Jesus is speaking to a Christian church — Laodicea (v. 14). It is a sobering alert: a church or believer can maintain religious activity and feel \"rich\" (v. 17) while leaving Christ Himself outside, needing to open the door for renewed fellowship with Him.",
+        "es": "Aunque la gracia de la invitación también alcanza a quienes aún no creen, en su contexto inmediato Jesús habla a una iglesia cristiana: Laodicea (v. 14). Es una alerta conmovedora: una iglesia o un creyente puede mantener actividad religiosa y creerse \"rico\" (v. 17) habiendo dejado a Cristo afuera, necesitando renovar la comunión viva con Él."
+      },
+      "refs": ["Apocalipse 3:14-21"]
     },
     {
       "id": "mt-6-22",
@@ -68,7 +729,7 @@
       "chapter": 6,
       "verse": 22,
       "verseEnd": 23,
-      "status": "draft",
+      "status": "reviewed",
       "title": { "pt": "\"Olho bom\" e \"olho mau\"", "en": "\"Good eye\" and \"bad eye\"", "es": "\"Ojo bueno\" y \"ojo malo\"" },
       "text": {
         "pt": "Expressão idiomática judaica: o \"olho bom\" indica generosidade e o \"olho mau\", avareza (cf. Dt 15:9; Pv 22:9). Por isso o texto está entre os versículos sobre tesouros (vv. 19-21) e sobre servir a Deus ou ao dinheiro (v. 24).",
@@ -83,7 +744,7 @@
       "book": "lucas",
       "chapter": 14,
       "verse": 26,
-      "status": "draft",
+      "status": "reviewed",
       "title": { "pt": "\"Odiar\" como comparação", "en": "\"Hate\" as a comparison", "es": "\"Aborrecer\" como comparación" },
       "text": {
         "pt": "Em linguagem semítica, \"amar\" e \"odiar\" exprimem preferência: amar menos. O paralelo em Mateus 10:37 diz \"quem ama o pai ou a mãe mais do que a mim\".",
@@ -98,7 +759,7 @@
       "book": "1-pedro",
       "chapter": 1,
       "verse": 13,
-      "status": "draft",
+      "status": "reviewed",
       "title": { "pt": "\"Cingir os lombos\"", "en": "\"Gird up the loins\"", "es": "\"Ceñir los lomos\"" },
       "text": {
         "pt": "Quem usava túnica comprida prendia-a à cintura para correr, trabalhar ou combater. A imagem significa estar pronto para agir (cf. Êx 12:11; Lc 12:35).",

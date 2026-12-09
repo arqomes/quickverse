@@ -1718,6 +1718,33 @@ body.qw-resizing iframe { pointer-events: none; }
 .commentary-nav .ref-link:disabled { opacity: .35; cursor: default; pointer-events: none; }
 .commentary-source { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
 
+/* Estudos do Comentário Positivo (Acervo Prof. Azenilto G. Brito) no painel de comentários */
+.sign-card.positive-study { padding: 16px; }
+.sign-card.positive-study h3 { font-size: 16px; line-height: 1.35; margin: 6px 0 4px; }
+.sign-passage { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.sign-listen { margin: 6px 0 4px; }
+.sign-card.positive-study h4 { margin: 16px 0 6px; font-size: 12px; line-height: 1.4; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.sign-card.positive-study p { line-height: 1.65; }
+.sign-card.positive-study p + p { margin-top: 10px; }
+.sign-quote { margin: 8px 0 10px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--button-bg); border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.sign-list { margin: 8px 0 10px; padding-left: 20px; line-height: 1.6; }
+.sign-list li + li { margin-top: 6px; }
+.sign-table-wrap { overflow-x: auto; margin: 10px 0; }
+.sign-table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.5; }
+.sign-table th, .sign-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.sign-table th { background: var(--button-bg); font-weight: 600; }
+.sign-references { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-muted); }
+.sign-references summary { cursor: pointer; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.sign-credit { margin-top: 12px !important; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11.5px; line-height: 1.5; color: var(--text-muted); }
+
+/* Alertas (❗): destaque visual claro entre entendimento errado e correção */
+.sign-callout { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--border); background: var(--button-bg); }
+.sign-callout h4 { margin: 0 0 4px !important; font-size: 11.5px; }
+.sign-callout.wrong { border-left-color: var(--error, #e05252); }
+.sign-callout.wrong h4 { color: var(--error, #e05252); }
+.sign-callout.correct { border-left-color: var(--accent); }
+.sign-callout.correct h4 { color: var(--accent); }
+
 /* Atualizações (Configurações) */
 .update-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .update-status { margin: 10px 0 0; font-size: 13px; color: var(--text-secondary); min-height: 1.4em; overflow-wrap: anywhere; }
